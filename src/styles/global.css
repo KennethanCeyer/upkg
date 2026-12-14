@@ -1310,3 +1310,47 @@ pre {
 .footer-eco { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 10px 16px; font-size: 12px; color: var(--fg-muted); }
 .footer-eco a { color: var(--fg-muted); text-decoration: none; }
 .footer-eco a:hover { color: var(--fg); }
+
+
+/* Flat underline Tab View (zero rounded pill capsules) */
+.tab-strip, .tabs-bar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid var(--border) !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+}
+.tab-btn, .tab-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px !important;
+  margin-bottom: -1px;
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 2px solid transparent !important;
+  border-radius: 0 !important;
+  color: var(--fg-muted) !important;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.tab-btn:hover, .tab-item:hover {
+  color: var(--fg) !important;
+  background: transparent !important;
+}
+.tab-btn.is-active, .tab-item.is-active,
+.tab-btn[aria-selected="true"], .tab-item[aria-selected="true"] {
+  color: var(--fg) !important;
+  font-weight: 600;
+  background: transparent !important;
+  border-bottom-color: var(--fg) !important;
+}
+.brand-sub, .pkg-tag, .badge, .pill {
+  border-radius: 4px !important;
+}

@@ -21,13 +21,13 @@ export func getRouteMeta(route) {
     const p = normalizePath(route)
     if p === "/publish" {
         return {
-            title: "Publish — upkg",
+            title: "Publish | upkg",
             description: "Register a public GitHub up package on upkg.uplang.dev."
         }
     }
     if p === "/docs" {
         return {
-            title: "Docs — upkg",
+            title: "Docs | upkg",
             description: "CLI commands, upkg.toml format, and sparse JSON API for upkg.uplang.dev."
         }
     }
@@ -36,17 +36,17 @@ export func getRouteMeta(route) {
         const pkg = findPackage(name)
         if pkg {
             return {
-                title: pkg.name + " v" + pkg.version + " — upkg",
+                title: pkg.name + " v" + pkg.version + " | upkg",
                 description: pkg.description || ("Install " + pkg.name + " with up pkg add " + pkg.name)
             }
         }
         return {
-            title: name + " — upkg",
+            title: name + " | upkg",
             description: "Package detail on upkg.uplang.dev."
         }
     }
     return {
-        title: "upkg — Package Registry for up",
+        title: "upkg | Package Registry for up",
         description: "GitHub-backed sparse package index for the up programming language. Search packages and install with up pkg add."
     }
 }
