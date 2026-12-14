@@ -42,7 +42,7 @@ export func PublishPage() {
                 code={`[package]\nname = "my-lib"\nversion = "0.1.0"\ndescription = "Short summary of what your package does"\nlicense = "Apache-2.0"\n\n[dependencies]`}
             />
 
-            <h2 style={{ fontSize: "20px", marginTop: "32px" }}>2. Tag a Release &amp; Add GitHub Topic</h2>
+            <h2 style={{ fontSize: "20px", marginTop: "32px" }}>2. Tag a Release & Add GitHub Topic</h2>
             <p style={{ color: "var(--text-secondary)" }}>
                 Add the GitHub repository topic <code>upkg</code> so the scheduled indexer discovers your repository automatically every 6 hours, or submit immediately below.
             </p>

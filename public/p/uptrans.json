@@ -1,0 +1,31 @@
+{
+  "name": "uptrans",
+  "version": "0.1.0",
+  "tag": "main",
+  "spec": "github.com/KennethanCeyer/uptrans",
+  "repo": "github.com/KennethanCeyer/uptrans",
+  "owner": "KennethanCeyer",
+  "repoName": "uptrans",
+  "homepage": "https://github.com/KennethanCeyer/uptrans",
+  "repositoryUrl": "https://github.com/KennethanCeyer/uptrans",
+  "description": "ES2022 transpiler, .upx JSX compiler, and zero-dependency web bundler for up",
+  "license": "Apache-2.0",
+  "category": "Tooling",
+  "topics": [],
+  "stars": 0,
+  "updatedAt": "2026-12-14",
+  "defaultBranch": "main",
+  "dependencies": [
+    {
+      "name": "up",
+      "spec": ".."
+    },
+    {
+      "name": "upx",
+      "spec": "../upx"
+    }
+  ],
+  "installCmd": "up pkg add uptrans",
+  "directCmd": "up pkg add github.com/KennethanCeyer/uptrans",
+  "indexedAt": "2026-12-14T16:35:38.856Z"
+}

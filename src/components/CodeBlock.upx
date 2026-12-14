@@ -107,7 +107,7 @@ export func CodeBlock({ code, title, lang, runnable, onRun }) {
                 <i className={lang === "bash" ? "ri-terminal-line" : "ri-file-code-line"} aria-hidden="true" />
                 <span>{title || lang || "up"}</span>
             </span>
-            <span className="code-actions">
+            <div className="code-actions">
                 {runnable && onRun && <button type="button" className="code-action-btn" onClick={() => onRun(code)}>
                     <i className="ri-play-fill" aria-hidden="true" />
                     <span>Run</span>
@@ -116,7 +116,7 @@ export func CodeBlock({ code, title, lang, runnable, onRun }) {
                     <i className={copied ? "ri-check-line" : "ri-file-copy-line"} aria-hidden="true" />
                     <span>{copied ? "Copied" : "Copy"}</span>
                 </button>
-            </span>
+            </div>
         </div>
         <pre className="code-pre"><code>{lines.map((ln, idx) => <span key={idx}>{highlightLine(ln, lang || "up", idx)}{idx < lines.length - 1 ? "\n" : ""}</span>)}</code></pre>
     </div>

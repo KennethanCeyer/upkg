@@ -14,8 +14,23 @@ export func Footer({ navigate }) {
                 <a href="/publish" onClick={(e) => go(e, "/publish")}>Publish</a>
                 <a href="/docs" onClick={(e) => go(e, "/docs")}>API Docs</a>
                 <a href="/index.json" target="_blank" rel="noopener noreferrer">index.json</a>
-                <a href="https://uplang.dev" target="_blank" rel="noopener noreferrer">uplang.dev</a>
                 <a href="https://github.com/KennethanCeyer/upkg" target="_blank" rel="noopener noreferrer">GitHub</a>
+            </div>
+        </div>
+        <div className="container">
+            <div className="footer-eco">
+                <span>Ecosystem:</span>
+                <a href="https://uplang.dev" target="_blank" rel="noopener noreferrer">up</a>
+                <a href="https://upx.uplang.dev" target="_blank" rel="noopener noreferrer">upx</a>
+                <a href="https://uptrans.uplang.dev" target="_blank" rel="noopener noreferrer">uptrans</a>
+                <a href="https://upkg.uplang.dev">upkg</a>
+                <a href="https://uplift.uplang.dev" target="_blank" rel="noopener noreferrer">uplift</a>
+                <a href="https://upkit.uplang.dev" target="_blank" rel="noopener noreferrer">upkit</a>
+                <a href="https://upterm.uplang.dev" target="_blank" rel="noopener noreferrer">upterm</a>
+                <a href="https://upped.uplang.dev" target="_blank" rel="noopener noreferrer">upped</a>
+                <a href="https://upcom.uplang.dev" target="_blank" rel="noopener noreferrer">upcom</a>
+                <a href="https://termrec.uplang.dev" target="_blank" rel="noopener noreferrer">termrec</a>
+                <a href="https://coffee-bun.uplang.dev" target="_blank" rel="noopener noreferrer">coffee-bun</a>
             </div>
         </div>
     </footer>

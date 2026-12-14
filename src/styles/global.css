@@ -1304,3 +1304,9 @@ pre {
     grid-template-columns: 1fr;
   }
 }
+
+.install-cmd { scrollbar-width: none; -ms-overflow-style: none; }
+.install-cmd::-webkit-scrollbar { display: none; }
+.footer-eco { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 10px 16px; font-size: 12px; color: var(--fg-muted); }
+.footer-eco a { color: var(--fg-muted); text-decoration: none; }
+.footer-eco a:hover { color: var(--fg); }

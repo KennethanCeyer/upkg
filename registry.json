@@ -2,6 +2,7 @@
   "packages": [
     { "repo": "KennethanCeyer/uplift", "category": "Web" },
     { "repo": "KennethanCeyer/upx", "category": "Runtime" },
+    { "repo": "KennethanCeyer/uptrans", "category": "Tooling" },
     { "repo": "KennethanCeyer/upkit", "category": "GUI" },
     { "repo": "KennethanCeyer/upterm", "category": "CLI" },
     { "repo": "KennethanCeyer/upcom", "category": "Networking" },

@@ -43,7 +43,7 @@ export func HomePage({ navigate }) {
                 <p className="section-eyebrow">Sparse GitHub-Backed Registry</p>
                 <h1 className="hero-title" style={{ fontSize: "clamp(30px, 4.4vw, 46px)" }}>Packages for up.</h1>
                 <p className="hero-desc" style={{ marginBottom: "0" }}>
-                    Discover open-source `.up` libraries indexed directly from GitHub repositories and `upkg.toml` manifests. Install with one command.
+                    Discover open-source <code>.up</code> libraries indexed directly from GitHub repositories and <code>upkg.toml</code> manifests. Install with one command.
                 </p>
 
                 <div className="pkg-search-wrap">
@@ -67,7 +67,7 @@ export func HomePage({ navigate }) {
                     <span className="metric-label">Indexed packages</span>
                 </div>
                 <div className="metric-item">
-                    <span className="metric-value tnum">/p/&lt;name&gt;.json</span>
+                    <span className="metric-value tnum">{"/p/<name>.json"}</span>
                     <span className="metric-label">Sparse CDN index API</span>
                 </div>
                 <div className="metric-item">

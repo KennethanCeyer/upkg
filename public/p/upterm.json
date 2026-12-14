@@ -32,5 +32,5 @@
   ],
   "installCmd": "up pkg add upterm",
   "directCmd": "up pkg add github.com/KennethanCeyer/upterm@v0.1.0",
-  "indexedAt": "2026-12-14T16:16:40.717Z"
+  "indexedAt": "2026-12-14T16:35:38.856Z"
 }

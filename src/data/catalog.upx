@@ -195,6 +195,36 @@ export const PACKAGES = [
         "directCmd": "up pkg add github.com/KennethanCeyer/upterm@v0.1.0"
     },
     {
+        "name": "uptrans",
+        "version": "0.1.0",
+        "tag": "main",
+        "spec": "github.com/KennethanCeyer/uptrans",
+        "repo": "github.com/KennethanCeyer/uptrans",
+        "owner": "KennethanCeyer",
+        "repoName": "uptrans",
+        "homepage": "https://github.com/KennethanCeyer/uptrans",
+        "repositoryUrl": "https://github.com/KennethanCeyer/uptrans",
+        "description": "ES2022 transpiler, .upx JSX compiler, and zero-dependency web bundler for up",
+        "license": "Apache-2.0",
+        "category": "Tooling",
+        "topics": [],
+        "stars": 0,
+        "updatedAt": "2026-12-14",
+        "defaultBranch": "main",
+        "dependencies": [
+            {
+                "name": "up",
+                "spec": ".."
+            },
+            {
+                "name": "upx",
+                "spec": "../upx"
+            }
+        ],
+        "installCmd": "up pkg add uptrans",
+        "directCmd": "up pkg add github.com/KennethanCeyer/uptrans"
+    },
+    {
         "name": "upx",
         "version": "0.1.0",
         "tag": "v0.1.0",
@@ -202,9 +232,9 @@ export const PACKAGES = [
         "repo": "github.com/KennethanCeyer/upx",
         "owner": "KennethanCeyer",
         "repoName": "upx",
-        "homepage": "https://github.com/KennethanCeyer/upx",
+        "homepage": "https://upx-uplang-dev.vercel.app",
         "repositoryUrl": "https://github.com/KennethanCeyer/upx",
-        "description": "Isomorphic .up / .upx statically-typed interpreter, JS transpiler, and web bundler sharing core layers with up",
+        "description": "Lightweight cross-platform Bytecode VM and capability-sandboxed interpreter engine for up",
         "license": "Apache-2.0",
         "category": "Runtime",
         "topics": [],

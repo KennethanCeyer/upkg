@@ -4,7 +4,7 @@ export func DocsPage() {
     return <div className="section">
         <div className="container" style={{ maxWidth: "860px" }}>
             <p className="section-eyebrow">Reference</p>
-            <h1 className="section-title">CLI &amp; Sparse Index API</h1>
+            <h1 className="section-title">CLI & Sparse Index API</h1>
             <p className="section-lead">
                 `up pkg` resolves short package names through the static CDN endpoints hosted at `upkg.uplang.dev` and installs pinned Git revisions into `$UP_PKG_DIR`.
             </p>
