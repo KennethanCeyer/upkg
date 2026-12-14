@@ -27,5 +27,5 @@
   "dependencies": [],
   "installCmd": "up pkg add upkit",
   "directCmd": "up pkg add github.com/KennethanCeyer/upkit@v0.1.0",
-  "indexedAt": "2026-12-14T16:35:38.856Z"
+  "indexedAt": "2026-12-14T16:36:37.300Z"
 }
