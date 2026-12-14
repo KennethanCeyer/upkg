@@ -5,18 +5,24 @@ import { Accordion } from '../components/Accordion.upx'
 const UPKG_FAQ = [
     {
         id: "upkg-how",
-        title: "How does upkg resolve packages without a central tarball host?",
-        body: "upkg publishes a static sparse JSON index (/index.json and /p/<name>.json) backed directly by public GitHub repositories and their upkg.toml manifests. Running up pkg add resolves the short name to a pinned Git revision and writes exact commit hashes into up.lock."
+        title: "How does `upkg` resolve packages without a central tarball host?",
+        body: "`upkg` publishes a static sparse JSON index (`/index.json` and `/p/<name>.json`) backed directly by public GitHub repositories and their `upkg.toml` manifests. Running `up pkg add` resolves the short name to a pinned Git revision and writes exact commit hashes into `up.lock`.",
+        docHref: "/docs",
+        docLabel: "Show more in Docs"
     },
     {
         id: "upkg-publish",
-        title: "How do I publish my own .up library?",
-        body: "Add a valid upkg.toml file to the root of a public GitHub repository, tag a release (for example v0.1.0), and submit the repository on /publish or add the GitHub topic upkg for automatic indexing."
+        title: "How do I publish my own `.up` library?",
+        body: "Add a valid `upkg.toml` file to the root of a public GitHub repository, tag a release (for example `v0.1.0`), and submit the repository on [Publish](/publish) or add the GitHub topic `upkg` for automatic indexing.",
+        docHref: "/publish",
+        docLabel: "Show more in Publish"
     },
     {
         id: "upkg-private",
-        title: "Can I use up pkg with private repositories or custom mirrors?",
-        body: "Yes. Install directly from any Git URL without registering on the public index, or set UPKG_REGISTRY_URL to point up pkg at an internal static mirror."
+        title: "Can I use `up pkg` with private repositories or custom mirrors?",
+        body: "Yes. Install directly from any Git URL without registering on the public index, or set `UPKG_REGISTRY_URL` to point `up pkg` at an internal static mirror.",
+        docHref: "/docs",
+        docLabel: "Show more in Docs"
     }
 ]
 
@@ -172,7 +178,7 @@ export func HomePage({ navigate }) {
         <section className="section section-muted">
             <div className="container">
                 <h2 className="section-title">Frequently asked questions</h2>
-                <Accordion items={UPKG_FAQ} defaultOpenIndex={0} />
+                <Accordion items={UPKG_FAQ} defaultOpenIndex={0} navigate={navigate} />
             </div>
         </section>
     </div>

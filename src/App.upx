@@ -64,7 +64,20 @@ export func App({ initialPath }) {
     useEffect(() => {
         if typeof window === "undefined" { return }
         const cur = document.documentElement.getAttribute("data-theme")
-        if cur === "dark" || cur === "light" { setTheme(cur) }
+        let resolved = "light"
+        if cur === "dark" || cur === "light" {
+            resolved = cur
+        } else {
+            let saved = null
+            try { saved = localStorage.getItem("upkg-theme") } catch (e) {}
+            if saved === "dark" || saved === "light" {
+                resolved = saved
+            } else if window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches {
+                resolved = "dark"
+            }
+            document.documentElement.setAttribute("data-theme", resolved)
+        }
+        setTheme(resolved)
         const onPop = () => setRoute(normalizePath(window.location.pathname))
         const onKey = (e) => {
             if (e.metaKey || e.ctrlKey) && e.key && e.key.toLowerCase() === "k" {

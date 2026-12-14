@@ -2482,3 +2482,46 @@ pre {
   .metric-item { min-width: 0; }
   .metric-value { font-size: 22px; overflow-wrap: anywhere; }
 }
+
+.inline-code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  font-weight: 500;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.accordion-title .inline-code {
+  font-size: 0.86em;
+  font-weight: 600;
+}
+
+.inline-link {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--border-strong);
+}
+
+.inline-link:hover {
+  text-decoration-color: var(--text-primary);
+}
+
+.accordion-more {
+  margin-top: 12px;
+}
+
+.accordion-more-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
