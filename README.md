@@ -1,6 +1,13 @@
-# upkg
+<p align="center">
+  <img src="./docs/logo_dark.svg#gh-dark-mode-only" width="144" alt="upkg logo" />
+  <img src="./docs/logo_light.svg#gh-light-mode-only" width="144" alt="upkg logo" />
+</p>
 
-GitHub-backed sparse package index and web registry for the [up](https://uplang.dev) programming language (`https://upkg.uplang.dev`).
+<h1 align="center">upkg</h1>
+
+<p align="center">
+  GitHub-backed sparse package index and web registry for the <a href="https://uplang.dev">up</a> programming language (<code>https://upkg.uplang.dev</code>).
+</p>
 
 ## Architecture (Zero Server Cost)
 

@@ -199,14 +199,15 @@ pre {
   align-items: center;
   justify-content: center;
   width: 28px;
-  height: 28px;
-  border-radius: var(--radius-sm);
-  background-color: var(--accent);
-  color: var(--accent-contrast);
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: -0.04em;
+  height: 22px;
+  color: var(--text-primary);
+  flex-shrink: 0;
+}
+
+.brand-mark svg {
+  display: block;
+  width: 28px;
+  height: 20px;
 }
 
 .brand-sub {
