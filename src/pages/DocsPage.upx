@@ -1,0 +1,54 @@
+import { CodeBlock } from '../components/CodeBlock.upx'
+
+export func DocsPage() {
+    return <div className="section">
+        <div className="container" style={{ maxWidth: "860px" }}>
+            <p className="section-eyebrow">Reference</p>
+            <h1 className="section-title">CLI &amp; Sparse Index API</h1>
+            <p className="section-lead">
+                `up pkg` resolves short package names through the static CDN endpoints hosted at `upkg.uplang.dev` and installs pinned Git revisions into `$UP_PKG_DIR`.
+            </p>
+
+            <h2 style={{ fontSize: "20px", marginTop: "32px" }}>CLI Commands</h2>
+            <CodeBlock
+                title="shell"
+                lang="bash"
+                code={`# Initialize a project manifest\nup pkg init\n\n# Search indexed packages from upkg.uplang.dev\nup pkg search web\n\n# Add a package by short registry name (resolves via /p/<name>.json)\nup pkg add uplift\nup pkg add uplift@v0.1.0\n\n# Or add any GitHub repository directly without the index\nup pkg add github.com/KennethanCeyer/uplift@v0.1.0\n\n# Install all dependencies from upkg.toml and update up.lock\nup pkg install`}
+            />
+
+            <h2 style={{ fontSize: "20px", marginTop: "32px" }}>Static Sparse Index Endpoints</h2>
+            <table className="docs-table">
+                <thead>
+                    <tr><th>Endpoint</th><th>Purpose</th><th>Cache</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>GET /index.json</code></td>
+                        <td>Full sorted catalog of indexed packages for CLI search and web UI</td>
+                        <td>Edge CDN (5m / 1h SWR)</td>
+                    </tr>
+                    <tr>
+                        <td><code>GET /p/&lt;name&gt;.json</code></td>
+                        <td>Per-package sparse metadata (`name`, `version`, `tag`, `spec`, `repo`)</td>
+                        <td>Edge CDN (5m / 1h SWR)</td>
+                    </tr>
+                    <tr>
+                        <td><code>POST /api/submit</code></td>
+                        <td>Verifies public GitHub repo + `upkg.toml` and triggers Actions indexer</td>
+                        <td>Vercel Hobby Function</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h2 style={{ fontSize: "20px", marginTop: "32px" }}>Custom Registry Mirror</h2>
+            <p style={{ color: "var(--text-secondary)" }}>
+                Point `up pkg` at a self-hosted or private static registry mirror by setting <code>UPKG_REGISTRY_URL</code>:
+            </p>
+            <CodeBlock
+                title="shell"
+                lang="bash"
+                code="UPKG_REGISTRY_URL=https://packages.example.com up pkg add my-internal-lib"
+            />
+        </div>
+    </div>
+}

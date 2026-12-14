@@ -1,0 +1,36 @@
+{
+  "name": "upcom",
+  "version": "0.1.0",
+  "tag": "v0.1.0",
+  "spec": "github.com/KennethanCeyer/upcom@v0.1.0",
+  "repo": "github.com/KennethanCeyer/upcom",
+  "owner": "KennethanCeyer",
+  "repoName": "upcom",
+  "homepage": "https://github.com/KennethanCeyer/upcom",
+  "repositoryUrl": "https://github.com/KennethanCeyer/upcom",
+  "description": "Lightweight E2EE peer-to-peer messaging, file byte transfer, clipboard sync, and MCP agent communication tool written in up",
+  "license": "Apache-2.0",
+  "category": "Networking",
+  "topics": [
+    "ai-agents",
+    "cli",
+    "clipboard",
+    "e2ee",
+    "file-transfer",
+    "mcp",
+    "p2p",
+    "uplang"
+  ],
+  "stars": 0,
+  "updatedAt": "2026-12-14",
+  "defaultBranch": "main",
+  "dependencies": [
+    {
+      "name": "uplift",
+      "spec": "../uplift"
+    }
+  ],
+  "installCmd": "up pkg add upcom",
+  "directCmd": "up pkg add github.com/KennethanCeyer/upcom@v0.1.0",
+  "indexedAt": "2026-12-14T16:12:46.765Z"
+}

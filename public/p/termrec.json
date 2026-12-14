@@ -1,0 +1,32 @@
+{
+  "name": "termrec",
+  "version": "0.2.0",
+  "tag": "v0.1.0",
+  "spec": "github.com/KennethanCeyer/termrec@v0.1.0",
+  "repo": "github.com/KennethanCeyer/termrec",
+  "owner": "KennethanCeyer",
+  "repoName": "termrec",
+  "homepage": "https://github.com/KennethanCeyer/termrec",
+  "repositoryUrl": "https://github.com/KennethanCeyer/termrec",
+  "description": "TUI-native terminal recorder exporting animated SVG, GIF89a, and WebP with automatic terminal theme and font detection",
+  "license": "Apache-2.0",
+  "category": "CLI",
+  "topics": [
+    "asciicast",
+    "cli",
+    "gif",
+    "pty",
+    "svg-animation",
+    "terminal-recorder",
+    "tui",
+    "uplang",
+    "webp"
+  ],
+  "stars": 0,
+  "updatedAt": "2026-12-14",
+  "defaultBranch": "main",
+  "dependencies": [],
+  "installCmd": "up pkg add termrec",
+  "directCmd": "up pkg add github.com/KennethanCeyer/termrec@v0.1.0",
+  "indexedAt": "2026-12-14T16:12:46.765Z"
+}

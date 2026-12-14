@@ -1,0 +1,31 @@
+{
+  "name": "uplift",
+  "version": "0.1.0",
+  "tag": "v0.1.0",
+  "spec": "github.com/KennethanCeyer/uplift@v0.1.0",
+  "repo": "github.com/KennethanCeyer/uplift",
+  "owner": "KennethanCeyer",
+  "repoName": "uplift",
+  "homepage": "https://github.com/KennethanCeyer/uplift",
+  "repositoryUrl": "https://github.com/KennethanCeyer/uplift",
+  "description": "Zero-copy, async multi-worker web server framework written in up",
+  "license": "Apache-2.0",
+  "category": "Web",
+  "topics": [
+    "async",
+    "http-server",
+    "openapi",
+    "sse",
+    "uplang",
+    "web-framework",
+    "websocket",
+    "zero-copy"
+  ],
+  "stars": 0,
+  "updatedAt": "2026-12-14",
+  "defaultBranch": "main",
+  "dependencies": [],
+  "installCmd": "up pkg add uplift",
+  "directCmd": "up pkg add github.com/KennethanCeyer/uplift@v0.1.0",
+  "indexedAt": "2026-12-14T16:12:46.765Z"
+}

@@ -1,0 +1,31 @@
+{
+  "name": "upped",
+  "version": "0.1.0",
+  "tag": "v0.1.0",
+  "spec": "github.com/KennethanCeyer/upped@v0.1.0",
+  "repo": "github.com/KennethanCeyer/upped",
+  "owner": "KennethanCeyer",
+  "repoName": "upped",
+  "homepage": "https://github.com/KennethanCeyer/upped",
+  "repositoryUrl": "https://github.com/KennethanCeyer/upped",
+  "description": "AI dev extension kit: unified skills, local MCP, prompt memory, GitHub sync, usage tracking, doctor, and tune",
+  "license": "Apache-2.0",
+  "category": "Tooling",
+  "topics": [
+    "ai-agents",
+    "claude-code",
+    "cli",
+    "codex",
+    "developer-tools",
+    "gemini-cli",
+    "mcp",
+    "uplang"
+  ],
+  "stars": 0,
+  "updatedAt": "2026-12-14",
+  "defaultBranch": "main",
+  "dependencies": [],
+  "installCmd": "up pkg add upped",
+  "directCmd": "up pkg add github.com/KennethanCeyer/upped@v0.1.0",
+  "indexedAt": "2026-12-14T16:12:46.765Z"
+}

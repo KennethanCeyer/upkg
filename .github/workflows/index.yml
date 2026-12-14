@@ -1,0 +1,70 @@
+name: Update upkg Index
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  push:
+    branches: [main]
+    paths:
+      - "registry.json"
+      - "scripts/index.mjs"
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: "Optional GitHub repository to add (owner/repo)"
+        required: false
+        default: ""
+      category:
+        description: "Optional category (Web, CLI, Runtime, GUI, Networking, Tooling)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Register submitted repo if provided
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.repo != '' }}
+        env:
+          SUBMIT_REPO: ${{ inputs.repo }}
+          SUBMIT_CAT: ${{ inputs.category }}
+        run: |
+          node - <<'EOF'
+          import fs from "node:fs";
+          const repo = (process.env.SUBMIT_REPO || "").trim().replace(/^https?:\/\/github\.com\//i, "").replace(/\.git$/i, "").replace(/^\/+|\/+$/g, "");
+          if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) {
+            throw new Error("Invalid repository format: " + repo);
+          }
+          const reg = JSON.parse(fs.readFileSync("registry.json", "utf8"));
+          const exists = reg.packages.some((p) => p.repo.toLowerCase() === repo.toLowerCase());
+          if (!exists) {
+            reg.packages.push({ repo, category: (process.env.SUBMIT_CAT || "").trim() });
+            fs.writeFileSync("registry.json", JSON.stringify(reg, null, 2) + "\n", "utf8");
+            console.log("Added to registry.json:", repo);
+          }
+          EOF
+
+      - name: Run GitHub package indexer
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/index.mjs
+
+      - name: Commit updated index
+        run: |
+          git config user.name "upkg-bot"
+          git config user.email "bot@uplang.dev"
+          git add registry.json public/index.json public/p/ src/data/catalog.upx
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(index): refresh upkg package metadata"
+            git push
+          else
+            echo "No index changes detected."
+          fi

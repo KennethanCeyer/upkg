@@ -1,0 +1,106 @@
+import { useState } from 'react'
+import { CodeBlock } from '../components/CodeBlock.upx'
+
+export func PublishPage() {
+    const [repoInput, setRepoInput] = useState("")
+    const [category, setCategory] = useState("Web")
+    const [submitting, setSubmitting] = useState(false)
+    const [status, setStatus] = useState(null)
+
+    const onSubmit = async (e) => {
+        e.preventDefault()
+        if repoInput.trim() === "" { return }
+        setSubmitting(true)
+        setStatus(null)
+        try {
+            const resp = await fetch("/api/submit", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ repo: repoInput.trim(), category: category })
+            })
+            const data = await resp.json()
+            setStatus(data)
+        } catch (err) {
+            setStatus({ ok: false, error: "Could not reach /api/submit. Add the 'upkg' topic on GitHub for automatic discovery." })
+        } finally {
+            setSubmitting(false)
+        }
+    }
+
+    return <div className="section">
+        <div className="container" style={{ maxWidth: "820px" }}>
+            <p className="section-eyebrow">Publish</p>
+            <h1 className="section-title">Register a Package on upkg</h1>
+            <p className="section-lead">
+                upkg indexes public GitHub repositories directly without hosting tarballs. Add `upkg.toml`, tag a release, and submit your repository below.
+            </p>
+
+            <h2 style={{ fontSize: "20px", marginTop: "32px" }}>1. Add upkg.toml</h2>
+            <CodeBlock
+                title="upkg.toml"
+                lang="bash"
+                code={`[package]\nname = "my-lib"\nversion = "0.1.0"\ndescription = "Short summary of what your package does"\nlicense = "Apache-2.0"\n\n[dependencies]`}
+            />
+
+            <h2 style={{ fontSize: "20px", marginTop: "32px" }}>2. Tag a Release &amp; Add GitHub Topic</h2>
+            <p style={{ color: "var(--text-secondary)" }}>
+                Add the GitHub repository topic <code>upkg</code> so the scheduled indexer discovers your repository automatically every 6 hours, or submit immediately below.
+            </p>
+            <CodeBlock
+                title="shell"
+                lang="bash"
+                code={`git tag v0.1.0\ngit push origin v0.1.0`}
+            />
+
+            <h2 style={{ fontSize: "20px", marginTop: "32px" }}>3. Submit Repository</h2>
+            <form onSubmit={onSubmit} style={{ marginTop: "16px" }}>
+                <div className="form-field">
+                    <label className="form-label" htmlFor="repo-input">GitHub Repository</label>
+                    <input
+                        id="repo-input"
+                        type="text"
+                        className="form-input"
+                        placeholder="owner/repo or https://github.com/owner/repo"
+                        value={repoInput}
+                        onChange={(e) => setRepoInput(e.target.value)}
+                        required={true}
+                    />
+                </div>
+                <div className="form-field">
+                    <label className="form-label" htmlFor="cat-select">Category</label>
+                    <select
+                        id="cat-select"
+                        className="form-input"
+                        value={category}
+                        onChange={(e) => setCategory(e.target.value)}
+                    >
+                        <option value="Web">Web</option>
+                        <option value="Runtime">Runtime</option>
+                        <option value="CLI">CLI</option>
+                        <option value="GUI">GUI</option>
+                        <option value="Networking">Networking</option>
+                        <option value="Tooling">Tooling</option>
+                    </select>
+                </div>
+                <button type="submit" className="btn-primary" disabled={submitting}>
+                    <i className="ri-upload-2-line" aria-hidden="true" />
+                    <span>{submitting ? "Verifying upkg.toml..." : "Verify & Submit"}</span>
+                </button>
+            </form>
+
+            {status && <div className="form-status">
+                {status.ok ? <div>
+                    <strong>Verified:</strong> {status.message}
+                    {status.issueUrl && <div style={{ marginTop: "10px" }}>
+                        <a href={status.issueUrl} className="btn-secondary" target="_blank" rel="noopener noreferrer">
+                            <i className="ri-github-line" aria-hidden="true" />
+                            <span>Open Pre-Filled Registration Issue</span>
+                        </a>
+                    </div>}
+                </div> : <div className="pg-error">
+                    <strong>Validation failed:</strong> {status.error}
+                </div>}
+            </div>}
+        </div>
+    </div>
+}

@@ -1,0 +1,18 @@
+import { renderToString } from 'react-dom/server'
+import { App, getRouteMeta } from './App.upx'
+import { PACKAGES } from './data/catalog.upx'
+
+export func getPrerenderRoutes() {
+    const paths = ["/", "/publish", "/docs"]
+    for (let i = 0; i < PACKAGES.length; i = i + 1) {
+        paths.push("/p/" + PACKAGES[i].name)
+    }
+    return paths.map((p) => {
+        const meta = getRouteMeta(p)
+        return { path: p, title: meta.title, description: meta.description }
+    })
+}
+
+export func renderRoute(routePath) {
+    return renderToString(<App initialPath={routePath} />)
+}

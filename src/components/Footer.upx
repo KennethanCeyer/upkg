@@ -1,0 +1,22 @@
+export func Footer({ navigate }) {
+    const go = (e, path) => {
+        e.preventDefault()
+        navigate(path)
+    }
+
+    return <footer className="site-footer">
+        <div className="footer-inner">
+            <div>
+                <strong>upkg</strong> — Sparse GitHub-backed package index for up.
+            </div>
+            <div className="footer-links">
+                <a href="/" onClick={(e) => go(e, "/")}>Packages</a>
+                <a href="/publish" onClick={(e) => go(e, "/publish")}>Publish</a>
+                <a href="/docs" onClick={(e) => go(e, "/docs")}>API Docs</a>
+                <a href="/index.json" target="_blank" rel="noopener noreferrer">index.json</a>
+                <a href="https://uplang.dev" target="_blank" rel="noopener noreferrer">uplang.dev</a>
+                <a href="https://github.com/KennethanCeyer/upkg" target="_blank" rel="noopener noreferrer">GitHub</a>
+            </div>
+        </div>
+    </footer>
+}

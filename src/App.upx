@@ -1,0 +1,109 @@
+import { useEffect, useState } from 'react'
+import { Header } from './components/Header.upx'
+import { Footer } from './components/Footer.upx'
+import { ScrollToTop } from './components/ScrollToTop.upx'
+import { HomePage } from './pages/HomePage.upx'
+import { PackagePage } from './pages/PackagePage.upx'
+import { PublishPage } from './pages/PublishPage.upx'
+import { DocsPage } from './pages/DocsPage.upx'
+import { findPackage } from './data/catalog.upx'
+
+func normalizePath(p) {
+    if !p || p === "" { return "/" }
+    const clean = p.split("?")[0].split("#")[0]
+    if clean.length > 1 && clean.endsWith("/") {
+        return clean.slice(0, clean.length - 1)
+    }
+    return clean
+}
+
+export func getRouteMeta(route) {
+    const p = normalizePath(route)
+    if p === "/publish" {
+        return {
+            title: "Publish — upkg",
+            description: "Register a public GitHub up package on upkg.uplang.dev."
+        }
+    }
+    if p === "/docs" {
+        return {
+            title: "Docs — upkg",
+            description: "CLI commands, upkg.toml format, and sparse JSON API for upkg.uplang.dev."
+        }
+    }
+    if p.startsWith("/p/") {
+        const name = p.slice(3)
+        const pkg = findPackage(name)
+        if pkg {
+            return {
+                title: pkg.name + " v" + pkg.version + " — upkg",
+                description: pkg.description || ("Install " + pkg.name + " with up pkg add " + pkg.name)
+            }
+        }
+        return {
+            title: name + " — upkg",
+            description: "Package detail on upkg.uplang.dev."
+        }
+    }
+    return {
+        title: "upkg — Package Registry for up",
+        description: "GitHub-backed sparse package index for the up programming language. Search packages and install with up pkg add."
+    }
+}
+
+export func App({ initialPath }) {
+    const [route, setRoute] = useState(() => {
+        if initialPath { return normalizePath(initialPath) }
+        if typeof window !== "undefined" { return normalizePath(window.location.pathname) }
+        return "/"
+    })
+    const [theme, setTheme] = useState("light")
+
+    useEffect(() => {
+        if typeof window === "undefined" { return }
+        const cur = document.documentElement.getAttribute("data-theme")
+        if cur === "dark" || cur === "light" { setTheme(cur) }
+        const onPop = () => setRoute(normalizePath(window.location.pathname))
+        window.addEventListener("popstate", onPop)
+        return () => window.removeEventListener("popstate", onPop)
+    }, [])
+
+    useEffect(() => {
+        if typeof document === "undefined" { return }
+        document.title = getRouteMeta(route).title
+    }, [route])
+
+    const toggleTheme = () => {
+        const next = theme === "dark" ? "light" : "dark"
+        setTheme(next)
+        if typeof document !== "undefined" {
+            document.documentElement.setAttribute("data-theme", next)
+        }
+        try { localStorage.setItem("upkg-theme", next) } catch (e) {}
+    }
+
+    const navigate = (nextPath) => {
+        const target = normalizePath(nextPath)
+        if typeof window !== "undefined" && window.location.pathname !== target {
+            window.history.pushState({}, "", target)
+            window.scrollTo(0, 0)
+        }
+        setRoute(target)
+    }
+
+    let page = <HomePage navigate={navigate} />
+    if route === "/publish" {
+        page = <PublishPage />
+    } else if route === "/docs" {
+        page = <DocsPage />
+    } else if route.startsWith("/p/") {
+        page = <PackagePage name={route.slice(3)} navigate={navigate} />
+    }
+
+    return <div>
+        <Header route={route} navigate={navigate} theme={theme} toggleTheme={toggleTheme} />
+        <main>{page}</main>
+        <Footer navigate={navigate} />
+        <ScrollToTop />
+    </div>
+}

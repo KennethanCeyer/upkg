@@ -1,0 +1,144 @@
+import { useState } from 'react'
+import { CATALOG_UPDATED_AT, PACKAGES } from '../data/catalog.upx'
+
+export func HomePage({ navigate }) {
+    const [query, setQuery] = useState("")
+    const [category, setCategory] = useState("All")
+    const [sortBy, setSortBy] = useState("name")
+    const [copiedName, setCopiedName] = useState("")
+
+    const categories = ["All", "Web", "Runtime", "CLI", "GUI", "Networking", "Tooling"]
+
+    const q = query.trim().toLowerCase()
+    const filtered = PACKAGES.filter((p) => {
+        if category !== "All" && p.category !== category { return false }
+        if q === "" { return true }
+        if p.name.toLowerCase().indexOf(q) >= 0 { return true }
+        if p.description.toLowerCase().indexOf(q) >= 0 { return true }
+        if p.owner.toLowerCase().indexOf(q) >= 0 { return true }
+        if p.category.toLowerCase().indexOf(q) >= 0 { return true }
+        return false
+    }).slice().sort((a, b) => {
+        if sortBy === "stars" { return (b.stars - a.stars) || a.name.localeCompare(b.name) }
+        if sortBy === "updated" { return b.updatedAt.localeCompare(a.updatedAt) }
+        return a.name.localeCompare(b.name)
+    })
+
+    const copyCmd = (name, cmd) => {
+        if typeof navigator !== "undefined" && navigator.clipboard {
+            navigator.clipboard.writeText(cmd).catch(() => {})
+        }
+        setCopiedName(name)
+        setTimeout(() => setCopiedName(""), 1500)
+    }
+
+    const go = (e, path) => {
+        e.preventDefault()
+        navigate(path)
+    }
+
+    return <div>
+        <section className="pkg-search-hero">
+            <div className="container">
+                <p className="section-eyebrow">Sparse GitHub-Backed Registry</p>
+                <h1 className="hero-title" style={{ fontSize: "clamp(30px, 4.4vw, 46px)" }}>Packages for up.</h1>
+                <p className="hero-desc" style={{ marginBottom: "0" }}>
+                    Discover open-source `.up` libraries indexed directly from GitHub repositories and `upkg.toml` manifests. Install with one command.
+                </p>
+
+                <div className="pkg-search-wrap">
+                    <i className="ri-search-line" aria-hidden="true" />
+                    <input
+                        type="search"
+                        className="pkg-search-input"
+                        placeholder="Search packages by name, description, or owner..."
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                        aria-label="Search upkg packages"
+                    />
+                </div>
+            </div>
+        </section>
+
+        <section className="container">
+            <div className="metric-strip">
+                <div className="metric-item">
+                    <span className="metric-value tnum">{PACKAGES.length}</span>
+                    <span className="metric-label">Indexed packages</span>
+                </div>
+                <div className="metric-item">
+                    <span className="metric-value tnum">/p/&lt;name&gt;.json</span>
+                    <span className="metric-label">Sparse CDN index API</span>
+                </div>
+                <div className="metric-item">
+                    <span className="metric-value tnum">6h</span>
+                    <span className="metric-label">GitHub Actions refresh cycle</span>
+                </div>
+                <div className="metric-item">
+                    <span className="metric-value tnum">{CATALOG_UPDATED_AT}</span>
+                    <span className="metric-label">Latest index snapshot</span>
+                </div>
+            </div>
+        </section>
+
+        <section className="section-tight">
+            <div className="container">
+                <div className="pkg-filter-bar">
+                    <div className="tab-strip" role="tablist" aria-label="Package categories">
+                        {categories.map((cat) => <button
+                            key={cat}
+                            type="button"
+                            role="tab"
+                            aria-selected={category === cat}
+                            className={category === cat ? "tab-btn is-active" : "tab-btn"}
+                            onClick={() => setCategory(cat)}
+                        >
+                            {cat}
+                        </button>)}
+                    </div>
+
+                    <div className="tab-strip" role="group" aria-label="Sort packages">
+                        <button type="button" className={sortBy === "name" ? "tab-btn is-active" : "tab-btn"} onClick={() => setSortBy("name")}>A-Z</button>
+                        <button type="button" className={sortBy === "stars" ? "tab-btn is-active" : "tab-btn"} onClick={() => setSortBy("stars")}>Stars</button>
+                        <button type="button" className={sortBy === "updated" ? "tab-btn is-active" : "tab-btn"} onClick={() => setSortBy("updated")}>Updated</button>
+                    </div>
+                </div>
+
+                {filtered.length === 0 ? <p style={{ color: "var(--text-secondary)", padding: "32px 0" }}>
+                    No packages matched your search.
+                </p> : <div className="pkg-list">
+                    {filtered.map((pkg) => <div key={pkg.name} className="pkg-row">
+                        <div>
+                            <div className="pkg-row-head">
+                                <a href={"/p/" + pkg.name} className="pkg-name" onClick={(e) => go(e, "/p/" + pkg.name)}>
+                                    {pkg.name}
+                                </a>
+                                <span className="pkg-ver tnum">v{pkg.version}</span>
+                                <span className="pkg-tag">{pkg.category}</span>
+                            </div>
+                            <p className="pkg-desc">{pkg.description || "up package on GitHub."}</p>
+                            <div className="pkg-meta tnum">
+                                <span>{pkg.owner}/{pkg.repoName}</span>
+                                <span>{pkg.license}</span>
+                                <span><i className="ri-star-line" aria-hidden="true" /> {pkg.stars}</span>
+                                <span>updated {pkg.updatedAt}</span>
+                            </div>
+                        </div>
+
+                        <div className="pkg-cmd-pill">
+                            <code>{pkg.installCmd}</code>
+                            <button
+                                type="button"
+                                className="code-action-btn"
+                                onClick={() => copyCmd(pkg.name, pkg.installCmd)}
+                                aria-label={"Copy install command for " + pkg.name}
+                            >
+                                <i className={copiedName === pkg.name ? "ri-check-line" : "ri-file-copy-line"} aria-hidden="true" />
+                            </button>
+                        </div>
+                    </div>)}
+                </div>}
+            </div>
+        </section>
+    </div>
+}

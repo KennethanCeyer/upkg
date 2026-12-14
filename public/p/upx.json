@@ -1,0 +1,27 @@
+{
+  "name": "upx",
+  "version": "0.1.0",
+  "tag": "v0.1.0",
+  "spec": "github.com/KennethanCeyer/upx@v0.1.0",
+  "repo": "github.com/KennethanCeyer/upx",
+  "owner": "KennethanCeyer",
+  "repoName": "upx",
+  "homepage": "https://github.com/KennethanCeyer/upx",
+  "repositoryUrl": "https://github.com/KennethanCeyer/upx",
+  "description": "Isomorphic .up / .upx statically-typed interpreter, JS transpiler, and web bundler sharing core layers with up",
+  "license": "Apache-2.0",
+  "category": "Runtime",
+  "topics": [],
+  "stars": 0,
+  "updatedAt": "2026-12-14",
+  "defaultBranch": "main",
+  "dependencies": [
+    {
+      "name": "up",
+      "spec": ".."
+    }
+  ],
+  "installCmd": "up pkg add upx",
+  "directCmd": "up pkg add github.com/KennethanCeyer/upx@v0.1.0",
+  "indexedAt": "2026-12-14T16:12:46.765Z"
+}
