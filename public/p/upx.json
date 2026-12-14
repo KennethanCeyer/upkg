@@ -6,7 +6,7 @@
   "repo": "github.com/KennethanCeyer/upx",
   "owner": "KennethanCeyer",
   "repoName": "upx",
-  "homepage": "https://upx-uplang-dev.vercel.app",
+  "homepage": "https://upx.uplang.dev",
   "repositoryUrl": "https://github.com/KennethanCeyer/upx",
   "description": "Lightweight cross-platform Bytecode VM and capability-sandboxed interpreter engine for up",
   "license": "Apache-2.0",
@@ -23,5 +23,5 @@
   ],
   "installCmd": "up pkg add upx",
   "directCmd": "up pkg add github.com/KennethanCeyer/upx@v0.1.0",
-  "indexedAt": "2026-12-14T16:36:37.300Z"
+  "indexedAt": "2026-12-14T17:32:12.917Z"
 }

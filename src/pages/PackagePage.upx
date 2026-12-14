@@ -91,6 +91,12 @@ export func PackagePage({ name, navigate }) {
                         <span className="pkg-meta-key">Updated</span>
                         <span className="pkg-meta-val tnum">{pkg.updatedAt}</span>
                     </div>
+                    {pkg.homepage && pkg.homepage !== pkg.repositoryUrl && <div className="pkg-meta-row">
+                        <span className="pkg-meta-key">Website</span>
+                        <a className="pkg-meta-val" href={pkg.homepage} target="_blank" rel="noopener noreferrer">
+                            {pkg.homepage.replace(/^https?:\/\//, "")}
+                        </a>
+                    </div>}
                     <div className="pkg-meta-row">
                         <span className="pkg-meta-key">Sparse JSON</span>
                         <a className="pkg-meta-val" href={"/p/" + pkg.name + ".json"} target="_blank" rel="noopener noreferrer">
@@ -98,7 +104,12 @@ export func PackagePage({ name, navigate }) {
                         </a>
                     </div>
                     <div style={{ marginTop: "8px", display: "flex", flexDirection: "column", gap: "8px" }}>
-                        <a href={pkg.repositoryUrl} className="btn-primary" style={{ justifyContent: "center" }} target="_blank" rel="noopener noreferrer">
+                        {pkg.homepage && pkg.homepage !== pkg.repositoryUrl && <a href={pkg.homepage} className="btn-primary" style={{ justifyContent: "center" }} target="_blank" rel="noopener noreferrer">
+                            <i className="ri-global-line" aria-hidden="true" />
+                            <span>Visit Website</span>
+                            <i className="ri-arrow-right-up-line" aria-hidden="true" />
+                        </a>}
+                        <a href={pkg.repositoryUrl} className={pkg.homepage && pkg.homepage !== pkg.repositoryUrl ? "btn-secondary" : "btn-primary"} style={{ justifyContent: "center" }} target="_blank" rel="noopener noreferrer">
                             <i className="ri-github-line" aria-hidden="true" />
                             <span>View on GitHub</span>
                         </a>

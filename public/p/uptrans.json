@@ -6,7 +6,7 @@
   "repo": "github.com/KennethanCeyer/uptrans",
   "owner": "KennethanCeyer",
   "repoName": "uptrans",
-  "homepage": "https://github.com/KennethanCeyer/uptrans",
+  "homepage": "https://uptrans.uplang.dev",
   "repositoryUrl": "https://github.com/KennethanCeyer/uptrans",
   "description": "ES2022 transpiler, .upx JSX compiler, and zero-dependency web bundler for up",
   "license": "Apache-2.0",
@@ -27,5 +27,5 @@
   ],
   "installCmd": "up pkg add uptrans",
   "directCmd": "up pkg add github.com/KennethanCeyer/uptrans",
-  "indexedAt": "2026-12-14T16:36:37.300Z"
+  "indexedAt": "2026-12-14T17:32:12.917Z"
 }

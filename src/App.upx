@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Header } from './components/Header.upx'
 import { Footer } from './components/Footer.upx'
 import { ScrollToTop } from './components/ScrollToTop.upx'
+import { SearchModal } from './components/SearchModal.upx'
 import { HomePage } from './pages/HomePage.upx'
 import { PackagePage } from './pages/PackagePage.upx'
 import { PublishPage } from './pages/PublishPage.upx'
@@ -58,14 +59,25 @@ export func App({ initialPath }) {
         return "/"
     })
     const [theme, setTheme] = useState("light")
+    const [searchOpen, setSearchOpen] = useState(false)
 
     useEffect(() => {
         if typeof window === "undefined" { return }
         const cur = document.documentElement.getAttribute("data-theme")
         if cur === "dark" || cur === "light" { setTheme(cur) }
         const onPop = () => setRoute(normalizePath(window.location.pathname))
+        const onKey = (e) => {
+            if (e.metaKey || e.ctrlKey) && e.key && e.key.toLowerCase() === "k" {
+                e.preventDefault()
+                setSearchOpen((prev) => !prev)
+            }
+        }
         window.addEventListener("popstate", onPop)
-        return () => window.removeEventListener("popstate", onPop)
+        window.addEventListener("keydown", onKey)
+        return () => {
+            window.removeEventListener("popstate", onPop)
+            window.removeEventListener("keydown", onKey)
+        }
     }, [])
 
     useEffect(() => {
@@ -101,9 +113,10 @@ export func App({ initialPath }) {
     }
 
     return <div>
-        <Header route={route} navigate={navigate} theme={theme} toggleTheme={toggleTheme} />
+        <Header route={route} navigate={navigate} theme={theme} toggleTheme={toggleTheme} onOpenSearch={() => setSearchOpen(true)} />
         <main>{page}</main>
         <Footer navigate={navigate} />
         <ScrollToTop />
+        <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} navigate={navigate} />
     </div>
 }

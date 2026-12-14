@@ -1,0 +1,149 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { PACKAGES } from '../data/catalog.upx'
+
+func buildIndex() {
+    const items = [
+        {
+            id: "page-docs",
+            kind: "page",
+            icon: "ri-book-open-line",
+            title: "CLI & Sparse Index API",
+            crumb: "Docs",
+            excerpt: "up pkg init, add, search, install, /index.json, /p/<name>.json, and UPKG_REGISTRY_URL.",
+            searchText: "docs cli api sparse index json mirror registry upkg.toml up.lock",
+            path: "/docs"
+        },
+        {
+            id: "page-publish",
+            kind: "page",
+            icon: "ri-upload-cloud-line",
+            title: "Publish a Package",
+            crumb: "Registry",
+            excerpt: "Register a public GitHub repository containing upkg.toml on upkg.uplang.dev.",
+            searchText: "publish submit register package github upkg.toml",
+            path: "/publish"
+        }
+    ]
+
+    for (let i = 0; i < PACKAGES.length; i = i + 1) {
+        const p = PACKAGES[i]
+        const topics = p.topics ? p.topics.join(" ") : ""
+        items.push({
+            id: "pkg-" + p.name,
+            kind: "package",
+            icon: "ri-box-3-line",
+            title: p.name + " v" + p.version,
+            crumb: p.category + " · " + p.owner,
+            excerpt: p.description || p.installCmd,
+            searchText: (p.name + " " + p.description + " " + p.category + " " + p.owner + " " + topics + " " + p.installCmd).toLowerCase(),
+            path: "/p/" + p.name
+        })
+    }
+    return items
+}
+
+export func SearchModal({ open, onClose, navigate }) {
+    const [query, setQuery] = useState("")
+    const [activeIdx, setActiveIdx] = useState(0)
+    const inputRef = useRef(null)
+    const allItems = useMemo(() => buildIndex(), [])
+
+    const results = useMemo(() => {
+        const q = query.trim().toLowerCase()
+        if q === "" { return allItems.slice(0, 10) }
+        const tokens = q.split(/\s+/).filter((t) => t.length > 0)
+        return allItems.filter((it) => {
+            for (let i = 0; i < tokens.length; i = i + 1) {
+                if it.searchText.indexOf(tokens[i]) < 0 && it.title.toLowerCase().indexOf(tokens[i]) < 0 {
+                    return false
+                }
+            }
+            return true
+        }).slice(0, 12)
+    }, [query, allItems])
+
+    useEffect(() => { setActiveIdx(0) }, [query, open])
+
+    useEffect(() => {
+        if !open { return }
+        setQuery("")
+        setActiveIdx(0)
+        if typeof document !== "undefined" {
+            const prev = document.body.style.overflow
+            document.body.style.overflow = "hidden"
+            setTimeout(() => { if inputRef.current { inputRef.current.focus() } }, 20)
+            return () => { document.body.style.overflow = prev }
+        }
+    }, [open])
+
+    if !open { return null }
+
+    const activate = (item) => {
+        if !item { return }
+        onClose()
+        navigate(item.path)
+    }
+
+    const onKeyDown = (e) => {
+        if e.key === "Escape" { e.preventDefault(); onClose(); return }
+        if e.key === "ArrowDown" && results.length > 0 { e.preventDefault(); setActiveIdx((activeIdx + 1) % results.length); return }
+        if e.key === "ArrowUp" && results.length > 0 { e.preventDefault(); setActiveIdx((activeIdx - 1 + results.length) % results.length); return }
+        if e.key === "Enter" && results[activeIdx] { e.preventDefault(); activate(results[activeIdx]) }
+    }
+
+    return <div
+        className="search-backdrop"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Search upkg registry"
+        onClick={(e) => { if e.target === e.currentTarget { onClose() } }}
+    >
+        <div className="search-modal" onKeyDown={onKeyDown}>
+            <div className="search-input-row">
+                <i className="ri-search-line search-lead-icon" aria-hidden="true" />
+                <input
+                    ref={inputRef}
+                    type="search"
+                    className="search-input"
+                    placeholder="Search packages, categories, CLI docs..."
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    aria-label="Search upkg packages"
+                />
+                <button type="button" className="search-esc-btn" onClick={onClose} aria-label="Close search">ESC</button>
+            </div>
+            <div className="search-results" role="listbox" aria-label="Search results">
+                {results.length === 0 ? <div className="search-empty">
+                    <i className="ri-file-search-line" aria-hidden="true" />
+                    <p>No packages matched <code>{query}</code>.</p>
+                </div> : <>
+                    <p className="search-section-label">{query.trim() === "" ? "Indexed Packages & Docs" : String(results.length) + " matches"}</p>
+                    {results.map((item, idx) => <button
+                        key={item.id}
+                        type="button"
+                        role="option"
+                        aria-selected={idx === activeIdx}
+                        className={idx === activeIdx ? "search-item is-active" : "search-item"}
+                        onMouseEnter={() => setActiveIdx(idx)}
+                        onClick={() => activate(item)}
+                    >
+                        <span className="search-item-icon"><i className={item.icon} aria-hidden="true" /></span>
+                        <span className="search-item-body">
+                            <span className="search-item-top">
+                                <span className="search-item-title">{item.title}</span>
+                                <span className="search-item-crumb">{item.crumb}</span>
+                            </span>
+                            <span className="search-item-excerpt">{item.excerpt}</span>
+                        </span>
+                        <i className="ri-corner-down-left-line search-item-enter" aria-hidden="true" />
+                    </button>)}
+                </>}
+            </div>
+            <div className="search-footer">
+                <span className="search-hint"><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
+                <span className="search-hint"><kbd>Enter</kbd> Open</span>
+                <span className="search-hint"><kbd>Esc</kbd> Close</span>
+            </div>
+        </div>
+    </div>
+}

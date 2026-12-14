@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-export func Header({ route, navigate, theme, toggleTheme }) {
+export func Header({ route, navigate, theme, toggleTheme, onOpenSearch }) {
     const [hidden, setHidden] = useState(false)
     const [mobileOpen, setMobileOpen] = useState(false)
     const lastY = useRef(0)
@@ -70,6 +70,17 @@ export func Header({ route, navigate, theme, toggleTheme }) {
                 </nav>
 
                 <div className="header-actions">
+                    <button
+                        type="button"
+                        className="search-trigger"
+                        onClick={() => { if onOpenSearch { onOpenSearch() } }}
+                        aria-label="Search packages (Cmd+K)"
+                        title="Search (Cmd+K)"
+                    >
+                        <i className="ri-search-line" aria-hidden="true" />
+                        <span className="search-trigger-label">Search</span>
+                        <kbd className="search-trigger-kbd">⌘K</kbd>
+                    </button>
                     <a
                         href="https://github.com/KennethanCeyer/upkg"
                         className="icon-btn"

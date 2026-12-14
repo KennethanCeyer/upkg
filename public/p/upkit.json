@@ -6,7 +6,7 @@
   "repo": "github.com/KennethanCeyer/upkit",
   "owner": "KennethanCeyer",
   "repoName": "upkit",
-  "homepage": "https://github.com/KennethanCeyer/upkit",
+  "homepage": "https://upkit.uplang.dev",
   "repositoryUrl": "https://github.com/KennethanCeyer/upkit",
   "description": "Cross-platform GUI toolkit written in up with reactive state, layouts, theming, native PTY bridge, and embedded JavaScript runtime",
   "license": "Apache-2.0",
@@ -27,5 +27,5 @@
   "dependencies": [],
   "installCmd": "up pkg add upkit",
   "directCmd": "up pkg add github.com/KennethanCeyer/upkit@v0.1.0",
-  "indexedAt": "2026-12-14T16:36:37.300Z"
+  "indexedAt": "2026-12-14T17:32:12.917Z"
 }

@@ -6,7 +6,7 @@
   "repo": "github.com/KennethanCeyer/uplift",
   "owner": "KennethanCeyer",
   "repoName": "uplift",
-  "homepage": "https://github.com/KennethanCeyer/uplift",
+  "homepage": "https://uplift.uplang.dev",
   "repositoryUrl": "https://github.com/KennethanCeyer/uplift",
   "description": "Zero-copy, async multi-worker web server framework written in up",
   "license": "Apache-2.0",
@@ -27,5 +27,5 @@
   "dependencies": [],
   "installCmd": "up pkg add uplift",
   "directCmd": "up pkg add github.com/KennethanCeyer/uplift@v0.1.0",
-  "indexedAt": "2026-12-14T16:36:37.300Z"
+  "indexedAt": "2026-12-14T17:32:12.917Z"
 }

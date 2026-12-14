@@ -6,7 +6,7 @@
   "repo": "github.com/KennethanCeyer/upped",
   "owner": "KennethanCeyer",
   "repoName": "upped",
-  "homepage": "https://github.com/KennethanCeyer/upped",
+  "homepage": "https://upped.uplang.dev",
   "repositoryUrl": "https://github.com/KennethanCeyer/upped",
   "description": "AI dev extension kit: unified skills, local MCP, prompt memory, GitHub sync, usage tracking, doctor, and tune",
   "license": "Apache-2.0",
@@ -27,5 +27,5 @@
   "dependencies": [],
   "installCmd": "up pkg add upped",
   "directCmd": "up pkg add github.com/KennethanCeyer/upped@v0.1.0",
-  "indexedAt": "2026-12-14T16:36:37.300Z"
+  "indexedAt": "2026-12-14T17:32:12.917Z"
 }
