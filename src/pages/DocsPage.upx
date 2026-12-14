@@ -28,7 +28,7 @@ export func DocsPage() {
                         <td>Edge CDN (5m / 1h SWR)</td>
                     </tr>
                     <tr>
-                        <td><code>GET /p/&lt;name&gt;.json</code></td>
+                        <td><code>{"GET /p/<name>.json"}</code></td>
                         <td>Per-package sparse metadata (`name`, `version`, `tag`, `spec`, `repo`)</td>
                         <td>Edge CDN (5m / 1h SWR)</td>
                     </tr>
