@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://upkg.uplang.dev
+    about: Browse guides, installation steps, and API reference for upkg.
+  - name: Security vulnerability report
+    url: https://github.com/KennethanCeyer/upkg/security/advisories/new
+    about: Report security issues privately via GitHub Security Advisories.
