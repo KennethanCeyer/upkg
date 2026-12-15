@@ -1,8 +1,8 @@
 {
   "name": "termrec",
   "version": "0.2.0",
-  "tag": "player-v0.1.0",
-  "spec": "github.com/KennethanCeyer/termrec@player-v0.1.0",
+  "tag": "player-v0.1.1",
+  "spec": "github.com/KennethanCeyer/termrec@player-v0.1.1",
   "repo": "github.com/KennethanCeyer/termrec",
   "owner": "KennethanCeyer",
   "repoName": "termrec",
@@ -23,10 +23,10 @@
     "webp"
   ],
   "stars": 0,
-  "updatedAt": "2026-12-14",
+  "updatedAt": "2026-12-15",
   "defaultBranch": "main",
   "dependencies": [],
   "installCmd": "up pkg add termrec",
-  "directCmd": "up pkg add github.com/KennethanCeyer/termrec@player-v0.1.0",
-  "indexedAt": "2026-12-14T17:32:12.917Z"
+  "directCmd": "up pkg add github.com/KennethanCeyer/termrec@player-v0.1.1",
+  "indexedAt": "2026-12-15T13:49:13.434Z"
 }

@@ -1,13 +1,13 @@
 {
   "registry": "https://upkg.uplang.dev",
-  "generatedAt": "2026-12-14T17:32:12.917Z",
+  "generatedAt": "2026-12-15T13:49:13.434Z",
   "count": 8,
   "packages": [
     {
       "name": "termrec",
       "version": "0.2.0",
-      "tag": "player-v0.1.0",
-      "spec": "github.com/KennethanCeyer/termrec@player-v0.1.0",
+      "tag": "player-v0.1.1",
+      "spec": "github.com/KennethanCeyer/termrec@player-v0.1.1",
       "repo": "github.com/KennethanCeyer/termrec",
       "owner": "KennethanCeyer",
       "repoName": "termrec",
@@ -28,11 +28,11 @@
         "webp"
       ],
       "stars": 0,
-      "updatedAt": "2026-12-14",
+      "updatedAt": "2026-12-15",
       "defaultBranch": "main",
       "dependencies": [],
       "installCmd": "up pkg add termrec",
-      "directCmd": "up pkg add github.com/KennethanCeyer/termrec@player-v0.1.0"
+      "directCmd": "up pkg add github.com/KennethanCeyer/termrec@player-v0.1.1"
     },
     {
       "name": "upcom",
@@ -58,7 +58,7 @@
         "uplang"
       ],
       "stars": 0,
-      "updatedAt": "2026-12-14",
+      "updatedAt": "2026-12-15",
       "defaultBranch": "main",
       "dependencies": [
         {
@@ -93,7 +93,7 @@
         "zig"
       ],
       "stars": 0,
-      "updatedAt": "2026-12-14",
+      "updatedAt": "2026-12-15",
       "defaultBranch": "main",
       "dependencies": [],
       "installCmd": "up pkg add upkit",
@@ -123,7 +123,7 @@
         "zero-copy"
       ],
       "stars": 0,
-      "updatedAt": "2026-12-14",
+      "updatedAt": "2026-12-15",
       "defaultBranch": "main",
       "dependencies": [],
       "installCmd": "up pkg add uplift",
@@ -139,7 +139,7 @@
       "repoName": "upped",
       "homepage": "https://upped.uplang.dev",
       "repositoryUrl": "https://github.com/KennethanCeyer/upped",
-      "description": "AI dev extension kit: unified skills, local MCP, prompt memory, GitHub sync, usage tracking, doctor, and tune",
+      "description": "AI dev extension kit: unified skills, local MCP, prompt memory, built-in upcom agent communication, GitHub sync, usage tracking, doctor, and tune",
       "license": "Apache-2.0",
       "category": "Tooling",
       "topics": [
@@ -153,9 +153,18 @@
         "uplang"
       ],
       "stars": 0,
-      "updatedAt": "2026-12-14",
+      "updatedAt": "2026-12-15",
       "defaultBranch": "main",
-      "dependencies": [],
+      "dependencies": [
+        {
+          "name": "upcom",
+          "spec": "../upcom"
+        },
+        {
+          "name": "uplift",
+          "spec": "../uplift"
+        }
+      ],
       "installCmd": "up pkg add upped",
       "directCmd": "up pkg add github.com/KennethanCeyer/upped@v0.1.0"
     },
@@ -183,7 +192,7 @@
         "vt100"
       ],
       "stars": 0,
-      "updatedAt": "2026-12-14",
+      "updatedAt": "2026-12-15",
       "defaultBranch": "main",
       "dependencies": [
         {
@@ -197,8 +206,8 @@
     {
       "name": "uptrans",
       "version": "0.1.0",
-      "tag": "main",
-      "spec": "github.com/KennethanCeyer/uptrans",
+      "tag": "v0.1.0",
+      "spec": "github.com/KennethanCeyer/uptrans@v0.1.0",
       "repo": "github.com/KennethanCeyer/uptrans",
       "owner": "KennethanCeyer",
       "repoName": "uptrans",
@@ -209,7 +218,7 @@
       "category": "Tooling",
       "topics": [],
       "stars": 0,
-      "updatedAt": "2026-12-14",
+      "updatedAt": "2026-12-15",
       "defaultBranch": "main",
       "dependencies": [
         {
@@ -222,13 +231,13 @@
         }
       ],
       "installCmd": "up pkg add uptrans",
-      "directCmd": "up pkg add github.com/KennethanCeyer/uptrans"
+      "directCmd": "up pkg add github.com/KennethanCeyer/uptrans@v0.1.0"
     },
     {
       "name": "upx",
       "version": "0.1.0",
-      "tag": "v0.1.0",
-      "spec": "github.com/KennethanCeyer/upx@v0.1.0",
+      "tag": "vm-v0.1.0",
+      "spec": "github.com/KennethanCeyer/upx@vm-v0.1.0",
       "repo": "github.com/KennethanCeyer/upx",
       "owner": "KennethanCeyer",
       "repoName": "upx",
@@ -239,7 +248,7 @@
       "category": "Runtime",
       "topics": [],
       "stars": 0,
-      "updatedAt": "2026-12-14",
+      "updatedAt": "2026-12-15",
       "defaultBranch": "main",
       "dependencies": [
         {
@@ -248,7 +257,7 @@
         }
       ],
       "installCmd": "up pkg add upx",
-      "directCmd": "up pkg add github.com/KennethanCeyer/upx@v0.1.0"
+      "directCmd": "up pkg add github.com/KennethanCeyer/upx@vm-v0.1.0"
     }
   ]
 }

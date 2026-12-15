@@ -1,8 +1,8 @@
 {
   "name": "upx",
   "version": "0.1.0",
-  "tag": "v0.1.0",
-  "spec": "github.com/KennethanCeyer/upx@v0.1.0",
+  "tag": "vm-v0.1.0",
+  "spec": "github.com/KennethanCeyer/upx@vm-v0.1.0",
   "repo": "github.com/KennethanCeyer/upx",
   "owner": "KennethanCeyer",
   "repoName": "upx",
@@ -13,7 +13,7 @@
   "category": "Runtime",
   "topics": [],
   "stars": 0,
-  "updatedAt": "2026-12-14",
+  "updatedAt": "2026-12-15",
   "defaultBranch": "main",
   "dependencies": [
     {
@@ -22,6 +22,6 @@
     }
   ],
   "installCmd": "up pkg add upx",
-  "directCmd": "up pkg add github.com/KennethanCeyer/upx@v0.1.0",
-  "indexedAt": "2026-12-14T17:32:12.917Z"
+  "directCmd": "up pkg add github.com/KennethanCeyer/upx@vm-v0.1.0",
+  "indexedAt": "2026-12-15T13:49:13.434Z"
 }

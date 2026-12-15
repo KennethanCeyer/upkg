@@ -22,10 +22,10 @@
     "zero-copy"
   ],
   "stars": 0,
-  "updatedAt": "2026-12-14",
+  "updatedAt": "2026-12-15",
   "defaultBranch": "main",
   "dependencies": [],
   "installCmd": "up pkg add uplift",
   "directCmd": "up pkg add github.com/KennethanCeyer/uplift@v0.1.0",
-  "indexedAt": "2026-12-14T17:32:12.917Z"
+  "indexedAt": "2026-12-15T13:49:13.434Z"
 }
