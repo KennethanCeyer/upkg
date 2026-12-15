@@ -45,12 +45,13 @@
   --bar-secondary: #a1a1aa;
   --bar-track: #f0f0f2;
 
-  --code-kw: #101216;
-  --code-str: #3f3f46;
-  --code-num: #27272a;
-  --code-cmt: #71717a;
-  --code-type: #18181b;
-  --code-fn: #101216;
+  --code-kw: #8250df;
+  --code-str: #0a7f5a;
+  --code-num: #b35900;
+  --code-cmt: #6e7781;
+  --code-type: #0550ae;
+  --code-fn: #6639ba;
+  --code-ann: #9a6700;
   --status-danger: #991b1b;
 }
 
@@ -77,12 +78,13 @@ html[data-theme="dark"] {
   --bar-secondary: #52525b;
   --bar-track: #18181b;
 
-  --code-kw: #ffffff;
-  --code-str: #d4d4d8;
-  --code-num: #e4e4e7;
-  --code-cmt: #71717a;
-  --code-type: #f4f4f5;
-  --code-fn: #ffffff;
+  --code-kw: #d2a8ff;
+  --code-str: #7ee787;
+  --code-num: #ffa657;
+  --code-cmt: #8b949e;
+  --code-type: #79c0ff;
+  --code-fn: #d2a8ff;
+  --code-ann: #f2cc60;
   --status-danger: #e5a0a0;
 }
 
@@ -585,12 +587,13 @@ pre {
   tab-size: 4;
 }
 
-.tok-kw { font-weight: 700; color: var(--code-kw); }
-.tok-str { color: var(--code-str); opacity: 0.85; }
+.tok-kw { font-weight: 600; color: var(--code-kw); }
+.tok-str { color: var(--code-str); }
 .tok-num { font-weight: 600; color: var(--code-num); }
 .tok-cmt { color: var(--code-cmt); font-style: italic; }
 .tok-type { font-weight: 600; color: var(--code-type); }
-.tok-ann { font-weight: 600; color: var(--text-secondary); }
+.tok-fn { color: var(--code-fn); }
+.tok-ann { font-weight: 600; color: var(--code-ann); }
 
 /* Benchmark Chart Component */
 .chart-toolbar {
