@@ -27,5 +27,5 @@
   "dependencies": [],
   "installCmd": "up pkg add uplift",
   "directCmd": "up pkg add github.com/KennethanCeyer/uplift@v0.1.0",
-  "indexedAt": "2026-12-15T19:51:01.211Z"
+  "indexedAt": "2026-12-15T20:53:04.915Z"
 }

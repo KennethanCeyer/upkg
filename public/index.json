@@ -1,6 +1,6 @@
 {
   "registry": "https://upkg.uplang.dev",
-  "generatedAt": "2026-12-15T19:51:01.211Z",
+  "generatedAt": "2026-12-15T20:53:04.915Z",
   "count": 9,
   "packages": [
     {
@@ -272,7 +272,19 @@
       "description": "Flat monochrome UI component framework for .upx and uptrans web applications.",
       "license": "Apache-2.0",
       "category": "Web",
-      "topics": [],
+      "topics": [
+        "components",
+        "design-system",
+        "monochrome",
+        "react",
+        "ssr",
+        "storyboard",
+        "ui-framework",
+        "up",
+        "uplang",
+        "uptrans",
+        "upx"
+      ],
       "stars": 0,
       "updatedAt": "2026-12-15",
       "defaultBranch": "main",
