@@ -19,7 +19,7 @@ func buildIndex() {
             icon: "ri-upload-cloud-line",
             title: "Publish a Package",
             crumb: "Registry",
-            excerpt: "Register a public GitHub repository containing upkg.toml on upkg.uplang.dev.",
+            excerpt: "Register a public GitHub repository containing upkg.toml on upkg.",
             searchText: "publish submit register package github upkg.toml",
             path: "/publish"
         }

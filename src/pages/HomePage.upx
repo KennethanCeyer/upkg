@@ -154,7 +154,7 @@ export func HomePage({ navigate }) {
                                     style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}
                                 >
                                     <i className="ri-global-line" aria-hidden="true" />
-                                    <span>{pkg.homepage.replace(/^https?:\/\//, "")}</span>
+                                    <span>{pkg.homepage.replace(/^https?:\/\//, "").replace(/\.uplang\.dev\/?$/, "").replace(/^uplang\.dev\/?$/, "up")}</span>
                                 </a>}
                             </div>
                         </div>

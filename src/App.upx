@@ -23,13 +23,13 @@ export func getRouteMeta(route) {
     if p === "/publish" {
         return {
             title: "Publish | upkg",
-            description: "Register a public GitHub up package on upkg.uplang.dev."
+            description: "Register a public GitHub up package on upkg."
         }
     }
     if p === "/docs" {
         return {
             title: "Docs | upkg",
-            description: "CLI commands, upkg.toml format, and sparse JSON API for upkg.uplang.dev."
+            description: "CLI commands, upkg.toml format, and sparse JSON API for upkg."
         }
     }
     if p.startsWith("/p/") {
@@ -43,7 +43,7 @@ export func getRouteMeta(route) {
         }
         return {
             title: name + " | upkg",
-            description: "Package detail on upkg.uplang.dev."
+            description: "Package detail on upkg."
         }
     }
     return {

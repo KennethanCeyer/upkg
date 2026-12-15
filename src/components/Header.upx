@@ -140,11 +140,11 @@ export func Header({ route, navigate, theme, toggleTheme, onOpenSearch }) {
                 <i className="ri-arrow-right-s-line" aria-hidden="true" />
             </a>)}
             <a href="https://uplang.dev" className="mobile-drawer-link" target="_blank" rel="noopener noreferrer">
-                <span>uplang.dev</span>
+                <span>up</span>
                 <i className="ri-arrow-right-up-line" aria-hidden="true" />
             </a>
             <a href="https://upx.uplang.dev" className="mobile-drawer-link" target="_blank" rel="noopener noreferrer">
-                <span>upx.uplang.dev</span>
+                <span>upx</span>
                 <i className="ri-arrow-right-up-line" aria-hidden="true" />
             </a>
             <a href="https://github.com/KennethanCeyer/upkg" className="mobile-drawer-link" target="_blank" rel="noopener noreferrer">

@@ -94,7 +94,7 @@ export func PackagePage({ name, navigate }) {
                     {pkg.homepage && pkg.homepage !== pkg.repositoryUrl && <div className="pkg-meta-row">
                         <span className="pkg-meta-key">Website</span>
                         <a className="pkg-meta-val" href={pkg.homepage} target="_blank" rel="noopener noreferrer">
-                            {pkg.homepage.replace(/^https?:\/\//, "")}
+                            {pkg.homepage.replace(/^https?:\/\//, "").replace(/\.uplang\.dev\/?$/, "").replace(/^uplang\.dev\/?$/, "up")}
                         </a>
                     </div>}
                     <div className="pkg-meta-row">
