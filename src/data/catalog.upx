@@ -263,7 +263,7 @@ export const PACKAGES = [
         "name": "wrapup",
         "version": "0.1.0",
         "tag": "v0.1.0",
-        "spec": "github.com/KennethanCeyer/wrapup@v0.1.0",
+        "spec": "github.com/KennethanCeyer/wrapup@v0.1.1",
         "repo": "github.com/KennethanCeyer/wrapup",
         "owner": "KennethanCeyer",
         "repoName": "wrapup",
@@ -290,7 +290,7 @@ export const PACKAGES = [
         "defaultBranch": "main",
         "dependencies": [],
         "installCmd": "up pkg add wrapup",
-        "directCmd": "up pkg add github.com/KennethanCeyer/wrapup@v0.1.0"
+        "directCmd": "up pkg add github.com/KennethanCeyer/wrapup@v0.1.1"
     }
 ]
 
