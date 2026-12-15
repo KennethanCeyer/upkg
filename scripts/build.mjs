@@ -69,15 +69,121 @@ function escapeAttr(str) {
     .replaceAll(">", "&gt;");
 }
 
+function cleanBreadcrumbTitle(title) {
+  return String(title || "")
+    .replace(/\s*[—|\-]\s*upkg.*$/i, "")
+    .trim();
+}
+
+function buildBreadcrumbs(route, title) {
+  if (!route || route === "/") return null;
+  const segs = route.replace(/^\/+/, "").split("/").filter(Boolean);
+  if (segs.length === 0) return null;
+
+  const items = [{ "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` }];
+  const sectionLabels = {
+    docs: "Docs",
+    publish: "Publish",
+  };
+
+  if (segs[0] === "p" && segs.length >= 2) {
+    items.push({
+      "@type": "ListItem",
+      position: 2,
+      name: cleanBreadcrumbTitle(title) || segs[1],
+      item: `${SITE_URL}${route}`,
+    });
+  } else {
+    const secName = sectionLabels[segs[0]] || cleanBreadcrumbTitle(title) || segs[0];
+    items.push({
+      "@type": "ListItem",
+      position: 2,
+      name: secName,
+      item: `${SITE_URL}/${segs[0]}`,
+    });
+    if (segs.length >= 2) {
+      items.push({
+        "@type": "ListItem",
+        position: 3,
+        name: cleanBreadcrumbTitle(title) || segs[segs.length - 1],
+        item: `${SITE_URL}${route}`,
+      });
+    }
+  }
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items,
+  };
+}
+
 function injectSeo(templateHtml, route, ssrHtml, meta) {
   const canonical = `${SITE_URL}${route === "/" ? "/" : route}`;
-  const jsonLd = JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": route.startsWith("/p/") ? "SoftwareSourceCode" : "WebSite",
-    name: meta.title,
-    description: meta.description,
-    url: canonical,
-  });
+  const authorObj = {
+    "@type": "Person",
+    name: "Sungmin Han",
+    url: "https://www.sungmin.me",
+  };
+  const jsonLdList = [];
+  const breadcrumb = buildBreadcrumbs(route, meta.title);
+  if (breadcrumb) jsonLdList.push(breadcrumb);
+
+  if (route === "/") {
+    jsonLdList.push(
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        name: meta.title,
+        description: meta.description,
+        url: SITE_URL,
+        inLanguage: "en",
+        author: authorObj,
+        potentialAction: {
+          "@type": "SearchAction",
+          target: `${SITE_URL}/?q={search_term_string}`,
+          "query-input": "required name=search_term_string",
+        },
+      },
+      { "@context": "https://schema.org", "@type": "SiteNavigationElement", name: "Docs", url: `${SITE_URL}/docs` },
+      { "@context": "https://schema.org", "@type": "SiteNavigationElement", name: "Publish", url: `${SITE_URL}/publish` },
+      { "@context": "https://schema.org", "@type": "SiteNavigationElement", name: "up Language", url: "https://uplang.dev" }
+    );
+  } else if (route.startsWith("/p/")) {
+    jsonLdList.push({
+      "@context": "https://schema.org",
+      "@type": "SoftwareSourceCode",
+      name: meta.title,
+      description: meta.description,
+      url: canonical,
+      programmingLanguage: "up",
+      isPartOf: { "@type": "WebSite", name: "upkg", url: SITE_URL },
+    });
+  } else if (route.startsWith("/docs")) {
+    jsonLdList.push({
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      headline: meta.title,
+      description: meta.description,
+      url: canonical,
+      mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
+      inLanguage: "en",
+      author: authorObj,
+      isPartOf: { "@type": "WebSite", name: "upkg", url: SITE_URL },
+    });
+  } else {
+    jsonLdList.push({
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      name: meta.title,
+      description: meta.description,
+      url: canonical,
+      inLanguage: "en",
+      isPartOf: { "@type": "WebSite", name: "upkg", url: SITE_URL },
+    });
+  }
+
+  const jsonLd = JSON.stringify(jsonLdList.length === 1 ? jsonLdList[0] : jsonLdList);
 
   let html = templateHtml;
   html = html.replace(/<title>[^<]*<\/title>/, `<title>${escapeAttr(meta.title)}</title>`);
