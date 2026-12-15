@@ -7,6 +7,7 @@
     { "repo": "KennethanCeyer/upterm", "category": "CLI" },
     { "repo": "KennethanCeyer/upcom", "category": "Networking" },
     { "repo": "KennethanCeyer/termrec", "category": "CLI" },
-    { "repo": "KennethanCeyer/upped", "category": "Tooling" }
+    { "repo": "KennethanCeyer/upped", "category": "Tooling" },
+    { "repo": "KennethanCeyer/wrapup", "category": "Web" }
   ]
 }

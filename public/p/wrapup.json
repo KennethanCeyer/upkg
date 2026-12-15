@@ -1,0 +1,22 @@
+{
+  "name": "wrapup",
+  "version": "0.1.0",
+  "tag": "v0.1.0",
+  "spec": "github.com/KennethanCeyer/wrapup@v0.1.0",
+  "repo": "github.com/KennethanCeyer/wrapup",
+  "owner": "KennethanCeyer",
+  "repoName": "wrapup",
+  "homepage": "https://wrapup.uplang.dev",
+  "repositoryUrl": "https://github.com/KennethanCeyer/wrapup",
+  "description": "Flat monochrome UI component framework for .upx and uptrans web applications.",
+  "license": "Apache-2.0",
+  "category": "Web",
+  "topics": [],
+  "stars": 0,
+  "updatedAt": "2026-12-15",
+  "defaultBranch": "main",
+  "dependencies": [],
+  "installCmd": "up pkg add wrapup",
+  "directCmd": "up pkg add github.com/KennethanCeyer/wrapup@v0.1.0",
+  "indexedAt": "2026-12-15T19:51:01.211Z"
+}

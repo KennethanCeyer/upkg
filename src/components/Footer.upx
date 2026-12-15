@@ -1,37 +1,33 @@
-export func Footer({ navigate }) {
-    const go = (e, path) => {
-        e.preventDefault()
-        navigate(path)
-    }
+import { SiteFooter } from 'wrapup'
 
-    return <footer className="site-footer">
-        <div className="footer-inner">
-            <div>
-                <strong>upkg</strong> | Sparse GitHub-backed package index for up.
-            </div>
-            <div className="footer-links">
-                <a href="/" onClick={(e) => go(e, "/")}>Packages</a>
-                <a href="/publish" onClick={(e) => go(e, "/publish")}>Publish</a>
-                <a href="/docs" onClick={(e) => go(e, "/docs")}>API Docs</a>
-                <a href="/index.json" target="_blank" rel="noopener noreferrer">index.json</a>
-                <a href="https://github.com/KennethanCeyer/upkg" target="_blank" rel="noopener noreferrer">GitHub</a>
-            </div>
-        </div>
-        <div className="container">
-            <div className="footer-eco">
-                <span>Ecosystem:</span>
-                <a href="https://uplang.dev" target="_blank" rel="noopener noreferrer">up</a>
-                <a href="https://upx.uplang.dev" target="_blank" rel="noopener noreferrer">upx</a>
-                <a href="https://uptrans.uplang.dev" target="_blank" rel="noopener noreferrer">uptrans</a>
-                <a href="https://upkg.uplang.dev">upkg</a>
-                <a href="https://uplift.uplang.dev" target="_blank" rel="noopener noreferrer">uplift</a>
-                <a href="https://upkit.uplang.dev" target="_blank" rel="noopener noreferrer">upkit</a>
-                <a href="https://upterm.uplang.dev" target="_blank" rel="noopener noreferrer">upterm</a>
-                <a href="https://upped.uplang.dev" target="_blank" rel="noopener noreferrer">upped</a>
-                <a href="https://upcom.uplang.dev" target="_blank" rel="noopener noreferrer">upcom</a>
-                <a href="https://termrec.uplang.dev" target="_blank" rel="noopener noreferrer">termrec</a>
-                <a href="https://coffee-bun.uplang.dev" target="_blank" rel="noopener noreferrer">coffee-bun</a>
-            </div>
-        </div>
-    </footer>
+const ECOSYSTEM_SITES = [
+    { label: "up", href: "https://uplang.dev" },
+    { label: "upx", href: "https://upx.uplang.dev" },
+    { label: "uptrans", href: "https://uptrans.uplang.dev" },
+    { label: "upkg", href: "https://upkg.uplang.dev", current: true },
+    { label: "uplift", href: "https://uplift.uplang.dev" },
+    { label: "upkit", href: "https://upkit.uplang.dev" },
+    { label: "upterm", href: "https://upterm.uplang.dev" },
+    { label: "upped", href: "https://upped.uplang.dev" },
+    { label: "upcom", href: "https://upcom.uplang.dev" },
+    { label: "termrec", href: "https://termrec.uplang.dev" },
+    { label: "coffee-bun", href: "https://coffee-bun.uplang.dev" },
+    { label: "wrapup", href: "https://wrapup.uplang.dev" }
+]
+
+export func Footer({ navigate }) {
+    return <SiteFooter
+        brandName="upkg"
+        metaText="Sparse GitHub-backed package index for up."
+        links={[
+            { label: "Packages", href: "/" },
+            { label: "Publish", href: "/publish" },
+            { label: "API Docs", href: "/docs" },
+            { label: "index.json", href: "/index.json", external: true },
+            { label: "GitHub", href: "https://github.com/KennethanCeyer/upkg", external: true }
+        ]}
+        ecosystemSites={ECOSYSTEM_SITES}
+        ecosystemLabel="Ecosystem"
+        navigate={navigate}
+    />
 }
