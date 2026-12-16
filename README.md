@@ -36,7 +36,7 @@ Because source code stays on GitHub and metadata is served as static JSON from C
 
 ## Quick Start
 
-`up pkg` ships with the [`up`](https://uplang.dev/install) CLI — no separate install is required. Initialize a project manifest, search the registry, add dependencies, and verify the lockfile:
+`up pkg` ships with the [`up`](https://uplang.dev/install) CLI, so no separate install is required. Initialize a project manifest, search the registry, add dependencies, and verify the lockfile:
 
 ```bash
 up pkg init myapp
@@ -96,7 +96,7 @@ Read the complete resolution rules, Lockfile v2 schema, and symbol isolation not
 ## Performance
 
 > [!NOTE]
-> **Benchmarking environment:** Measured on a 17-package diamond and multi-version dependency graph (30 edges) comparing `up pkg install` against `npm` with local `.tgz` tarballs. Warm installs read `up.lock` and local Git refs first, sharing Git object stores across versions.
+> **Benchmarking environment:** Measured on a 17 package diamond and multi-version dependency graph (30 edges) comparing `up pkg install` against `npm` with local `.tgz` tarballs. Warm installs read `up.lock` and local Git refs first, sharing Git object stores across versions.
 
 ![upkg Dependency Resolution & Install Benchmarks](./docs/assets/bench_install_dark.svg#gh-dark-mode-only)
 ![upkg Dependency Resolution & Install Benchmarks](./docs/assets/bench_install_light.svg#gh-light-mode-only)
@@ -112,10 +112,10 @@ Read the complete resolution rules, Lockfile v2 schema, and symbol isolation not
 
 The registry serves static JSON documents without an active database server:
 
-- **`GET /index.json`** — Full catalog summary used by `up pkg search` and the web directory.
-- **`GET /p/<name>.json`** — Per-package metadata, SemVer tag map, dependencies, and repository URL used by `up pkg add` / `up pkg install`.
+- **`GET /index.json`**: Full catalog summary used by `up pkg search` and the web directory.
+- **`GET /p/<name>.json`**: Per-package metadata, SemVer tag map, dependencies, and repository URL used by `up pkg add` / `up pkg install`.
 
-Point `UPKG_REGISTRY_URL` at any private S3/GCS bucket, Nginx host, or GitHub Pages mirror serving the same two paths to run an air-gapped or enterprise registry. See [docs/API.md](./docs/API.md) for exact JSON schemas.
+Point `UPKG_REGISTRY_URL` at any private S3/GCS bucket, Nginx host, or GitHub Pages mirror serving the same 2 paths to run an air-gapped or enterprise registry. See [docs/API.md](./docs/API.md) for exact JSON schemas.
 
 ## Publishing a Package
 
