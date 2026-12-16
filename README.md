@@ -1,7 +1,9 @@
 <p align="center">
-  <img src="./docs/assets/logo_dark.svg#gh-dark-mode-only" width="440" alt="upkg logo" />
-  <img src="./docs/assets/logo_light.svg#gh-light-mode-only" width="440" alt="upkg logo" />
+  <img src="./docs/logo_dark.svg#gh-dark-mode-only" width="144" alt="upkg logo" />
+  <img src="./docs/logo_light.svg#gh-light-mode-only" width="144" alt="upkg logo" />
 </p>
+
+<h1 align="center">upkg</h1>
 
 <p align="center">
   GitHub-backed sparse package registry and dependency specification for the <a href="https://uplang.dev">up</a> programming language.
