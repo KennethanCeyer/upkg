@@ -11,6 +11,7 @@ import {
   escapeAttr,
   getDefaultDownloadUrl,
   injectSeo,
+  isValidUptransBinary,
 } from "../scripts/build.mjs";
 import {
   cmpSemVerDesc,
@@ -266,5 +267,20 @@ test("src/**/*.upx has zero circular relative imports (prevents CJS/uptrans hydr
   }
 
   for (const f of files) dfs(f, []);
+});
+
+test("isValidUptransBinary rejects unrelated UPX binary packers and accepts uptrans", () => {
+  const tmpBinDir = fs.mkdtempSync(path.join(os.tmpdir(), "upkg-bin-test-"));
+  try {
+    const fakePacker = path.join(tmpBinDir, "upx");
+    fs.writeFileSync(fakePacker, "#!/bin/sh\necho 'Ultimate Packer for eXecutables'\n", { mode: 0o755 });
+    const fakeUptrans = path.join(tmpBinDir, "uptrans");
+    fs.writeFileSync(fakeUptrans, "#!/bin/sh\necho 'uptrans web bundle / emit-js'\n", { mode: 0o755 });
+
+    assert.equal(isValidUptransBinary(fakePacker), false);
+    assert.equal(isValidUptransBinary(fakeUptrans), true);
+  } finally {
+    fs.rmSync(tmpBinDir, { recursive: true, force: true });
+  }
 });
 

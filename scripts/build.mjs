@@ -21,6 +21,23 @@ function isExecutable(filePath) {
   }
 }
 
+export function isValidUptransBinary(filePath) {
+  if (!isExecutable(filePath)) return false;
+  try {
+    const out = execFileSync(filePath, ["--help"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+      timeout: 5000,
+    });
+    if (/Ultimate Packer for eXecutables/i.test(out)) return false;
+    return /\b(emit-js|uptrans|web)\b/i.test(out);
+  } catch (err) {
+    const combined = `${err.stdout || ""}\n${err.stderr || ""}`;
+    if (/Ultimate Packer for eXecutables/i.test(combined)) return false;
+    return /\b(emit-js|uptrans|web)\b/i.test(combined);
+  }
+}
+
 export function getDefaultDownloadUrl(platform = process.platform, arch = process.arch) {
   if (process.env.UPTRANS_DOWNLOAD_URL) return process.env.UPTRANS_DOWNLOAD_URL;
   if (process.env.UPX_DOWNLOAD_URL) return process.env.UPX_DOWNLOAD_URL;
@@ -48,13 +65,13 @@ export async function resolveUpxBinary() {
   ].filter(Boolean);
 
   for (const c of candidates) {
-    if (isExecutable(c)) return c;
+    if (isValidUptransBinary(c)) return c;
   }
 
   for (const cmd of ["uptrans", "upx"]) {
     try {
       const found = execFileSync("which", [cmd], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
-      if (found && isExecutable(found)) return found;
+      if (found && isValidUptransBinary(found)) return found;
     } catch {}
   }
 
