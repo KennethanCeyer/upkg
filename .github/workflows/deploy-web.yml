@@ -50,6 +50,7 @@ jobs:
         run: |
           npm run build
           test -f dist/index.html
+          npm test
 
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v2

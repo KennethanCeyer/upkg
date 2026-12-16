@@ -284,3 +284,146 @@ test("isValidUptransBinary rejects unrelated UPX binary packers and accepts uptr
   }
 });
 
+test("CodeBlock snippets in src/**/*.upx never expose a Run button on host/CLI/TOML snippets", () => {
+  const srcDir = path.join(rootDir, "src");
+  const files = [];
+  function walk(dir) {
+    for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, ent.name);
+      if (ent.isDirectory()) walk(full);
+      else if (ent.name.endsWith(".upx")) files.push(full);
+    }
+  }
+  walk(srcDir);
+
+  const codeBlockRe = /<CodeBlock\b([\s\S]*?)\/>/g;
+  let totalBlocks = 0;
+  for (const f of files) {
+    const content = fs.readFileSync(f, "utf8");
+    for (const m of content.matchAll(codeBlockRe)) {
+      totalBlocks++;
+      const props = m[1];
+      const hasRun = /\brunnable\b|\bonRun\b/.test(props);
+      assert.equal(
+        hasRun,
+        false,
+        `${path.relative(rootDir, f)} exposes a browser Run button on a non-sandboxed snippet: ${m[0].slice(0, 120)}`
+      );
+    }
+  }
+  assert.ok(totalBlocks >= 7, `expected at least 7 CodeBlock snippets across src/, found ${totalBlocks}`);
+});
+
+test("source CSS and wrapup styles contain zero unresolved @import directives", () => {
+  const cssFiles = [path.join(rootDir, "src/styles/global.css")];
+  const wrapupCss = path.join(rootDir, "node_modules/wrapup/dist/styles.css");
+  if (fs.existsSync(wrapupCss)) cssFiles.push(wrapupCss);
+
+  for (const cssPath of cssFiles) {
+    const css = fs.readFileSync(cssPath, "utf8");
+    const imports = [...css.matchAll(/@import\s+[^;]+;/gi)].map((m) => m[0]);
+    assert.deepEqual(
+      imports,
+      [],
+      `Unresolved @import directive found in ${path.relative(rootDir, cssPath)}: ${imports.join(", ")}`
+    );
+  }
+});
+
+test("built dist/ assets contain zero unresolved CSS @import, zero missing local assets, and valid MIME types", async (t) => {
+  const distDir = path.join(rootDir, "dist");
+  if (!fs.existsSync(path.join(distDir, "index.html"))) {
+    t.skip("dist/ not built yet; run `npm run build` before validating dist/ assets");
+    return;
+  }
+
+  const allFiles = [];
+  function walk(dir) {
+    for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, ent.name);
+      if (ent.isDirectory()) walk(full);
+      else allFiles.push(full);
+    }
+  }
+  walk(distDir);
+
+  const cssFiles = allFiles.filter((f) => f.endsWith(".css"));
+  const htmlFiles = allFiles.filter((f) => f.endsWith(".html"));
+  assert.ok(cssFiles.length > 0, "expected at least one built CSS file in dist/assets/");
+  assert.ok(htmlFiles.length >= 4, "expected pre-rendered HTML routes in dist/");
+
+  // 1. Zero @import directives in built CSS bundles
+  for (const cssPath of cssFiles) {
+    const css = fs.readFileSync(cssPath, "utf8");
+    const imports = [...css.matchAll(/@import\s+[^;]+;/gi)].map((m) => m[0]);
+    assert.deepEqual(
+      imports,
+      [],
+      `Built CSS ${path.relative(rootDir, cssPath)} contains unresolved @import: ${imports.join(", ")}`
+    );
+  }
+
+  // 2. Every local href/src in built HTML resolves to an existing dist/ asset & no SSR placeholders remain
+  const localAssets = new Set();
+  for (const htmlPath of htmlFiles) {
+    const html = fs.readFileSync(htmlPath, "utf8");
+    assert.equal(html.includes("<!--SSR_OUTLET-->"), false, `Unreplaced SSR_OUTLET in ${path.relative(rootDir, htmlPath)}`);
+    assert.equal(html.includes("<!--SEO_EXTRA-->"), false, `Unreplaced SEO_EXTRA in ${path.relative(rootDir, htmlPath)}`);
+
+    for (const m of html.matchAll(/(?:href|src)="(\/[^"]+)"/g)) {
+      const ref = m[1];
+      if (ref.startsWith("/assets/") || /\.(?:css|js|svg|png|json|xml|txt)$/i.test(ref)) {
+        const diskPath = path.join(distDir, ref.replace(/^\/+/, ""));
+        assert.ok(fs.existsSync(diskPath), `Broken local asset reference ${ref} in ${path.relative(rootDir, htmlPath)}`);
+        assert.ok(fs.statSync(diskPath).size > 0, `Empty local asset ${ref}`);
+        localAssets.add(ref);
+      }
+    }
+  }
+
+  // 3. Verify preview server serves built routes and assets with HTTP 200 and correct MIME types
+  const server = createPreviewServer(distDir);
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address();
+  try {
+    const checks = [
+      ["/", "text/html"],
+      ["/docs", "text/html"],
+      ["/publish", "text/html"],
+      ["/p/up.num/", "text/html"],
+      ["/p/up.num.json", "application/json"],
+      ["/index.json", "application/json"],
+      ["/sitemap.xml", "application/xml"],
+      ...[...localAssets].map((a) => [
+        a,
+        a.endsWith(".css")
+          ? "text/css"
+          : a.endsWith(".js")
+            ? "application/javascript"
+            : a.endsWith(".json")
+              ? "application/json"
+              : a.endsWith(".svg")
+                ? "image/svg+xml"
+                : a.endsWith(".png")
+                  ? "image/png"
+                  : "",
+      ]),
+    ];
+
+    for (const [reqPath, expectedMime] of checks) {
+      const resp = await fetch(`http://127.0.0.1:${port}${reqPath}`);
+      assert.equal(resp.status, 200, `Expected HTTP 200 for ${reqPath}, got ${resp.status}`);
+      if (expectedMime) {
+        const ct = resp.headers.get("content-type") || "";
+        assert.ok(
+          ct.includes(expectedMime),
+          `Expected Content-Type containing ${expectedMime} for ${reqPath}, got ${ct}`
+        );
+      }
+    }
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
+

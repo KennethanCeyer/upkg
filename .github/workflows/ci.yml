@@ -44,3 +44,4 @@ jobs:
           test -f dist/p/up.num.json
           test -f dist/index.json
           test -f dist/sitemap.xml
+          npm test
