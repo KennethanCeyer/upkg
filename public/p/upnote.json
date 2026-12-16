@@ -1,0 +1,25 @@
+{
+  "name": "upnote",
+  "version": "0.1.0",
+  "versions": [
+    "v0.1.0"
+  ],
+  "tag": "v0.1.0",
+  "spec": "github.com/KennethanCeyer/upnote@v0.1.0",
+  "repo": "github.com/KennethanCeyer/upnote",
+  "owner": "KennethanCeyer",
+  "repoName": "upnote",
+  "homepage": "https://note.uplang.dev",
+  "repositoryUrl": "https://github.com/KennethanCeyer/upnote",
+  "description": "Interactive reactive notebook environment for up with rich charts, tables, media, interactive controls, and upterm integration",
+  "license": "Apache-2.0",
+  "category": "Tooling",
+  "topics": [],
+  "stars": 0,
+  "updatedAt": "2026-12-16",
+  "defaultBranch": "main",
+  "dependencies": [],
+  "installCmd": "up pkg add upnote",
+  "directCmd": "up pkg add github.com/KennethanCeyer/upnote@v0.1.0",
+  "indexedAt": "2026-12-16T21:54:23.075Z"
+}

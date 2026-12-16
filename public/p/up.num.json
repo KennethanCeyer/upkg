@@ -32,5 +32,5 @@
   "dependencies": [],
   "installCmd": "up pkg add up.num",
   "directCmd": "up pkg add github.com/KennethanCeyer/up.num@v0.1.0",
-  "indexedAt": "2026-12-16T21:45:22.027Z"
+  "indexedAt": "2026-12-16T21:54:23.075Z"
 }

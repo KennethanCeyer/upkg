@@ -37,5 +37,5 @@
   "dependencies": [],
   "installCmd": "up pkg add wrapup",
   "directCmd": "up pkg add github.com/KennethanCeyer/wrapup@v0.2.2",
-  "indexedAt": "2026-12-16T21:45:22.027Z"
+  "indexedAt": "2026-12-16T21:54:23.075Z"
 }

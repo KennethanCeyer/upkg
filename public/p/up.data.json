@@ -1,0 +1,25 @@
+{
+  "name": "up.data",
+  "version": "0.1.0",
+  "versions": [
+    "v0.1.0"
+  ],
+  "tag": "v0.1.0",
+  "spec": "github.com/KennethanCeyer/up.data@v0.1.0",
+  "repo": "github.com/KennethanCeyer/up.data",
+  "owner": "KennethanCeyer",
+  "repoName": "up.data",
+  "homepage": "https://data.uplang.dev",
+  "repositoryUrl": "https://github.com/KennethanCeyer/up.data",
+  "description": "Official tabular DataFrame, typed Series, GroupBy, hash joins, rolling windows, and CSV/JSON/JSONL/binary I/O library for up",
+  "license": "Apache-2.0",
+  "category": "Data",
+  "topics": [],
+  "stars": 0,
+  "updatedAt": "2026-12-16",
+  "defaultBranch": "main",
+  "dependencies": [],
+  "installCmd": "up pkg add up.data",
+  "directCmd": "up pkg add github.com/KennethanCeyer/up.data@v0.1.0",
+  "indexedAt": "2026-12-16T21:54:23.075Z"
+}

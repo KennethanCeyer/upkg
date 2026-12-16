@@ -1,7 +1,7 @@
 {
   "registry": "https://upkg.uplang.dev",
-  "generatedAt": "2026-12-16T21:45:22.027Z",
-  "count": 13,
+  "generatedAt": "2026-12-16T21:54:23.075Z",
+  "count": 16,
   "packages": [
     {
       "name": "termrec",
@@ -74,6 +74,30 @@
       "dependencies": [],
       "installCmd": "up pkg add up.audio",
       "directCmd": "up pkg add github.com/KennethanCeyer/up.audio@v0.1.0"
+    },
+    {
+      "name": "up.data",
+      "version": "0.1.0",
+      "versions": [
+        "v0.1.0"
+      ],
+      "tag": "v0.1.0",
+      "spec": "github.com/KennethanCeyer/up.data@v0.1.0",
+      "repo": "github.com/KennethanCeyer/up.data",
+      "owner": "KennethanCeyer",
+      "repoName": "up.data",
+      "homepage": "https://data.uplang.dev",
+      "repositoryUrl": "https://github.com/KennethanCeyer/up.data",
+      "description": "Official tabular DataFrame, typed Series, GroupBy, hash joins, rolling windows, and CSV/JSON/JSONL/binary I/O library for up",
+      "license": "Apache-2.0",
+      "category": "Data",
+      "topics": [],
+      "stars": 0,
+      "updatedAt": "2026-12-16",
+      "defaultBranch": "main",
+      "dependencies": [],
+      "installCmd": "up pkg add up.data",
+      "directCmd": "up pkg add github.com/KennethanCeyer/up.data@v0.1.0"
     },
     {
       "name": "up.image",
@@ -185,6 +209,30 @@
       "directCmd": "up pkg add github.com/KennethanCeyer/up.num@v0.1.0"
     },
     {
+      "name": "up.plot",
+      "version": "0.1.0",
+      "versions": [
+        "v0.1.0"
+      ],
+      "tag": "v0.1.0",
+      "spec": "github.com/KennethanCeyer/up.plot@v0.1.0",
+      "repo": "github.com/KennethanCeyer/up.plot",
+      "owner": "KennethanCeyer",
+      "repoName": "up.plot",
+      "homepage": "https://plot.uplang.dev",
+      "repositoryUrl": "https://github.com/KennethanCeyer/up.plot",
+      "description": "Official native data visualization library for up with SVG, PNG, interactive HTML, and upterm inline terminal rendering",
+      "license": "Apache-2.0",
+      "category": "Visualization",
+      "topics": [],
+      "stars": 0,
+      "updatedAt": "2026-12-16",
+      "defaultBranch": "main",
+      "dependencies": [],
+      "installCmd": "up pkg add up.plot",
+      "directCmd": "up pkg add github.com/KennethanCeyer/up.plot@v0.1.0"
+    },
+    {
       "name": "upcom",
       "version": "0.1.0",
       "versions": [
@@ -287,6 +335,30 @@
       "dependencies": [],
       "installCmd": "up pkg add uplift",
       "directCmd": "up pkg add github.com/KennethanCeyer/uplift@v0.1.0"
+    },
+    {
+      "name": "upnote",
+      "version": "0.1.0",
+      "versions": [
+        "v0.1.0"
+      ],
+      "tag": "v0.1.0",
+      "spec": "github.com/KennethanCeyer/upnote@v0.1.0",
+      "repo": "github.com/KennethanCeyer/upnote",
+      "owner": "KennethanCeyer",
+      "repoName": "upnote",
+      "homepage": "https://note.uplang.dev",
+      "repositoryUrl": "https://github.com/KennethanCeyer/upnote",
+      "description": "Interactive reactive notebook environment for up with rich charts, tables, media, interactive controls, and upterm integration",
+      "license": "Apache-2.0",
+      "category": "Tooling",
+      "topics": [],
+      "stars": 0,
+      "updatedAt": "2026-12-16",
+      "defaultBranch": "main",
+      "dependencies": [],
+      "installCmd": "up pkg add upnote",
+      "directCmd": "up pkg add github.com/KennethanCeyer/upnote@v0.1.0"
     },
     {
       "name": "upped",
