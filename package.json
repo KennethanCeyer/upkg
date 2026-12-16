@@ -13,6 +13,6 @@
   "dependencies": {
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "wrapup": "https://github.com/KennethanCeyer/wrapup/releases/download/v0.1.1/wrapup-0.1.1.tgz"
+    "wrapup": "https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.2/wrapup-0.2.2.tgz"
   }
 }
