@@ -1,0 +1,31 @@
+{
+  "name": "up.num",
+  "version": "0.1.0",
+  "tag": "main",
+  "spec": "github.com/KennethanCeyer/up.num",
+  "repo": "github.com/KennethanCeyer/up.num",
+  "owner": "KennethanCeyer",
+  "repoName": "up.num",
+  "homepage": "https://num.uplang.dev",
+  "repositoryUrl": "https://github.com/KennethanCeyer/up.num",
+  "description": "Official N-dimensional numerical computing, linear algebra, FFT, statistics, calculus, ODE, and sparse matrix library for up",
+  "license": "Apache-2.0",
+  "category": "Math",
+  "topics": [
+    "fft",
+    "linear-algebra",
+    "ndarray",
+    "numerical",
+    "scientific-computing",
+    "up",
+    "upkg",
+    "uplang"
+  ],
+  "stars": 0,
+  "updatedAt": "2026-12-16",
+  "defaultBranch": "main",
+  "dependencies": [],
+  "installCmd": "up pkg add up.num",
+  "directCmd": "up pkg add github.com/KennethanCeyer/up.num",
+  "indexedAt": "2026-12-16T07:03:32.962Z"
+}

@@ -23,10 +23,10 @@
     "webp"
   ],
   "stars": 0,
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-16",
   "defaultBranch": "main",
   "dependencies": [],
   "installCmd": "up pkg add termrec",
   "directCmd": "up pkg add github.com/KennethanCeyer/termrec@player-v0.1.2",
-  "indexedAt": "2026-12-15T20:53:04.915Z"
+  "indexedAt": "2026-12-16T07:03:32.962Z"
 }

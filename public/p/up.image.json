@@ -1,0 +1,32 @@
+{
+  "name": "up.image",
+  "version": "0.1.0",
+  "tag": "main",
+  "spec": "github.com/KennethanCeyer/up.image",
+  "repo": "github.com/KennethanCeyer/up.image",
+  "owner": "KennethanCeyer",
+  "repoName": "up.image",
+  "homepage": "https://image.uplang.dev",
+  "repositoryUrl": "https://github.com/KennethanCeyer/up.image",
+  "description": "Official 2D vector & raster graphics rendering, image processing, filters, typography, and PNG/JPEG/BMP/TGA/QOI/SVG codec library for up",
+  "license": "Apache-2.0",
+  "category": "Graphics",
+  "topics": [
+    "2d-rendering",
+    "graphics",
+    "image",
+    "jpeg",
+    "png",
+    "svg",
+    "up",
+    "upkg",
+    "uplang"
+  ],
+  "stars": 0,
+  "updatedAt": "2026-12-16",
+  "defaultBranch": "main",
+  "dependencies": [],
+  "installCmd": "up pkg add up.image",
+  "directCmd": "up pkg add github.com/KennethanCeyer/up.image",
+  "indexedAt": "2026-12-16T07:03:32.962Z"
+}

@@ -1,0 +1,32 @@
+{
+  "name": "up.audio",
+  "version": "0.1.0",
+  "tag": "main",
+  "spec": "github.com/KennethanCeyer/up.audio",
+  "repo": "github.com/KennethanCeyer/up.audio",
+  "owner": "KennethanCeyer",
+  "repoName": "up.audio",
+  "homepage": "https://audio.uplang.dev",
+  "repositoryUrl": "https://github.com/KennethanCeyer/up.audio",
+  "description": "Official audio DSP, synthesis, Biquad/FIR filtering, FFT/STFT/MFCC spectral analysis, studio effects, and WAV/AIFF/AU codec library for up",
+  "license": "Apache-2.0",
+  "category": "Audio",
+  "topics": [
+    "audio",
+    "dsp",
+    "fft",
+    "spectrogram",
+    "synthesis",
+    "up",
+    "upkg",
+    "uplang",
+    "wav"
+  ],
+  "stars": 0,
+  "updatedAt": "2026-12-16",
+  "defaultBranch": "main",
+  "dependencies": [],
+  "installCmd": "up pkg add up.audio",
+  "directCmd": "up pkg add github.com/KennethanCeyer/up.audio",
+  "indexedAt": "2026-12-16T07:03:32.962Z"
+}

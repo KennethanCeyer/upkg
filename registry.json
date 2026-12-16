@@ -8,6 +8,10 @@
     { "repo": "KennethanCeyer/upcom", "category": "Networking" },
     { "repo": "KennethanCeyer/termrec", "category": "CLI" },
     { "repo": "KennethanCeyer/upped", "category": "Tooling" },
-    { "repo": "KennethanCeyer/wrapup", "category": "Web" }
+    { "repo": "KennethanCeyer/wrapup", "category": "Web" },
+    { "repo": "KennethanCeyer/up.num", "category": "Math" },
+    { "repo": "KennethanCeyer/up.image", "category": "Graphics" },
+    { "repo": "KennethanCeyer/up.audio", "category": "Audio" },
+    { "repo": "KennethanCeyer/up.ml", "category": "AI/ML" }
   ]
 }

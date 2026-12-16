@@ -13,7 +13,7 @@
   "category": "Tooling",
   "topics": [],
   "stars": 0,
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-16",
   "defaultBranch": "main",
   "dependencies": [
     {
@@ -27,5 +27,5 @@
   ],
   "installCmd": "up pkg add uptrans",
   "directCmd": "up pkg add github.com/KennethanCeyer/uptrans@v0.1.0",
-  "indexedAt": "2026-12-15T20:53:04.915Z"
+  "indexedAt": "2026-12-16T07:03:32.962Z"
 }

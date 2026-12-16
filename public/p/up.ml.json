@@ -1,0 +1,32 @@
+{
+  "name": "up.ml",
+  "version": "0.1.0",
+  "tag": "main",
+  "spec": "github.com/KennethanCeyer/up.ml",
+  "repo": "github.com/KennethanCeyer/up.ml",
+  "owner": "KennethanCeyer",
+  "repoName": "up.ml",
+  "homepage": "https://ml.uplang.dev",
+  "repositoryUrl": "https://github.com/KennethanCeyer/up.ml",
+  "description": "Official machine learning, deep learning, reverse-mode autograd, LLM inference (Llama/Qwen/Gemma), RL, distributed training, and edge serving library for up",
+  "license": "Apache-2.0",
+  "category": "AI/ML",
+  "topics": [
+    "autograd",
+    "deep-learning",
+    "llm",
+    "machine-learning",
+    "reinforcement-learning",
+    "safetensors",
+    "up",
+    "upkg",
+    "uplang"
+  ],
+  "stars": 0,
+  "updatedAt": "2026-12-16",
+  "defaultBranch": "main",
+  "dependencies": [],
+  "installCmd": "up pkg add up.ml",
+  "directCmd": "up pkg add github.com/KennethanCeyer/up.ml",
+  "indexedAt": "2026-12-16T07:03:32.962Z"
+}
