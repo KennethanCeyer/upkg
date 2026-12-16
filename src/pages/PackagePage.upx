@@ -79,6 +79,10 @@ export func PackagePage({ name, navigate }) {
                         <span className="pkg-meta-key">Git Ref</span>
                         <span className="pkg-meta-val tnum">{pkg.tag}</span>
                     </div>
+                    {pkg.versions && pkg.versions.length > 0 && <div className="pkg-meta-row">
+                        <span className="pkg-meta-key">Releases</span>
+                        <span className="pkg-meta-val tnum">{pkg.versions.slice(0, 4).join(", ")}</span>
+                    </div>}
                     <div className="pkg-meta-row">
                         <span className="pkg-meta-key">License</span>
                         <span className="pkg-meta-val">{pkg.license}</span>
@@ -94,7 +98,7 @@ export func PackagePage({ name, navigate }) {
                     {pkg.homepage && pkg.homepage !== pkg.repositoryUrl && <div className="pkg-meta-row">
                         <span className="pkg-meta-key">Website</span>
                         <a className="pkg-meta-val" href={pkg.homepage} target="_blank" rel="noopener noreferrer">
-                            {pkg.homepage.replace(/^https?:\/\//, "").replace(/\.uplang\.dev\/?$/, "").replace(/^uplang\.dev\/?$/, "up")}
+                            {pkg.homepage.replace(/^https?:\/\//, "").replace(/\/$/, "")}
                         </a>
                     </div>}
                     <div className="pkg-meta-row">

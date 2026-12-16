@@ -40,9 +40,11 @@ export const PACKAGES = [
     {
         "name": "up.audio",
         "version": "0.1.0",
-        "versions": [],
-        "tag": "main",
-        "spec": "github.com/KennethanCeyer/up.audio",
+        "versions": [
+            "v0.1.0"
+        ],
+        "tag": "v0.1.0",
+        "spec": "github.com/KennethanCeyer/up.audio@v0.1.0",
         "repo": "github.com/KennethanCeyer/up.audio",
         "owner": "KennethanCeyer",
         "repoName": "up.audio",
@@ -53,8 +55,10 @@ export const PACKAGES = [
         "category": "Audio",
         "topics": [
             "audio",
+            "biquad",
             "dsp",
             "fft",
+            "mfcc",
             "spectrogram",
             "synthesis",
             "up",
@@ -67,14 +71,16 @@ export const PACKAGES = [
         "defaultBranch": "main",
         "dependencies": [],
         "installCmd": "up pkg add up.audio",
-        "directCmd": "up pkg add github.com/KennethanCeyer/up.audio"
+        "directCmd": "up pkg add github.com/KennethanCeyer/up.audio@v0.1.0"
     },
     {
         "name": "up.image",
         "version": "0.1.0",
-        "versions": [],
-        "tag": "main",
-        "spec": "github.com/KennethanCeyer/up.image",
+        "versions": [
+            "v0.1.0"
+        ],
+        "tag": "v0.1.0",
+        "spec": "github.com/KennethanCeyer/up.image@v0.1.0",
         "repo": "github.com/KennethanCeyer/up.image",
         "owner": "KennethanCeyer",
         "repoName": "up.image",
@@ -87,26 +93,31 @@ export const PACKAGES = [
             "2d-rendering",
             "graphics",
             "image",
+            "image-processing",
             "jpeg",
             "png",
+            "qoi",
             "svg",
             "up",
             "upkg",
-            "uplang"
+            "uplang",
+            "vector-graphics"
         ],
         "stars": 0,
         "updatedAt": "2026-12-16",
         "defaultBranch": "main",
         "dependencies": [],
         "installCmd": "up pkg add up.image",
-        "directCmd": "up pkg add github.com/KennethanCeyer/up.image"
+        "directCmd": "up pkg add github.com/KennethanCeyer/up.image@v0.1.0"
     },
     {
         "name": "up.ml",
         "version": "0.1.0",
-        "versions": [],
-        "tag": "main",
-        "spec": "github.com/KennethanCeyer/up.ml",
+        "versions": [
+            "v0.1.0"
+        ],
+        "tag": "v0.1.0",
+        "spec": "github.com/KennethanCeyer/up.ml@v0.1.0",
         "repo": "github.com/KennethanCeyer/up.ml",
         "owner": "KennethanCeyer",
         "repoName": "up.ml",
@@ -131,14 +142,16 @@ export const PACKAGES = [
         "defaultBranch": "main",
         "dependencies": [],
         "installCmd": "up pkg add up.ml",
-        "directCmd": "up pkg add github.com/KennethanCeyer/up.ml"
+        "directCmd": "up pkg add github.com/KennethanCeyer/up.ml@v0.1.0"
     },
     {
         "name": "up.num",
         "version": "0.1.0",
-        "versions": [],
-        "tag": "main",
-        "spec": "github.com/KennethanCeyer/up.num",
+        "versions": [
+            "v0.1.0"
+        ],
+        "tag": "v0.1.0",
+        "spec": "github.com/KennethanCeyer/up.num@v0.1.0",
         "repo": "github.com/KennethanCeyer/up.num",
         "owner": "KennethanCeyer",
         "repoName": "up.num",
@@ -162,7 +175,7 @@ export const PACKAGES = [
         "defaultBranch": "main",
         "dependencies": [],
         "installCmd": "up pkg add up.num",
-        "directCmd": "up pkg add github.com/KennethanCeyer/up.num"
+        "directCmd": "up pkg add github.com/KennethanCeyer/up.num@v0.1.0"
     },
     {
         "name": "upcom",

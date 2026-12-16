@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { CATALOG_UPDATED_AT, PACKAGES } from '../data/catalog.upx'
 import { Accordion } from '../components/Accordion.upx'
+import { pkgHref } from '../App.upx'
 
 const UPKG_FAQ = [
     {
@@ -32,7 +33,7 @@ export func HomePage({ navigate }) {
     const [sortBy, setSortBy] = useState("name")
     const [copiedName, setCopiedName] = useState("")
 
-    const categories = ["All", "Web", "Runtime", "CLI", "GUI", "Networking", "Tooling"]
+    const categories = ["All", "Web", "Runtime", "CLI", "GUI", "Networking", "Tooling", "Math", "Graphics", "Audio", "AI/ML"]
 
     const q = query.trim().toLowerCase()
     const filtered = PACKAGES.filter((p) => {
@@ -134,7 +135,7 @@ export func HomePage({ navigate }) {
                     {filtered.map((pkg) => <div key={pkg.name} className="pkg-row">
                         <div>
                             <div className="pkg-row-head">
-                                <a href={"/p/" + pkg.name} className="pkg-name" onClick={(e) => go(e, "/p/" + pkg.name)}>
+                                <a href={pkgHref(pkg.name)} className="pkg-name" onClick={(e) => go(e, pkgHref(pkg.name))}>
                                     {pkg.name}
                                 </a>
                                 <span className="pkg-ver tnum">v{pkg.version}</span>

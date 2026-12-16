@@ -15,7 +15,7 @@ on:
         required: false
         default: ""
       category:
-        description: "Optional category (Web, CLI, Runtime, GUI, Networking, Tooling)"
+        description: "Optional category (Web, CLI, Runtime, GUI, Networking, Tooling, Math, Graphics, Audio, AI/ML)"
         required: false
         default: ""
 

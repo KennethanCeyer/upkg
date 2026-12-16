@@ -1,11 +1,11 @@
 import { renderToString } from 'react-dom/server'
-import { App, getRouteMeta } from './App.upx'
+import { App, getRouteMeta, pkgHref } from './App.upx'
 import { PACKAGES } from './data/catalog.upx'
 
 export func getPrerenderRoutes() {
     const paths = ["/", "/publish", "/docs"]
     for (let i = 0; i < PACKAGES.length; i = i + 1) {
-        paths.push("/p/" + PACKAGES[i].name)
+        paths.push(pkgHref(PACKAGES[i].name))
     }
     return paths.map((p) => {
         const meta = getRouteMeta(p)

@@ -1,9 +1,11 @@
 {
   "name": "up.image",
   "version": "0.1.0",
-  "versions": [],
-  "tag": "main",
-  "spec": "github.com/KennethanCeyer/up.image",
+  "versions": [
+    "v0.1.0"
+  ],
+  "tag": "v0.1.0",
+  "spec": "github.com/KennethanCeyer/up.image@v0.1.0",
   "repo": "github.com/KennethanCeyer/up.image",
   "owner": "KennethanCeyer",
   "repoName": "up.image",
@@ -16,18 +18,21 @@
     "2d-rendering",
     "graphics",
     "image",
+    "image-processing",
     "jpeg",
     "png",
+    "qoi",
     "svg",
     "up",
     "upkg",
-    "uplang"
+    "uplang",
+    "vector-graphics"
   ],
   "stars": 0,
   "updatedAt": "2026-12-16",
   "defaultBranch": "main",
   "dependencies": [],
   "installCmd": "up pkg add up.image",
-  "directCmd": "up pkg add github.com/KennethanCeyer/up.image",
-  "indexedAt": "2026-12-16T12:36:47.925Z"
+  "directCmd": "up pkg add github.com/KennethanCeyer/up.image@v0.1.0",
+  "indexedAt": "2026-12-16T14:08:04.802Z"
 }

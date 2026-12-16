@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { PACKAGES } from '../data/catalog.upx'
+import { pkgHref } from '../App.upx'
 
 func buildIndex() {
     const items = [
@@ -36,7 +37,7 @@ func buildIndex() {
             crumb: p.category + " · " + p.owner,
             excerpt: p.description || p.installCmd,
             searchText: (p.name + " " + p.description + " " + p.category + " " + p.owner + " " + topics + " " + p.installCmd).toLowerCase(),
-            path: "/p/" + p.name
+            path: pkgHref(p.name)
         })
     }
     return items

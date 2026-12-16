@@ -111,6 +111,10 @@ function cmpSemVerDesc(a, b) {
 function inferCategory(explicit, topics, desc) {
   if (explicit) return explicit;
   const hay = `${(topics || []).join(" ")} ${desc || ""}`.toLowerCase();
+  if (hay.includes("machine-learning") || hay.includes("deep-learning") || hay.includes("autograd") || hay.includes("llm") || hay.includes("neural")) return "AI/ML";
+  if (hay.includes("audio") || hay.includes("dsp") || hay.includes("synth") || hay.includes("biquad") || hay.includes("spectrogram")) return "Audio";
+  if (hay.includes("graphics") || hay.includes("2d-rendering") || hay.includes("raster") || hay.includes("image") || hay.includes("canvas")) return "Graphics";
+  if (hay.includes("ndarray") || hay.includes("linear-algebra") || hay.includes("numerical") || hay.includes("math") || hay.includes("calculus")) return "Math";
   if (hay.includes("web") || hay.includes("http") || hay.includes("server") || hay.includes("socket")) return "Web";
   if (hay.includes("gui") || hay.includes("ui") || hay.includes("widget")) return "GUI";
   if (hay.includes("vm") || hay.includes("bundler") || hay.includes("runtime") || hay.includes("compiler")) return "Runtime";

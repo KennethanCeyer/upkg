@@ -276,7 +276,7 @@ async function main() {
     const outFile =
       r.path === "/"
         ? path.join(distDir, "index.html")
-        : path.join(distDir, r.path.replace(/^\/+/, ""), "index.html");
+        : path.join(distDir, r.path.replace(/^\/+|\/+$/g, ""), "index.html");
     fs.mkdirSync(path.dirname(outFile), { recursive: true });
     fs.writeFileSync(outFile, fullHtml, "utf8");
   }

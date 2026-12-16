@@ -18,6 +18,21 @@ func normalizePath(p) {
     return clean
 }
 
+export func pkgHref(name) {
+    const clean = String(name || "").trim()
+    if clean.indexOf(".") >= 0 {
+        return "/p/" + clean + "/"
+    }
+    return "/p/" + clean
+}
+
+func toBrowserPath(normalizedRoute) {
+    if normalizedRoute.startsWith("/p/") {
+        return pkgHref(normalizedRoute.slice(3))
+    }
+    return normalizedRoute
+}
+
 export func getRouteMeta(route) {
     const p = normalizePath(route)
     if p === "/publish" {
@@ -109,8 +124,9 @@ export func App({ initialPath }) {
 
     const navigate = (nextPath) => {
         const target = normalizePath(nextPath)
-        if typeof window !== "undefined" && window.location.pathname !== target {
-            window.history.pushState({}, "", target)
+        const browserPath = toBrowserPath(target)
+        if typeof window !== "undefined" && window.location.pathname !== browserPath {
+            window.history.pushState({}, "", browserPath)
             window.scrollTo(0, 0)
         }
         setRoute(target)
