@@ -32,7 +32,7 @@ export func PublishPage() {
             <p className="section-eyebrow">Publish</p>
             <h1 className="section-title">Register a Package on upkg</h1>
             <p className="section-lead">
-                upkg indexes public GitHub repositories directly without hosting tarballs. Add `upkg.toml`, tag a release, and submit your repository below.
+                upkg indexes public GitHub repositories directly without hosting tarballs. Add <code>upkg.toml</code>, tag a release, and submit your repository below.
             </p>
 
             <h2 style={{ fontSize: "20px", marginTop: "32px" }}>1. Add upkg.toml</h2>
@@ -80,6 +80,10 @@ export func PublishPage() {
                         <option value="GUI">GUI</option>
                         <option value="Networking">Networking</option>
                         <option value="Tooling">Tooling</option>
+                        <option value="Math">Math</option>
+                        <option value="Graphics">Graphics</option>
+                        <option value="Audio">Audio</option>
+                        <option value="AI/ML">AI/ML</option>
                     </select>
                 </div>
                 <button type="submit" className="btn-primary" disabled={submitting}>

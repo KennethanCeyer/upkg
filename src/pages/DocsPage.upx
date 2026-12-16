@@ -3,34 +3,77 @@ import { CodeBlock } from '../components/CodeBlock.upx'
 export func DocsPage() {
     const editUrl = "https://github.com/KennethanCeyer/upkg/edit/main/src/pages/DocsPage.upx"
     const issueUrl = "https://github.com/KennethanCeyer/upkg/issues/new?title=" + encodeURIComponent("[Docs] upkg CLI & API")
+    const semverOps = "^, ~, >=, <=, >, <, =, *, .x"
 
     return <div className="section">
         <div className="container" style={{ maxWidth: "860px" }}>
-            <h1 className="section-title">CLI & Sparse Index API</h1>
+            <h1 className="section-title">CLI and Sparse Index API</h1>
             <p className="section-lead">
-                <code>up pkg</code> resolves short package names through the static CDN endpoints hosted at <code>upkg.uplang.dev</code> and installs pinned Git revisions into <code>$UP_PKG_DIR</code>.
+                <code>up pkg</code> (or its alias <code>upkg</code>) resolves short package names through static JSON files served from <code>upkg.uplang.dev</code>, caches Git checkouts under <code>$UP_PKG_DIR</code>, and locks transitive graphs in <code>up.lock</code>.
             </p>
 
             <h2 style={{ fontSize: "20px", marginTop: "32px" }}>CLI Commands</h2>
             <CodeBlock
                 title="shell"
                 lang="bash"
-                code={`# Initialize a project manifest
-up pkg init
+                code={`# Create a starter upkg.toml manifest
+up pkg init myapp
 
 # Search indexed packages from upkg.uplang.dev
 up pkg search web
 
-# Add a package by short registry name (resolves via /p/<name>.json)
+# Add by registry short name (resolves /p/<name>.json)
 up pkg add uplift
-up pkg add uplift@v0.1.0
+up pkg add uplift@^0.1.0
 
-# Or add any GitHub repository directly without the index
-up pkg add github.com/KennethanCeyer/uplift@v0.1.0
+# Add a Git repository or local path directly
+up pkg add httpkit github.com/acme/httpkit@^1.2.0
+up pkg add --dev testkit github.com/acme/testkit@^0.4.0
+up pkg add shared ../shared
 
-# Install all dependencies from upkg.toml and update up.lock
-up pkg install`}
+# Resolve transitive dependencies and write Lockfile v2 (up.lock)
+up pkg install
+up pkg install --update
+up pkg install --frozen
+up pkg install --offline
+up pkg install --profile
+
+# Inspect the resolved graph or verify up.lock offline
+up pkg tree
+up pkg check
+up pkg list
+up pkg remove testkit`}
             />
+
+            <h2 style={{ fontSize: "20px", marginTop: "32px" }}>Resolution and Multi-Version Isolation</h2>
+            <p style={{ color: "var(--text-secondary)" }}>
+                <code>up pkg install</code> resolves transitive dependencies in breadth-first order and records explicit parent-to-child edges in Lockfile v2 (<code>up.lock</code>):
+            </p>
+            <div style={{ overflowX: "auto", marginTop: "12px" }}>
+                <table className="docs-table">
+                    <thead>
+                        <tr><th>Behavior</th><th>Rule</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Transitive <code>[dev]</code></td>
+                            <td>Root <code>[dev]</code> dependencies install locally; transitive <code>[dev]</code> entries are skipped.</td>
+                        </tr>
+                        <tr>
+                            <td>Deduplication</td>
+                            <td>Normalized URLs, local paths, identical commit SHAs, and compatible SemVer ranges collapse to a single checkout and compiled module.</td>
+                        </tr>
+                        <tr>
+                            <td>SemVer 2.0 ranges</td>
+                            <td>Supports <code>{semverOps}</code>, compound ranges, and strict pre-1.0 caret rules.</td>
+                        </tr>
+                        <tr>
+                            <td>Nested multi-version</td>
+                            <td>Incompatible versions or same-name packages from different repositories coexist with owner-first import resolution and automatic symbol isolation.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
 
             <h2 style={{ fontSize: "20px", marginTop: "32px" }}>Static Sparse Index Endpoints</h2>
             <div style={{ overflowX: "auto" }}>
@@ -46,12 +89,12 @@ up pkg install`}
                         </tr>
                         <tr>
                             <td><code>{"GET /p/<name>.json"}</code></td>
-                            <td>Per-package sparse metadata (<code>name</code>, <code>version</code>, <code>tag</code>, <code>spec</code>, <code>homepage</code>, <code>repo</code>)</td>
+                            <td>Per-package sparse metadata (<code>name</code>, <code>version</code>, <code>tag</code>, <code>versions</code>, <code>spec</code>, <code>repo</code>, <code>dependencies</code>)</td>
                             <td>Edge CDN (5m / 1h SWR)</td>
                         </tr>
                         <tr>
                             <td><code>POST /api/submit</code></td>
-                            <td>Verifies public GitHub repo + <code>upkg.toml</code> and triggers Actions indexer</td>
+                            <td>Verifies a public GitHub repo and <code>upkg.toml</code>, then triggers the Actions indexer</td>
                             <td>Vercel Function</td>
                         </tr>
                     </tbody>
@@ -65,7 +108,7 @@ up pkg install`}
             <CodeBlock
                 title="shell"
                 lang="bash"
-                code="UPKG_REGISTRY_URL=https://packages.example.com up pkg add my-internal-lib"
+                code="UPKG_REGISTRY_URL=https://packages.example.com up pkg add my-internal-lib@^1.0.0"
             />
 
             <div className="docs-contrib-bar">

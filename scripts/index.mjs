@@ -49,7 +49,10 @@ function parseUpkgToml(toml) {
     }
     const eq = line.indexOf("=");
     if (eq < 0) continue;
-    const key = line.slice(0, eq).trim();
+    let key = line.slice(0, eq).trim();
+    if ((key.startsWith('"') && key.endsWith('"')) || (key.startsWith("'") && key.endsWith("'"))) {
+      key = key.slice(1, -1);
+    }
     let val = line.slice(eq + 1).trim();
     if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
       val = val.slice(1, -1);
@@ -65,6 +68,44 @@ function parseUpkgToml(toml) {
     }
   }
   return out;
+}
+
+function parseSemVerTag(tag) {
+  const m = String(tag || "").trim().match(/^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/);
+  if (!m) return null;
+  return {
+    raw: String(tag).trim(),
+    major: Number(m[1]),
+    minor: m[2] !== undefined ? Number(m[2]) : 0,
+    patch: m[3] !== undefined ? Number(m[3]) : 0,
+    pre: m[4] || "",
+  };
+}
+
+function cmpSemVerDesc(a, b) {
+  if (a.major !== b.major) return b.major - a.major;
+  if (a.minor !== b.minor) return b.minor - a.minor;
+  if (a.patch !== b.patch) return b.patch - a.patch;
+  if (a.pre === b.pre) return 0;
+  if (!a.pre) return -1;
+  if (!b.pre) return 1;
+  const pa = a.pre.split(".");
+  const pb = b.pre.split(".");
+  const len = Math.min(pa.length, pb.length);
+  for (let i = 0; i < len; i++) {
+    const na = /^\d+$/.test(pa[i]) ? Number(pa[i]) : null;
+    const nb = /^\d+$/.test(pb[i]) ? Number(pb[i]) : null;
+    if (na !== null && nb !== null) {
+      if (na !== nb) return nb - na;
+    } else if (na !== null) {
+      return 1;
+    } else if (nb !== null) {
+      return -1;
+    } else if (pa[i] !== pb[i]) {
+      return pb[i].localeCompare(pa[i]);
+    }
+  }
+  return pb.length - pa.length;
 }
 
 function inferCategory(explicit, topics, desc) {
@@ -121,10 +162,36 @@ async function indexRepo(entry) {
 
   const rel = await fetchJson(`https://api.github.com/repos/${owner}/${repoName}/releases/latest`);
   let latestTag = rel && rel.tag_name ? rel.tag_name : "";
+  const tagsResp = await fetchJson(`https://api.github.com/repos/${owner}/${repoName}/tags?per_page=100`);
+  const parsedTags = [];
+  const seenTag = new Set();
+  if (Array.isArray(tagsResp)) {
+    for (const t of tagsResp) {
+      if (!t || !t.name || seenTag.has(t.name)) continue;
+      const sv = parseSemVerTag(t.name);
+      if (sv) {
+        seenTag.add(t.name);
+        parsedTags.push(sv);
+      }
+    }
+  }
+  if (latestTag && !seenTag.has(latestTag)) {
+    const sv = parseSemVerTag(latestTag);
+    if (sv) {
+      seenTag.add(latestTag);
+      parsedTags.push(sv);
+    }
+  }
+  parsedTags.sort(cmpSemVerDesc);
+  const versions = parsedTags.map((sv) => sv.raw);
   if (!latestTag) {
-    const tags = await fetchJson(`https://api.github.com/repos/${owner}/${repoName}/tags?per_page=1`);
-    if (Array.isArray(tags) && tags.length > 0 && tags[0].name) {
-      latestTag = tags[0].name;
+    const stable = parsedTags.find((sv) => !sv.pre);
+    if (stable) {
+      latestTag = stable.raw;
+    } else if (versions.length > 0) {
+      latestTag = versions[0];
+    } else if (Array.isArray(tagsResp) && tagsResp.length > 0 && tagsResp[0].name) {
+      latestTag = tagsResp[0].name;
     }
   }
 
@@ -140,6 +207,7 @@ async function indexRepo(entry) {
   return {
     name: pkgName,
     version,
+    versions,
     tag: latestTag || branch,
     spec,
     repo: repoHostPath,

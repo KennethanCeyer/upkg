@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 836 362" width="836" height="362" role="img" aria-label="upkg CLI workflow">
+<style>
+text { font-family: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; white-space: pre; }
+.fr { opacity: 0; }
+@keyframes k0 { 0%, 10.000% { opacity: 1; } 10.001%, 100% { opacity: 0; } }
+#f0 { animation: k0 9.0s linear infinite; }
+@keyframes k1 { 0%, 10.000% { opacity: 0; } 10.001%, 26.000% { opacity: 1; } 26.001%, 100% { opacity: 0; } }
+#f1 { animation: k1 9.0s linear infinite; }
+@keyframes k2 { 0%, 26.000% { opacity: 0; } 26.001%, 36.000% { opacity: 1; } 36.001%, 100% { opacity: 0; } }
+#f2 { animation: k2 9.0s linear infinite; }
+@keyframes k3 { 0%, 36.000% { opacity: 0; } 36.001%, 62.000% { opacity: 1; } 62.001%, 100% { opacity: 0; } }
+#f3 { animation: k3 9.0s linear infinite; }
+@keyframes k4 { 0%, 62.000% { opacity: 0; } 62.001%, 76.000% { opacity: 1; } 76.001%, 100% { opacity: 0; } }
+#f4 { animation: k4 9.0s linear infinite; }
+@keyframes k5 { 0%, 76.000% { opacity: 0; } 76.001%, 100% { opacity: 1; } }
+#f5 { animation: k5 9.0s linear infinite; }
+</style>
+<rect x="0.5" y="0.5" width="835" height="361" rx="10" fill="#000000" stroke="#262626" stroke-width="1"/>
+<path d="M 1 10.5 Q 1 1 10.5 1 L 825 1 Q 835 1 835 10.5 L 835 38 L 1 38 Z" fill="#111111"/>
+<line x1="1" y1="38" x2="835" y2="38" stroke="#262626" stroke-width="1"/>
+<circle cx="20" cy="19" r="4.5" fill="#ffffff" opacity="0.22"/>
+<circle cx="35" cy="19" r="4.5" fill="#ffffff" opacity="0.22"/>
+<circle cx="50" cy="19" r="4.5" fill="#ffffff" opacity="0.22"/>
+<text x="418" y="23" text-anchor="middle" fill="#ffffff" opacity="0.62" font-size="12">upkg</text>
+<g id="f0" class="fr">
+<text x="22.0" y="70.0" fill="#22d3ee" xml:space="preserve">$</text><text x="30.4" y="70.0" fill="#ffffff" xml:space="preserve"> up pkg search web</text>
+<rect x="22.0" y="79.0" width="8.4" height="16.5" fill="#ffffff" opacity="0.78"/>
+</g>
+<g id="f1" class="fr">
+<text x="22.0" y="70.0" fill="#22d3ee" xml:space="preserve">$</text><text x="30.4" y="70.0" fill="#ffffff" xml:space="preserve"> up pkg search web</text>
+<text x="22.0" y="91.0" fill="#ffffff" xml:space="preserve">  </text><text x="38.8" y="91.0" fill="#22d3ee" xml:space="preserve">uplift</text><text x="89.2" y="91.0" fill="#a1a1aa" xml:space="preserve">  v0.1.0  </text><text x="173.2" y="91.0" fill="#ffffff" xml:space="preserve">Async web server framework written in up</text>
+<text x="22.0" y="112.0" fill="#ffffff" xml:space="preserve">  </text><text x="38.8" y="112.0" fill="#22d3ee" xml:space="preserve">wrapup</text><text x="89.2" y="112.0" fill="#a1a1aa" xml:space="preserve">  v0.2.2  </text><text x="173.2" y="112.0" fill="#ffffff" xml:space="preserve">Flat monochrome UI component framework for .upx</text>
+<text x="22.0" y="133.0" fill="#22c55e" xml:space="preserve">2 package(s) found.</text><text x="181.6" y="133.0" fill="#a1a1aa" xml:space="preserve"> Install with: up pkg add &lt;name&gt;</text>
+<rect x="22.0" y="142.0" width="8.4" height="16.5" fill="#ffffff" opacity="0.78"/>
+</g>
+<g id="f2" class="fr">
+<text x="22.0" y="70.0" fill="#22d3ee" xml:space="preserve">$</text><text x="30.4" y="70.0" fill="#ffffff" xml:space="preserve"> up pkg search web</text>
+<text x="22.0" y="91.0" fill="#ffffff" xml:space="preserve">  </text><text x="38.8" y="91.0" fill="#22d3ee" xml:space="preserve">uplift</text><text x="89.2" y="91.0" fill="#a1a1aa" xml:space="preserve">  v0.1.0  </text><text x="173.2" y="91.0" fill="#ffffff" xml:space="preserve">Async web server framework written in up</text>
+<text x="22.0" y="112.0" fill="#ffffff" xml:space="preserve">  </text><text x="38.8" y="112.0" fill="#22d3ee" xml:space="preserve">wrapup</text><text x="89.2" y="112.0" fill="#a1a1aa" xml:space="preserve">  v0.2.2  </text><text x="173.2" y="112.0" fill="#ffffff" xml:space="preserve">Flat monochrome UI component framework for .upx</text>
+<text x="22.0" y="133.0" fill="#22c55e" xml:space="preserve">2 package(s) found.</text><text x="181.6" y="133.0" fill="#a1a1aa" xml:space="preserve"> Install with: up pkg add &lt;name&gt;</text>
+<text x="22.0" y="175.0" fill="#22d3ee" xml:space="preserve">$</text><text x="30.4" y="175.0" fill="#ffffff" xml:space="preserve"> up pkg install --profile</text>
+<rect x="22.0" y="184.0" width="8.4" height="16.5" fill="#ffffff" opacity="0.78"/>
+</g>
+<g id="f3" class="fr">
+<text x="22.0" y="70.0" fill="#22d3ee" xml:space="preserve">$</text><text x="30.4" y="70.0" fill="#ffffff" xml:space="preserve"> up pkg install --profile</text>
+<text x="22.0" y="91.0" fill="#22c55e" xml:space="preserve">installed</text><text x="97.6" y="91.0" fill="#ffffff" xml:space="preserve"> auth   github.com/acme/auth@v1.4.0 </text><text x="400.0" y="91.0" fill="#a1a1aa" xml:space="preserve">(a81f2c9)</text>
+<text x="22.0" y="112.0" fill="#22c55e" xml:space="preserve">installed</text><text x="97.6" y="112.0" fill="#ffffff" xml:space="preserve"> common github.com/acme/common@v1.2.5 </text><text x="416.8" y="112.0" fill="#a1a1aa" xml:space="preserve">(4c0e91a)</text>
+<text x="22.0" y="133.0" fill="#22c55e" xml:space="preserve">installed</text><text x="97.6" y="133.0" fill="#ffffff" xml:space="preserve"> common github.com/acme/common@v2.0.0 </text><text x="416.8" y="133.0" fill="#a1a1aa" xml:space="preserve">(9f71b02)</text>
+<text x="22.0" y="154.0" fill="#22d3ee" xml:space="preserve">upkg profile:</text>
+<text x="22.0" y="175.0" fill="#a1a1aa" xml:space="preserve">  total_ms:            </text><text x="215.2" y="175.0" fill="#ffffff" xml:space="preserve">6.6</text>
+<text x="22.0" y="196.0" fill="#a1a1aa" xml:space="preserve">  resolve_tags_ms:     </text><text x="215.2" y="196.0" fill="#ffffff" xml:space="preserve">0.0 (ls-remote calls: 0)</text>
+<text x="22.0" y="217.0" fill="#a1a1aa" xml:space="preserve">  fetch_cache_ms:      </text><text x="215.2" y="217.0" fill="#ffffff" xml:space="preserve">0.82 (clones: 0, cache hits: 17)</text>
+<text x="22.0" y="238.0" fill="#a1a1aa" xml:space="preserve">  graph_edges:         </text><text x="215.2" y="238.0" fill="#ffffff" xml:space="preserve">30   unique_packages: 17   dedupe_hits: 13</text>
+<text x="22.0" y="259.0" fill="#a1a1aa" xml:space="preserve">  semver_unifications: </text><text x="215.2" y="259.0" fill="#22c55e" xml:space="preserve">12</text><text x="232.0" y="259.0" fill="#a1a1aa" xml:space="preserve">   multi_version_pkgs: </text><text x="425.2" y="259.0" fill="#f59e0b" xml:space="preserve">1</text>
+<rect x="22.0" y="268.0" width="8.4" height="16.5" fill="#ffffff" opacity="0.78"/>
+</g>
+<g id="f4" class="fr">
+<text x="22.0" y="70.0" fill="#22d3ee" xml:space="preserve">$</text><text x="30.4" y="70.0" fill="#ffffff" xml:space="preserve"> up pkg tree</text>
+<text x="22.0" y="91.0" fill="#ffffff" xml:space="preserve">myapp</text>
+<text x="22.0" y="112.0" fill="#a1a1aa" xml:space="preserve">├── </text><text x="55.6" y="112.0" fill="#ffffff" xml:space="preserve">api </text><text x="89.2" y="112.0" fill="#a1a1aa" xml:space="preserve">v1.0.0</text>
+<text x="22.0" y="133.0" fill="#a1a1aa" xml:space="preserve">│   └── </text><text x="89.2" y="133.0" fill="#ffffff" xml:space="preserve">common </text><text x="148.0" y="133.0" fill="#22d3ee" xml:space="preserve">v1.2.5</text><text x="198.4" y="133.0" fill="#f59e0b" xml:space="preserve"> [isolated]</text>
+<text x="22.0" y="154.0" fill="#a1a1aa" xml:space="preserve">├── </text><text x="55.6" y="154.0" fill="#ffffff" xml:space="preserve">auth </text><text x="97.6" y="154.0" fill="#a1a1aa" xml:space="preserve">v1.4.0</text>
+<text x="22.0" y="175.0" fill="#a1a1aa" xml:space="preserve">│   └── </text><text x="89.2" y="175.0" fill="#ffffff" xml:space="preserve">common </text><text x="148.0" y="175.0" fill="#22d3ee" xml:space="preserve">v1.2.5</text><text x="198.4" y="175.0" fill="#f59e0b" xml:space="preserve"> [isolated]</text><text x="290.8" y="175.0" fill="#22c55e" xml:space="preserve"> (*)</text>
+<text x="22.0" y="196.0" fill="#a1a1aa" xml:space="preserve">└── </text><text x="55.6" y="196.0" fill="#ffffff" xml:space="preserve">worker </text><text x="114.4" y="196.0" fill="#a1a1aa" xml:space="preserve">v2.1.0</text>
+<text x="22.0" y="217.0" fill="#a1a1aa" xml:space="preserve">    └── </text><text x="89.2" y="217.0" fill="#ffffff" xml:space="preserve">common </text><text x="148.0" y="217.0" fill="#22d3ee" xml:space="preserve">v2.0.0</text><text x="198.4" y="217.0" fill="#f59e0b" xml:space="preserve"> [isolated]</text>
+<text x="22.0" y="238.0" fill="#a1a1aa" xml:space="preserve">5 unique package(s), 1 multi-version group(s)</text>
+<rect x="22.0" y="247.0" width="8.4" height="16.5" fill="#ffffff" opacity="0.78"/>
+</g>
+<g id="f5" class="fr">
+<text x="22.0" y="70.0" fill="#22d3ee" xml:space="preserve">$</text><text x="30.4" y="70.0" fill="#ffffff" xml:space="preserve"> up pkg tree</text>
+<text x="22.0" y="91.0" fill="#ffffff" xml:space="preserve">myapp</text>
+<text x="22.0" y="112.0" fill="#a1a1aa" xml:space="preserve">├── </text><text x="55.6" y="112.0" fill="#ffffff" xml:space="preserve">api </text><text x="89.2" y="112.0" fill="#a1a1aa" xml:space="preserve">v1.0.0</text>
+<text x="22.0" y="133.0" fill="#a1a1aa" xml:space="preserve">│   └── </text><text x="89.2" y="133.0" fill="#ffffff" xml:space="preserve">common </text><text x="148.0" y="133.0" fill="#22d3ee" xml:space="preserve">v1.2.5</text><text x="198.4" y="133.0" fill="#f59e0b" xml:space="preserve"> [isolated]</text>
+<text x="22.0" y="154.0" fill="#a1a1aa" xml:space="preserve">├── </text><text x="55.6" y="154.0" fill="#ffffff" xml:space="preserve">auth </text><text x="97.6" y="154.0" fill="#a1a1aa" xml:space="preserve">v1.4.0</text>
+<text x="22.0" y="175.0" fill="#a1a1aa" xml:space="preserve">│   └── </text><text x="89.2" y="175.0" fill="#ffffff" xml:space="preserve">common </text><text x="148.0" y="175.0" fill="#22d3ee" xml:space="preserve">v1.2.5</text><text x="198.4" y="175.0" fill="#f59e0b" xml:space="preserve"> [isolated]</text><text x="290.8" y="175.0" fill="#22c55e" xml:space="preserve"> (*)</text>
+<text x="22.0" y="196.0" fill="#a1a1aa" xml:space="preserve">└── </text><text x="55.6" y="196.0" fill="#ffffff" xml:space="preserve">worker </text><text x="114.4" y="196.0" fill="#a1a1aa" xml:space="preserve">v2.1.0</text>
+<text x="22.0" y="217.0" fill="#a1a1aa" xml:space="preserve">    └── </text><text x="89.2" y="217.0" fill="#ffffff" xml:space="preserve">common </text><text x="148.0" y="217.0" fill="#22d3ee" xml:space="preserve">v2.0.0</text><text x="198.4" y="217.0" fill="#f59e0b" xml:space="preserve"> [isolated]</text>
+<text x="22.0" y="238.0" fill="#a1a1aa" xml:space="preserve">5 unique package(s), 1 multi-version group(s)</text>
+<text x="22.0" y="280.0" fill="#22d3ee" xml:space="preserve">$</text><text x="30.4" y="280.0" fill="#ffffff" xml:space="preserve"> up pkg check &amp;&amp; echo ok</text>
+<text x="22.0" y="301.0" fill="#22c55e" xml:space="preserve">ok</text>
+<rect x="22.0" y="310.0" width="8.4" height="16.5" fill="#ffffff" opacity="0.78"/>
+</g>
+</svg>

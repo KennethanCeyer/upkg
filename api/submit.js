@@ -3,7 +3,7 @@
 // then dispatches the free GitHub Actions indexer workflow (or returns a one-click issue link).
 
 const REPO_RE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
-const ALLOWED_CATEGORIES = new Set(["", "Web", "CLI", "Runtime", "GUI", "Networking", "Tooling"]);
+const ALLOWED_CATEGORIES = new Set(["", "Web", "CLI", "Runtime", "GUI", "Networking", "Tooling", "Math", "Graphics", "Audio", "AI/ML"]);
 
 function normalizeRepo(input) {
   return String(input || "")
