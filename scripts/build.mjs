@@ -2,17 +2,15 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
-const rootDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const rootDir = path.resolve(__dirname, "..");
 const distDir = path.join(rootDir, "dist");
 const ssrDir = path.join(rootDir, ".ssr");
 const cacheDir = path.join(rootDir, ".cache");
 const SITE_URL = "https://upkg.uplang.dev";
-const UPX_RELEASE_URL =
-  process.env.UPTRANS_DOWNLOAD_URL ||
-  process.env.UPX_DOWNLOAD_URL ||
-  "https://github.com/KennethanCeyer/uptrans/releases/download/v0.1.0/uptrans-linux-x86_64";
 
 function isExecutable(filePath) {
   try {
@@ -23,37 +21,57 @@ function isExecutable(filePath) {
   }
 }
 
-async function resolveUpxBinary() {
+export function getDefaultDownloadUrl(platform = process.platform, arch = process.arch) {
+  if (process.env.UPTRANS_DOWNLOAD_URL) return process.env.UPTRANS_DOWNLOAD_URL;
+  if (process.env.UPX_DOWNLOAD_URL) return process.env.UPX_DOWNLOAD_URL;
+  if (platform === "linux" && arch === "x64") {
+    return "https://github.com/KennethanCeyer/uptrans/releases/download/v0.1.0/uptrans-linux-x86_64";
+  }
+  return "";
+}
+
+export async function resolveUpxBinary() {
+  const home = os.homedir();
   const candidates = [
     process.env.UPX_BIN,
     process.env.UPTRANS_BIN,
-    path.join(os.homedir(), ".local/bin/uptrans"),
-    path.join(cacheDir, "upx"),
+    path.join(home, ".local/bin/uptrans"),
+    path.join(home, ".local/bin/upx"),
+    "/opt/homebrew/bin/uptrans",
+    "/opt/homebrew/bin/upx",
+    "/usr/local/bin/uptrans",
     "/usr/local/bin/upx",
+    "/usr/bin/uptrans",
     "/usr/bin/upx",
+    path.join(cacheDir, "uptrans"),
+    path.join(cacheDir, "upx"),
   ].filter(Boolean);
 
   for (const c of candidates) {
     if (isExecutable(c)) return c;
   }
 
-  try {
-    const found = execFileSync("which", ["upx"], { encoding: "utf8" }).trim();
-    if (found && isExecutable(found)) return found;
-  } catch {}
+  for (const cmd of ["uptrans", "upx"]) {
+    try {
+      const found = execFileSync("which", [cmd], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+      if (found && isExecutable(found)) return found;
+    } catch {}
+  }
 
-  if (process.platform !== "linux" || process.arch !== "x64") {
+  const downloadUrl = getDefaultDownloadUrl(process.platform, process.arch);
+  if (!downloadUrl) {
     throw new Error(
-      `upx binary not found on PATH. Install upx or set UPX_BIN before building on ${process.platform}/${process.arch}.`
+      `uptrans/upx binary not found on PATH or standard install dirs (~/.local/bin, /opt/homebrew/bin, /usr/local/bin). ` +
+        `Install uptrans or set UPX_BIN / UPTRANS_BIN before building on ${process.platform}/${process.arch}.`
     );
   }
 
   fs.mkdirSync(cacheDir, { recursive: true });
-  const target = path.join(cacheDir, "upx");
-  console.log(`[build] downloading upx binary from ${UPX_RELEASE_URL}`);
-  const resp = await fetch(UPX_RELEASE_URL, { redirect: "follow" });
+  const target = path.join(cacheDir, "uptrans");
+  console.log(`[build] downloading uptrans binary from ${downloadUrl}`);
+  const resp = await fetch(downloadUrl, { redirect: "follow" });
   if (!resp.ok) {
-    throw new Error(`Failed to download upx (${resp.status} ${resp.statusText})`);
+    throw new Error(`Failed to download uptrans (${resp.status} ${resp.statusText})`);
   }
   const buf = Buffer.from(await resp.arrayBuffer());
   fs.writeFileSync(target, buf, { mode: 0o755 });
@@ -61,7 +79,7 @@ async function resolveUpxBinary() {
   return target;
 }
 
-function escapeAttr(str) {
+export function escapeAttr(str) {
   return String(str)
     .replaceAll("&", "&amp;")
     .replaceAll('"', "&quot;")
@@ -69,13 +87,13 @@ function escapeAttr(str) {
     .replaceAll(">", "&gt;");
 }
 
-function cleanBreadcrumbTitle(title) {
+export function cleanBreadcrumbTitle(title) {
   return String(title || "")
     .replace(/\s*[—|\-]\s*upkg.*$/i, "")
     .trim();
 }
 
-function buildBreadcrumbs(route, title) {
+export function buildBreadcrumbs(route, title) {
   if (!route || route === "/") return null;
   const segs = route.replace(/^\/+/, "").split("/").filter(Boolean);
   if (segs.length === 0) return null;
@@ -118,7 +136,7 @@ function buildBreadcrumbs(route, title) {
   };
 }
 
-function injectSeo(templateHtml, route, ssrHtml, meta) {
+export function injectSeo(templateHtml, route, ssrHtml, meta) {
   const canonical = `${SITE_URL}${route === "/" ? "/" : route}`;
   const authorObj = {
     "@type": "Person",
@@ -223,7 +241,15 @@ function injectSeo(templateHtml, route, ssrHtml, meta) {
   return html;
 }
 
-async function main() {
+function getBuildDateIso() {
+  const epoch = Number(process.env.SOURCE_DATE_EPOCH);
+  if (Number.isFinite(epoch) && epoch > 0) {
+    return new Date(epoch * 1000).toISOString().slice(0, 10);
+  }
+  return new Date().toISOString().slice(0, 10);
+}
+
+export async function main() {
   const upxBin = await resolveUpxBinary();
   fs.rmSync(distDir, { recursive: true, force: true });
   fs.rmSync(ssrDir, { recursive: true, force: true });
@@ -253,10 +279,9 @@ async function main() {
   const dstPDir = path.join(distDir, "p");
   if (fs.existsSync(srcPDir)) {
     fs.mkdirSync(dstPDir, { recursive: true });
-    for (const f of fs.readdirSync(srcPDir)) {
-      if (f.endsWith(".json")) {
-        fs.copyFileSync(path.join(srcPDir, f), path.join(dstPDir, f));
-      }
+    const files = fs.readdirSync(srcPDir).filter((f) => f.endsWith(".json")).sort();
+    for (const f of files) {
+      fs.copyFileSync(path.join(srcPDir, f), path.join(dstPDir, f));
     }
   }
 
@@ -281,7 +306,7 @@ async function main() {
     fs.writeFileSync(outFile, fullHtml, "utf8");
   }
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = getBuildDateIso();
   const sitemapUrls = routes
     .map((r) => {
       const loc = `${SITE_URL}${r.path === "/" ? "/" : r.path}`;
@@ -295,7 +320,9 @@ async function main() {
   console.log(`[build] pre-rendered ${routes.length} SSR/SEO route(s) + sparse JSON + sitemap.xml into dist/`);
 }
 
-main().catch((err) => {
-  console.error("[build] fatal:", err);
-  process.exit(1);
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+  main().catch((err) => {
+    console.error("[build] fatal:", err);
+    process.exit(1);
+  });
+}

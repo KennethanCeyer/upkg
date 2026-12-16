@@ -1,7 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const rootDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const rootDir = path.resolve(__dirname, "..");
 const registryPath = path.join(rootDir, "registry.json");
 const publicDir = path.join(rootDir, "public");
 const pkgJsonDir = path.join(publicDir, "p");
@@ -30,7 +33,12 @@ async function fetchRaw(url) {
   return resp.text();
 }
 
-function parseUpkgToml(toml) {
+export function asciiCmp(a, b) {
+  if (a === b) return 0;
+  return a < b ? -1 : 1;
+}
+
+export function parseUpkgToml(toml) {
   const out = {
     name: "",
     version: "0.1.0",
@@ -40,7 +48,7 @@ function parseUpkgToml(toml) {
     dependencies: [],
   };
   let section = "";
-  for (const rawLine of toml.split(/\r?\n/)) {
+  for (const rawLine of String(toml || "").split(/\r?\n/)) {
     const line = rawLine.replace(/#.*$/, "").trim();
     if (!line) continue;
     if (line.startsWith("[") && line.endsWith("]")) {
@@ -70,8 +78,10 @@ function parseUpkgToml(toml) {
   return out;
 }
 
-function parseSemVerTag(tag) {
-  const m = String(tag || "").trim().match(/^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/);
+export function parseSemVerTag(tag) {
+  const m = String(tag || "")
+    .trim()
+    .match(/^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/);
   if (!m) return null;
   return {
     raw: String(tag).trim(),
@@ -82,7 +92,7 @@ function parseSemVerTag(tag) {
   };
 }
 
-function cmpSemVerDesc(a, b) {
+export function cmpSemVerDesc(a, b) {
   if (a.major !== b.major) return b.major - a.major;
   if (a.minor !== b.minor) return b.minor - a.minor;
   if (a.patch !== b.patch) return b.patch - a.patch;
@@ -102,32 +112,49 @@ function cmpSemVerDesc(a, b) {
     } else if (nb !== null) {
       return -1;
     } else if (pa[i] !== pb[i]) {
-      return pb[i].localeCompare(pa[i]);
+      // SemVer 2.0.0 §11.4.2: ASCII sort order (deterministic across Linux/macOS locales)
+      return asciiCmp(pb[i], pa[i]);
     }
   }
   return pb.length - pa.length;
 }
 
-function inferCategory(explicit, topics, desc) {
+export function inferCategory(explicit, topics, desc) {
   if (explicit) return explicit;
   const hay = `${(topics || []).join(" ")} ${desc || ""}`.toLowerCase();
-  if (hay.includes("machine-learning") || hay.includes("deep-learning") || hay.includes("autograd") || hay.includes("llm") || hay.includes("neural")) return "AI/ML";
-  if (hay.includes("audio") || hay.includes("dsp") || hay.includes("synth") || hay.includes("biquad") || hay.includes("spectrogram")) return "Audio";
-  if (hay.includes("graphics") || hay.includes("2d-rendering") || hay.includes("raster") || hay.includes("image") || hay.includes("canvas")) return "Graphics";
-  if (hay.includes("ndarray") || hay.includes("linear-algebra") || hay.includes("numerical") || hay.includes("math") || hay.includes("calculus")) return "Math";
-  if (hay.includes("web") || hay.includes("http") || hay.includes("server") || hay.includes("socket")) return "Web";
-  if (hay.includes("gui") || hay.includes("ui") || hay.includes("widget")) return "GUI";
-  if (hay.includes("vm") || hay.includes("bundler") || hay.includes("runtime") || hay.includes("compiler")) return "Runtime";
-  if (hay.includes("p2p") || hay.includes("network") || hay.includes("tcp") || hay.includes("crypto")) return "Networking";
-  if (hay.includes("cli") || hay.includes("terminal") || hay.includes("tui")) return "CLI";
+  if (/(?:machine-learning|deep-learning|autograd|\bllm\b|neural)/.test(hay)) return "AI/ML";
+  if (/(?:audio|\bdsp\b|synth|biquad|spectrogram)/.test(hay)) return "Audio";
+  if (/(?:graphics|2d-rendering|raster|image|canvas)/.test(hay)) return "Graphics";
+  if (/(?:ndarray|linear-algebra|numerical|\bmath\b|calculus)/.test(hay)) return "Math";
+  if (/(?:\bweb\b|\bhttp\b|server|socket)/.test(hay)) return "Web";
+  if (/(?:\bgui\b|\bui\b|widget)/.test(hay)) return "GUI";
+  if (/(?:\bvm\b|bundler|runtime|compiler)/.test(hay)) return "Runtime";
+  if (/(?:\bp2p\b|network|\btcp\b|crypto)/.test(hay)) return "Networking";
+  if (/(?:\bcli\b|terminal|\btui\b)/.test(hay)) return "CLI";
   return "Tooling";
 }
 
-function sanitizePkgName(name) {
+export function sanitizePkgName(name) {
   return String(name || "")
     .trim()
     .toLowerCase()
     .replace(/[^a-z0-9._-]/g, "");
+}
+
+export function dedupeAndSortPackages(packages) {
+  // Deduplicate by case-folded canonical package name to prevent APFS case-insensitive collisions
+  // and preserve deterministic priority order (registry.json entries appear before topic discovery).
+  const byName = new Map();
+  for (const pkg of packages) {
+    const canonical = sanitizePkgName(pkg && pkg.name);
+    if (!canonical) continue;
+    if (!byName.has(canonical)) {
+      byName.set(canonical, { ...pkg, name: canonical });
+    }
+  }
+  const result = Array.from(byName.values());
+  result.sort((a, b) => (b.stars - a.stars) || asciiCmp(a.name, b.name));
+  return result;
 }
 
 async function discoverTopicRepos() {
@@ -232,7 +259,7 @@ async function indexRepo(entry) {
   };
 }
 
-async function main() {
+export async function main() {
   const reg = JSON.parse(fs.readFileSync(registryPath, "utf8"));
   const seen = new Set();
   const queue = [];
@@ -259,17 +286,17 @@ async function main() {
     console.warn("[index] topic discovery skipped:", err.message);
   }
 
-  const indexed = [];
+  const rawIndexed = [];
   for (const entry of queue) {
     try {
       const pkg = await indexRepo(entry);
-      if (pkg) indexed.push(pkg);
+      if (pkg) rawIndexed.push(pkg);
     } catch (err) {
       console.warn(`[index] failed ${entry.repo}:`, err.message);
     }
   }
 
-  indexed.sort((a, b) => (b.stars - a.stars) || a.name.localeCompare(b.name));
+  const indexed = dedupeAndSortPackages(rawIndexed);
 
   fs.mkdirSync(pkgJsonDir, { recursive: true });
   for (const existing of fs.readdirSync(pkgJsonDir)) {
@@ -302,7 +329,9 @@ async function main() {
   console.log(`[index] indexed ${indexed.length} package(s) into public/index.json, public/p/*.json, and src/data/catalog.upx`);
 }
 
-main().catch((err) => {
-  console.error("[index] fatal:", err);
-  process.exit(1);
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+  main().catch((err) => {
+    console.error("[index] fatal:", err);
+    process.exit(1);
+  });
+}

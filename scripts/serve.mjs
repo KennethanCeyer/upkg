@@ -1,9 +1,12 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const rootDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
-const distDir = path.join(rootDir, "dist");
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const rootDir = path.resolve(__dirname, "..");
+const defaultDistDir = path.join(rootDir, "dist");
 const port = Number(process.env.PORT || 4173);
 
 const MIME = {
@@ -20,26 +23,59 @@ const MIME = {
   ".png": "image/png",
 };
 
-const server = http.createServer((req, res) => {
-  const urlPath = decodeURIComponent((req.url || "/").split("?")[0]);
-  const clean = path.normalize(urlPath).replace(/^(\.\.[/\\])+/, "");
+function isInsideRoot(root, candidate) {
+  const rel = path.relative(root, candidate);
+  return rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel));
+}
+
+export function resolveStaticFile(distDir, reqUrl) {
+  const rawPath = (reqUrl || "/").split("?")[0];
+  let urlPath;
+  try {
+    urlPath = decodeURIComponent(rawPath);
+  } catch {
+    return { status: 400, filePath: null };
+  }
+  const absRoot = path.resolve(distDir);
+  const relPath = urlPath.replace(/^\/+/, "");
+  const direct = path.resolve(absRoot, relPath);
+  if (!isInsideRoot(absRoot, direct)) {
+    return { status: 403, filePath: null };
+  }
+
   const candidates = [
-    path.join(distDir, clean),
-    path.join(distDir, clean, "index.html"),
-    path.join(distDir, "index.html"),
+    direct,
+    path.join(direct, "index.html"),
+    path.join(absRoot, "index.html"),
   ];
   for (const fp of candidates) {
-    if (fs.existsSync(fp) && fs.statSync(fp).isFile()) {
-      const ext = path.extname(fp).toLowerCase();
-      res.writeHead(200, { "Content-Type": MIME[ext] || "application/octet-stream" });
-      fs.createReadStream(fp).pipe(res);
-      return;
+    if (isInsideRoot(absRoot, fp) && fs.existsSync(fp) && fs.statSync(fp).isFile()) {
+      return { status: 200, filePath: fp };
     }
   }
-  res.writeHead(404);
-  res.end("Not Found");
-});
+  return { status: 404, filePath: null };
+}
 
-server.listen(port, "127.0.0.1", () => {
-  console.log(`Serving ${distDir} at http://127.0.0.1:${port}`);
-});
+export function createPreviewServer(distDir = defaultDistDir) {
+  return http.createServer((req, res) => {
+    const resolved = resolveStaticFile(distDir, req.url);
+    if (resolved.status !== 200 || !resolved.filePath) {
+      res.writeHead(resolved.status, { "Content-Type": "text/plain; charset=utf-8" });
+      res.end(resolved.status === 400 ? "Bad Request" : resolved.status === 403 ? "Forbidden" : "Not Found");
+      return;
+    }
+    const ext = path.extname(resolved.filePath).toLowerCase();
+    res.writeHead(200, {
+      "Content-Type": MIME[ext] || "application/octet-stream",
+      "Cache-Control": "no-cache",
+    });
+    fs.createReadStream(resolved.filePath).pipe(res);
+  });
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+  const server = createPreviewServer(defaultDistDir);
+  server.listen(port, "127.0.0.1", () => {
+    console.log(`Serving ${defaultDistDir} at http://127.0.0.1:${port}`);
+  });
+}

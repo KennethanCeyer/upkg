@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { PACKAGES } from '../data/catalog.upx'
-import { pkgHref } from '../App.upx'
+import { pkgHref } from '../utils/routes.upx'
 
 func buildIndex() {
     const items = [

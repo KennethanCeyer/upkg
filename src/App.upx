@@ -8,23 +8,7 @@ import { PackagePage } from './pages/PackagePage.upx'
 import { PublishPage } from './pages/PublishPage.upx'
 import { DocsPage } from './pages/DocsPage.upx'
 import { findPackage } from './data/catalog.upx'
-
-func normalizePath(p) {
-    if !p || p === "" { return "/" }
-    const clean = p.split("?")[0].split("#")[0]
-    if clean.length > 1 && clean.endsWith("/") {
-        return clean.slice(0, clean.length - 1)
-    }
-    return clean
-}
-
-export func pkgHref(name) {
-    const clean = String(name || "").trim()
-    if clean.indexOf(".") >= 0 {
-        return "/p/" + clean + "/"
-    }
-    return "/p/" + clean
-}
+import { normalizePath, pkgHref } from './utils/routes.upx'
 
 func toBrowserPath(normalizedRoute) {
     if normalizedRoute.startsWith("/p/") {

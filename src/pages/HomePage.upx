@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { CATALOG_UPDATED_AT, PACKAGES } from '../data/catalog.upx'
 import { Accordion } from '../components/Accordion.upx'
-import { pkgHref } from '../App.upx'
+import { pkgHref } from '../utils/routes.upx'
 
 const UPKG_FAQ = [
     {

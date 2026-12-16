@@ -1,0 +1,16 @@
+export func normalizePath(p) {
+    if !p || p === "" { return "/" }
+    const clean = p.split("?")[0].split("#")[0]
+    if clean.length > 1 && clean.endsWith("/") {
+        return clean.slice(0, clean.length - 1)
+    }
+    return clean
+}
+
+export func pkgHref(name) {
+    const clean = String(name || "").trim()
+    if clean.indexOf(".") >= 0 {
+        return "/p/" + clean + "/"
+    }
+    return "/p/" + clean
+}

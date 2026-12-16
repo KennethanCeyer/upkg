@@ -1,0 +1,270 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+
+import {
+  buildBreadcrumbs,
+  cleanBreadcrumbTitle,
+  escapeAttr,
+  getDefaultDownloadUrl,
+  injectSeo,
+} from "../scripts/build.mjs";
+import {
+  cmpSemVerDesc,
+  dedupeAndSortPackages,
+  inferCategory,
+  parseSemVerTag,
+  parseUpkgToml,
+  sanitizePkgName,
+} from "../scripts/index.mjs";
+import { createPreviewServer, resolveStaticFile } from "../scripts/serve.mjs";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const rootDir = path.resolve(__dirname, "..");
+
+test("parseUpkgToml handles LF and CRLF line endings, comments, and dependencies", () => {
+  const toml = [
+    "[package]",
+    'name = "up.num" # inline comment',
+    "version = '0.2.1'",
+    'description = "Numerical arrays"',
+    'license = "Apache-2.0"',
+    "",
+    "[dependencies]",
+    'uplift = "github.com/KennethanCeyer/uplift@^0.1.0"',
+    '"up.ml" = "github.com/KennethanCeyer/up.ml@v0.1.0"',
+  ].join("\r\n");
+
+  const parsed = parseUpkgToml(toml);
+  assert.equal(parsed.name, "up.num");
+  assert.equal(parsed.version, "0.2.1");
+  assert.equal(parsed.description, "Numerical arrays");
+  assert.equal(parsed.license, "Apache-2.0");
+  assert.deepEqual(parsed.dependencies, [
+    { name: "uplift", spec: "github.com/KennethanCeyer/uplift@^0.1.0" },
+    { name: "up.ml", spec: "github.com/KennethanCeyer/up.ml@v0.1.0" },
+  ]);
+});
+
+test("cmpSemVerDesc enforces deterministic SemVer 2.0.0 ASCII ordering across OS locales", () => {
+  const raw = [
+    "v1.0.0-alpha",
+    "v1.0.0-alpha.1",
+    "v1.0.0-alpha.beta",
+    "v1.0.0-beta",
+    "v1.0.0-beta.2",
+    "v1.0.0-beta.11",
+    "v1.0.0-rc.1",
+    "v1.0.0",
+    "v1.0.0-Alpha", // ASCII 'A' (65) < 'a' (97), so descending puts 'a' before 'A'
+    "v2.0.0",
+  ];
+  const sorted = raw.map(parseSemVerTag).filter(Boolean).sort(cmpSemVerDesc).map((v) => v.raw);
+  assert.deepEqual(sorted, [
+    "v2.0.0",
+    "v1.0.0",
+    "v1.0.0-rc.1",
+    "v1.0.0-beta.11",
+    "v1.0.0-beta.2",
+    "v1.0.0-beta",
+    "v1.0.0-alpha.beta",
+    "v1.0.0-alpha.1",
+    "v1.0.0-alpha",
+    "v1.0.0-Alpha",
+  ]);
+});
+
+test("sanitizePkgName and dedupeAndSortPackages prevent APFS case-insensitive collisions", () => {
+  assert.equal(sanitizePkgName("Up.Num"), "up.num");
+  assert.equal(sanitizePkgName("  My_Pkg-1/evil  "), "my_pkg-1evil");
+
+  const deduped = dedupeAndSortPackages([
+    { name: "FooPkg", stars: 10, repo: "github.com/a/FooPkg" },
+    { name: "foopkg", stars: 99, repo: "github.com/b/foopkg" },
+    { name: "up.num", stars: 10, repo: "github.com/KennethanCeyer/up.num" },
+    { name: "alpha", stars: 10, repo: "github.com/KennethanCeyer/alpha" },
+  ]);
+
+  assert.equal(deduped.length, 3);
+  assert.deepEqual(
+    deduped.map((p) => p.name),
+    ["alpha", "foopkg", "up.num"]
+  );
+  // First-seen (registry priority) entry wins on case-folded collision
+  assert.equal(deduped.find((p) => p.name === "foopkg").repo, "github.com/a/FooPkg");
+});
+
+test("inferCategory maps official upkg categories deterministically", () => {
+  assert.equal(inferCategory("Custom", [], ""), "Custom");
+  assert.equal(inferCategory("", ["autograd"], ""), "AI/ML");
+  assert.equal(inferCategory("", ["dsp"], ""), "Audio");
+  assert.equal(inferCategory("", ["raster"], ""), "Graphics");
+  assert.equal(inferCategory("", ["ndarray"], ""), "Math");
+  assert.equal(inferCategory("", ["http"], ""), "Web");
+  assert.equal(inferCategory("", ["widget"], ""), "GUI");
+  assert.equal(inferCategory("", ["compiler"], ""), "Runtime");
+  assert.equal(inferCategory("", ["crypto"], ""), "Networking");
+  assert.equal(inferCategory("", ["tui"], ""), "CLI");
+  assert.equal(inferCategory("", [], "misc helper"), "Tooling");
+});
+
+test("SEO helpers escape attributes and build breadcrumbs for dotted package routes", () => {
+  assert.equal(escapeAttr(`a & "b" <c>`), "a &amp; &quot;b&quot; &lt;c&gt;");
+  assert.equal(cleanBreadcrumbTitle("up.num — upkg"), "up.num");
+
+  const crumbs = buildBreadcrumbs("/p/up.num", "up.num — upkg");
+  assert.equal(crumbs.itemListElement.length, 2);
+  assert.equal(crumbs.itemListElement[1].name, "up.num");
+  assert.equal(crumbs.itemListElement[1].item, "https://upkg.uplang.dev/p/up.num");
+
+  const template = [
+    "<title>old</title>",
+    '<meta name="description" content="old" />',
+    '<link rel="canonical" href="old" />',
+    '<meta property="og:title" content="old" />',
+    '<meta property="og:description" content="old" />',
+    '<meta property="og:url" content="old" />',
+    '<meta name="twitter:title" content="old" />',
+    '<meta name="twitter:description" content="old" />',
+    "<!--SEO_EXTRA-->",
+    "<!--SSR_OUTLET-->",
+  ].join("\n");
+
+  const html = injectSeo(template, "/p/up.num", "<main>ok</main>", {
+    title: "up.num — upkg",
+    description: "Numerical arrays & math",
+  });
+  assert.match(html, /<title>up\.num — upkg<\/title>/);
+  assert.match(html, /content="Numerical arrays &amp; math"/);
+  assert.match(html, /"SoftwareSourceCode"/);
+  assert.match(html, /<main>ok<\/main>/);
+});
+
+test("getDefaultDownloadUrl returns linux/x64 URL and empty string for darwin/arm64", () => {
+  const prev1 = process.env.UPTRANS_DOWNLOAD_URL;
+  const prev2 = process.env.UPX_DOWNLOAD_URL;
+  delete process.env.UPTRANS_DOWNLOAD_URL;
+  delete process.env.UPX_DOWNLOAD_URL;
+  try {
+    assert.match(getDefaultDownloadUrl("linux", "x64"), /uptrans-linux-x86_64$/);
+    assert.equal(getDefaultDownloadUrl("darwin", "arm64"), "");
+  } finally {
+    if (prev1 !== undefined) process.env.UPTRANS_DOWNLOAD_URL = prev1;
+    if (prev2 !== undefined) process.env.UPX_DOWNLOAD_URL = prev2;
+  }
+});
+
+test("public/index.json and public/p/*.json have zero APFS case collisions and valid SemVer tags", () => {
+  const indexPath = path.join(rootDir, "public/index.json");
+  const pkgDir = path.join(rootDir, "public/p");
+  const indexDoc = JSON.parse(fs.readFileSync(indexPath, "utf8"));
+  assert.ok(Array.isArray(indexDoc.packages) && indexDoc.packages.length > 0);
+  assert.equal(indexDoc.count, indexDoc.packages.length);
+
+  const lowerFiles = new Set();
+  for (const fname of fs.readdirSync(pkgDir)) {
+    if (!fname.endsWith(".json")) continue;
+    const lower = fname.toLowerCase();
+    assert.equal(fname, lower, `public/p/${fname} must be lowercase for APFS safety`);
+    assert.ok(!lowerFiles.has(lower), `case-insensitive collision on ${fname}`);
+    lowerFiles.add(lower);
+  }
+
+  for (const pkg of indexDoc.packages) {
+    assert.equal(pkg.name, sanitizePkgName(pkg.name));
+    const perPkgPath = path.join(pkgDir, `${pkg.name}.json`);
+    assert.ok(fs.existsSync(perPkgPath), `missing ${perPkgPath}`);
+    const perPkg = JSON.parse(fs.readFileSync(perPkgPath, "utf8"));
+    assert.equal(perPkg.name, pkg.name);
+    assert.equal(perPkg.repo, pkg.repo);
+
+    if (Array.isArray(pkg.versions) && pkg.versions.length > 1) {
+      const parsed = pkg.versions.map(parseSemVerTag).filter(Boolean);
+      const expected = [...parsed].sort(cmpSemVerDesc).map((v) => v.raw);
+      assert.deepEqual(pkg.versions, expected, `versions out of SemVer order for ${pkg.name}`);
+    }
+  }
+});
+
+test("serve.mjs resolves dotted routes, rejects traversal & malformed URIs", async () => {
+  const tmpDist = fs.mkdtempSync(path.join(os.tmpdir(), "upkg-serve-test-"));
+  try {
+    fs.writeFileSync(path.join(tmpDist, "index.html"), "<html>home</html>");
+    fs.mkdirSync(path.join(tmpDist, "p/up.num"), { recursive: true });
+    fs.writeFileSync(path.join(tmpDist, "p/up.num/index.html"), "<html>up.num</html>");
+    fs.writeFileSync(path.join(tmpDist, "p/up.num.json"), '{"name":"up.num"}');
+
+    assert.equal(resolveStaticFile(tmpDist, "/p/up.num").filePath, path.join(tmpDist, "p/up.num/index.html"));
+    assert.equal(resolveStaticFile(tmpDist, "/p/up.num.json").filePath, path.join(tmpDist, "p/up.num.json"));
+    assert.equal(resolveStaticFile(tmpDist, "/%2e%2e/secret.txt").status, 403);
+    assert.equal(resolveStaticFile(tmpDist, "/%E0%A4%A").status, 400);
+
+    const server = createPreviewServer(tmpDist);
+    await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const { port } = server.address();
+    try {
+      const r1 = await fetch(`http://127.0.0.1:${port}/p/up.num`);
+      assert.equal(r1.status, 200);
+      assert.equal(await r1.text(), "<html>up.num</html>");
+
+      const r2 = await fetch(`http://127.0.0.1:${port}/p/up.num.json`);
+      assert.equal(r2.status, 200);
+      assert.equal(await r2.text(), '{"name":"up.num"}');
+
+      const r3 = await fetch(`http://127.0.0.1:${port}/%E0%A4%A`);
+      assert.equal(r3.status, 400);
+    } finally {
+      await new Promise((resolve) => server.close(resolve));
+    }
+  } finally {
+    fs.rmSync(tmpDist, { recursive: true, force: true });
+  }
+});
+
+test("src/**/*.upx has zero circular relative imports (prevents CJS/uptrans hydration crash)", () => {
+  const srcDir = path.join(rootDir, "src");
+  const files = [];
+  function walk(dir) {
+    for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, ent.name);
+      if (ent.isDirectory()) walk(full);
+      else if (ent.name.endsWith(".upx")) files.push(full);
+    }
+  }
+  walk(srcDir);
+
+  const graph = new Map();
+  const importRe = /from\s+['"](\.[^'"]+)['"]/g;
+  for (const f of files) {
+    const content = fs.readFileSync(f, "utf8");
+    const deps = [];
+    for (const m of content.matchAll(importRe)) {
+      const resolved = path.resolve(path.dirname(f), m[1]);
+      if (fs.existsSync(resolved)) deps.push(resolved);
+    }
+    graph.set(f, deps);
+  }
+
+  const visiting = new Set();
+  const visited = new Set();
+  function dfs(node, trail) {
+    if (visiting.has(node)) {
+      const cycle = [...trail.slice(trail.indexOf(node)), node].map((p) => path.relative(rootDir, p));
+      assert.fail(`Circular .upx import detected: ${cycle.join(" -> ")}`);
+    }
+    if (visited.has(node)) return;
+    visiting.add(node);
+    for (const dep of graph.get(node) || []) {
+      dfs(dep, [...trail, node]);
+    }
+    visiting.delete(node);
+    visited.add(node);
+  }
+
+  for (const f of files) dfs(f, []);
+});
+
