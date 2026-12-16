@@ -1,6 +1,7 @@
 {
   "name": "up.audio",
   "version": "0.1.0",
+  "versions": [],
   "tag": "main",
   "spec": "github.com/KennethanCeyer/up.audio",
   "repo": "github.com/KennethanCeyer/up.audio",
@@ -28,5 +29,5 @@
   "dependencies": [],
   "installCmd": "up pkg add up.audio",
   "directCmd": "up pkg add github.com/KennethanCeyer/up.audio",
-  "indexedAt": "2026-12-16T08:27:32.509Z"
+  "indexedAt": "2026-12-16T12:36:47.925Z"
 }

@@ -1,6 +1,9 @@
 {
   "name": "upterm",
   "version": "0.1.0",
+  "versions": [
+    "v0.1.0"
+  ],
   "tag": "v0.1.0",
   "spec": "github.com/KennethanCeyer/upterm@v0.1.0",
   "repo": "github.com/KennethanCeyer/upterm",
@@ -8,7 +11,7 @@
   "repoName": "upterm",
   "homepage": "https://upterm.uplang.dev",
   "repositoryUrl": "https://github.com/KennethanCeyer/upterm",
-  "description": "Cross-platform terminal built with upkit, supporting multi-tab split views, inline media, 88 themes, @ commands, local LLM agent, and JavaScript plugins",
+  "description": "Cross-platform minimalist terminal emulator with split panes, 88 themes, inline media, native IME, and a built-in local LLM assistant",
   "license": "Apache-2.0",
   "category": "CLI",
   "topics": [
@@ -32,5 +35,5 @@
   ],
   "installCmd": "up pkg add upterm",
   "directCmd": "up pkg add github.com/KennethanCeyer/upterm@v0.1.0",
-  "indexedAt": "2026-12-16T08:27:32.509Z"
+  "indexedAt": "2026-12-16T12:36:47.925Z"
 }

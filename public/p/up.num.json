@@ -1,6 +1,7 @@
 {
   "name": "up.num",
   "version": "0.1.0",
+  "versions": [],
   "tag": "main",
   "spec": "github.com/KennethanCeyer/up.num",
   "repo": "github.com/KennethanCeyer/up.num",
@@ -27,5 +28,5 @@
   "dependencies": [],
   "installCmd": "up pkg add up.num",
   "directCmd": "up pkg add github.com/KennethanCeyer/up.num",
-  "indexedAt": "2026-12-16T08:27:32.509Z"
+  "indexedAt": "2026-12-16T12:36:47.925Z"
 }

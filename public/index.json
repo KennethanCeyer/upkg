@@ -1,11 +1,14 @@
 {
   "registry": "https://upkg.uplang.dev",
-  "generatedAt": "2026-12-16T08:27:32.509Z",
+  "generatedAt": "2026-12-16T12:36:47.925Z",
   "count": 13,
   "packages": [
     {
       "name": "termrec",
       "version": "0.2.0",
+      "versions": [
+        "v0.1.0"
+      ],
       "tag": "player-v0.1.2",
       "spec": "github.com/KennethanCeyer/termrec@player-v0.1.2",
       "repo": "github.com/KennethanCeyer/termrec",
@@ -37,6 +40,7 @@
     {
       "name": "up.audio",
       "version": "0.1.0",
+      "versions": [],
       "tag": "main",
       "spec": "github.com/KennethanCeyer/up.audio",
       "repo": "github.com/KennethanCeyer/up.audio",
@@ -68,6 +72,7 @@
     {
       "name": "up.image",
       "version": "0.1.0",
+      "versions": [],
       "tag": "main",
       "spec": "github.com/KennethanCeyer/up.image",
       "repo": "github.com/KennethanCeyer/up.image",
@@ -99,6 +104,7 @@
     {
       "name": "up.ml",
       "version": "0.1.0",
+      "versions": [],
       "tag": "main",
       "spec": "github.com/KennethanCeyer/up.ml",
       "repo": "github.com/KennethanCeyer/up.ml",
@@ -130,6 +136,7 @@
     {
       "name": "up.num",
       "version": "0.1.0",
+      "versions": [],
       "tag": "main",
       "spec": "github.com/KennethanCeyer/up.num",
       "repo": "github.com/KennethanCeyer/up.num",
@@ -160,6 +167,9 @@
     {
       "name": "upcom",
       "version": "0.1.0",
+      "versions": [
+        "v0.1.0"
+      ],
       "tag": "v0.1.0",
       "spec": "github.com/KennethanCeyer/upcom@v0.1.0",
       "repo": "github.com/KennethanCeyer/upcom",
@@ -195,6 +205,9 @@
     {
       "name": "upkit",
       "version": "0.1.0",
+      "versions": [
+        "v0.1.0"
+      ],
       "tag": "v0.1.0",
       "spec": "github.com/KennethanCeyer/upkit@v0.1.0",
       "repo": "github.com/KennethanCeyer/upkit",
@@ -202,7 +215,7 @@
       "repoName": "upkit",
       "homepage": "https://upkit.uplang.dev",
       "repositoryUrl": "https://github.com/KennethanCeyer/upkit",
-      "description": "Cross-platform GUI toolkit written in up with reactive state, layouts, theming, native PTY bridge, and embedded JavaScript runtime",
+      "description": "Cross-platform native desktop GUI toolkit for Windows, Linux, and macOS written in up with reactive state and OS-native windows",
       "license": "Apache-2.0",
       "category": "GUI",
       "topics": [
@@ -225,6 +238,9 @@
     {
       "name": "uplift",
       "version": "0.1.0",
+      "versions": [
+        "v0.1.0"
+      ],
       "tag": "v0.1.0",
       "spec": "github.com/KennethanCeyer/uplift@v0.1.0",
       "repo": "github.com/KennethanCeyer/uplift",
@@ -255,6 +271,9 @@
     {
       "name": "upped",
       "version": "0.1.0",
+      "versions": [
+        "v0.1.0"
+      ],
       "tag": "v0.1.0",
       "spec": "github.com/KennethanCeyer/upped@v0.1.0",
       "repo": "github.com/KennethanCeyer/upped",
@@ -294,6 +313,9 @@
     {
       "name": "upterm",
       "version": "0.1.0",
+      "versions": [
+        "v0.1.0"
+      ],
       "tag": "v0.1.0",
       "spec": "github.com/KennethanCeyer/upterm@v0.1.0",
       "repo": "github.com/KennethanCeyer/upterm",
@@ -301,7 +323,7 @@
       "repoName": "upterm",
       "homepage": "https://upterm.uplang.dev",
       "repositoryUrl": "https://github.com/KennethanCeyer/upterm",
-      "description": "Cross-platform terminal built with upkit, supporting multi-tab split views, inline media, 88 themes, @ commands, local LLM agent, and JavaScript plugins",
+      "description": "Cross-platform minimalist terminal emulator with split panes, 88 themes, inline media, native IME, and a built-in local LLM assistant",
       "license": "Apache-2.0",
       "category": "CLI",
       "topics": [
@@ -329,6 +351,9 @@
     {
       "name": "uptrans",
       "version": "0.1.0",
+      "versions": [
+        "v0.1.0"
+      ],
       "tag": "v0.1.0",
       "spec": "github.com/KennethanCeyer/uptrans@v0.1.0",
       "repo": "github.com/KennethanCeyer/uptrans",
@@ -359,6 +384,9 @@
     {
       "name": "upx",
       "version": "0.1.0",
+      "versions": [
+        "v0.1.0"
+      ],
       "tag": "vm-v0.1.0",
       "spec": "github.com/KennethanCeyer/upx@vm-v0.1.0",
       "repo": "github.com/KennethanCeyer/upx",
@@ -385,6 +413,13 @@
     {
       "name": "wrapup",
       "version": "0.2.2",
+      "versions": [
+        "v0.2.2",
+        "v0.2.1",
+        "v0.2.0",
+        "v0.1.1",
+        "v0.1.0"
+      ],
       "tag": "v0.2.2",
       "spec": "github.com/KennethanCeyer/wrapup@v0.2.2",
       "repo": "github.com/KennethanCeyer/wrapup",

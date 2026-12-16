@@ -1,6 +1,9 @@
 {
   "name": "upkit",
   "version": "0.1.0",
+  "versions": [
+    "v0.1.0"
+  ],
   "tag": "v0.1.0",
   "spec": "github.com/KennethanCeyer/upkit@v0.1.0",
   "repo": "github.com/KennethanCeyer/upkit",
@@ -8,7 +11,7 @@
   "repoName": "upkit",
   "homepage": "https://upkit.uplang.dev",
   "repositoryUrl": "https://github.com/KennethanCeyer/upkit",
-  "description": "Cross-platform GUI toolkit written in up with reactive state, layouts, theming, native PTY bridge, and embedded JavaScript runtime",
+  "description": "Cross-platform native desktop GUI toolkit for Windows, Linux, and macOS written in up with reactive state and OS-native windows",
   "license": "Apache-2.0",
   "category": "GUI",
   "topics": [
@@ -27,5 +30,5 @@
   "dependencies": [],
   "installCmd": "up pkg add upkit",
   "directCmd": "up pkg add github.com/KennethanCeyer/upkit@v0.1.0",
-  "indexedAt": "2026-12-16T08:27:32.509Z"
+  "indexedAt": "2026-12-16T12:36:47.925Z"
 }

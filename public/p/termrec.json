@@ -1,6 +1,9 @@
 {
   "name": "termrec",
   "version": "0.2.0",
+  "versions": [
+    "v0.1.0"
+  ],
   "tag": "player-v0.1.2",
   "spec": "github.com/KennethanCeyer/termrec@player-v0.1.2",
   "repo": "github.com/KennethanCeyer/termrec",
@@ -28,5 +31,5 @@
   "dependencies": [],
   "installCmd": "up pkg add termrec",
   "directCmd": "up pkg add github.com/KennethanCeyer/termrec@player-v0.1.2",
-  "indexedAt": "2026-12-16T08:27:32.509Z"
+  "indexedAt": "2026-12-16T12:36:47.925Z"
 }

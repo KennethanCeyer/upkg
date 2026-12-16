@@ -1,6 +1,9 @@
 {
   "name": "uptrans",
   "version": "0.1.0",
+  "versions": [
+    "v0.1.0"
+  ],
   "tag": "v0.1.0",
   "spec": "github.com/KennethanCeyer/uptrans@v0.1.0",
   "repo": "github.com/KennethanCeyer/uptrans",
@@ -27,5 +30,5 @@
   ],
   "installCmd": "up pkg add uptrans",
   "directCmd": "up pkg add github.com/KennethanCeyer/uptrans@v0.1.0",
-  "indexedAt": "2026-12-16T08:27:32.509Z"
+  "indexedAt": "2026-12-16T12:36:47.925Z"
 }
