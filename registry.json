@@ -12,6 +12,8 @@
     { "repo": "KennethanCeyer/up.num", "category": "Math" },
     { "repo": "KennethanCeyer/up.image", "category": "Graphics" },
     { "repo": "KennethanCeyer/up.audio", "category": "Audio" },
-    { "repo": "KennethanCeyer/up.ml", "category": "AI/ML" }
+    { "repo": "KennethanCeyer/up.ml", "category": "AI/ML" },
+    { "repo": "KennethanCeyer/up.graphics", "category": "Graphics" },
+    { "repo": "KennethanCeyer/up.game", "category": "Game" }
   ]
 }

@@ -33,7 +33,7 @@ export func HomePage({ navigate }) {
     const [sortBy, setSortBy] = useState("name")
     const [copiedName, setCopiedName] = useState("")
 
-    const categories = ["All", "Web", "Runtime", "CLI", "GUI", "Networking", "Tooling", "Math", "Graphics", "Audio", "AI/ML"]
+    const categories = ["All", "Web", "Runtime", "CLI", "GUI", "Networking", "Tooling", "Math", "Graphics", "Game", "Audio", "AI/ML"]
 
     const q = query.trim().toLowerCase()
     const filtered = PACKAGES.filter((p) => {

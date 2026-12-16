@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="972" height="230" viewBox="0 0 972 230" role="img" aria-label="upkg Dependency Resolution &amp; Install Benchmarks">
+  <style>
+    .title { font: 700 18px 'Gilroy', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #101216; }
+    .sub { font: 400 12px 'Gilroy', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #52525b; }
+    .panel { font: 700 13px 'Gilroy', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #101216; }
+    .lbl { font: 500 11px 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #52525b; }
+    .lbl-hi { font: 700 11px 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #101216; }
+    .val { font: 500 11px 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #52525b; font-variant-numeric: tabular-nums; }
+    .val-hi { font: 700 11px 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #101216; font-variant-numeric: tabular-nums; }
+  </style>
+  <rect width="972" height="230" rx="10" fill="#ffffff"/>
+  <text x="24" y="34" class="title">upkg Dependency Resolution &amp; Install Benchmarks</text>
+  <text x="24" y="54" class="sub">17-package diamond and multi-version dependency graph (30 edges, local cache &amp; offline verification)</text>
+  <g transform="translate(24,78)">
+    <text x="0" y="14" class="panel">Cold Install Time (lower is better)</text>
+    <line x1="208.0" y1="24" x2="208.0" y2="74" stroke="#eaeaea" stroke-width="1"/>
+    <line x1="260.0" y1="24" x2="260.0" y2="74" stroke="#eaeaea" stroke-width="1"/>
+    <line x1="312.0" y1="24" x2="312.0" y2="74" stroke="#eaeaea" stroke-width="1"/>
+    <line x1="364.0" y1="24" x2="364.0" y2="74" stroke="#eaeaea" stroke-width="1"/>
+    <line x1="156" y1="24" x2="156" y2="74" stroke="#101216" stroke-width="1.5"/>
+    <text x="146" y="40.5" text-anchor="end" class="lbl-hi">upkg (up pkg)</text>
+    <rect x="156" y="30" width="71.2" height="14" rx="3" ry="3" fill="#101216" stroke="#101216" stroke-width="1"/>
+    <text x="235.2" y="40.5" class="val-hi">1953.6 ms</text>
+    <text x="146" y="64.5" text-anchor="end" class="lbl">npm (local .tgz)</text>
+    <rect x="156" y="54" width="208.0" height="14" rx="3" ry="3" fill="#f0f0f2" stroke="#52525b" stroke-width="1"/>
+    <text x="372.0" y="64.5" class="val">5708.6 ms</text>
+  </g>
+  <g transform="translate(498,78)">
+    <text x="0" y="14" class="panel">Warm Install Time (lower is better)</text>
+    <line x1="208.0" y1="24" x2="208.0" y2="98" stroke="#eaeaea" stroke-width="1"/>
+    <line x1="260.0" y1="24" x2="260.0" y2="98" stroke="#eaeaea" stroke-width="1"/>
+    <line x1="312.0" y1="24" x2="312.0" y2="98" stroke="#eaeaea" stroke-width="1"/>
+    <line x1="364.0" y1="24" x2="364.0" y2="98" stroke="#eaeaea" stroke-width="1"/>
+    <line x1="156" y1="24" x2="156" y2="98" stroke="#101216" stroke-width="1.5"/>
+    <text x="146" y="40.5" text-anchor="end" class="lbl-hi">upkg (up pkg)</text>
+    <rect x="156" y="30" width="4.0" height="14" rx="3" ry="3" fill="#101216" stroke="#101216" stroke-width="1"/>
+    <text x="168.0" y="40.5" class="val-hi">13.10 ms</text>
+    <text x="146" y="64.5" text-anchor="end" class="lbl-hi">upkg --frozen</text>
+    <rect x="156" y="54" width="4.0" height="14" rx="3" ry="3" fill="#101216" stroke="#101216" stroke-width="1"/>
+    <text x="168.0" y="64.5" class="val-hi">14.60 ms</text>
+    <text x="146" y="88.5" text-anchor="end" class="lbl">npm (local .tgz)</text>
+    <rect x="156" y="78" width="208.0" height="14" rx="3" ry="3" fill="#fafafa" stroke="#52525b" stroke-width="1"/>
+    <text x="372.0" y="88.5" class="val">1839.6 ms</text>
+  </g>
+</svg>

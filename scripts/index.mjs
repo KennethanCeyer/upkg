@@ -124,6 +124,7 @@ export function inferCategory(explicit, topics, desc) {
   const hay = `${(topics || []).join(" ")} ${desc || ""}`.toLowerCase();
   if (/(?:machine-learning|deep-learning|autograd|\bllm\b|neural)/.test(hay)) return "AI/ML";
   if (/(?:audio|\bdsp\b|synth|biquad|spectrogram)/.test(hay)) return "Audio";
+  if (/(?:game-engine|\becs\b|pathfinding|tilemap|replay)/.test(hay)) return "Game";
   if (/(?:graphics|2d-rendering|raster|image|canvas)/.test(hay)) return "Graphics";
   if (/(?:ndarray|linear-algebra|numerical|\bmath\b|calculus)/.test(hay)) return "Math";
   if (/(?:\bweb\b|\bhttp\b|server|socket)/.test(hay)) return "Web";

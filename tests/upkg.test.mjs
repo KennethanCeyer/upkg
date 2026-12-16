@@ -103,6 +103,7 @@ test("inferCategory maps official upkg categories deterministically", () => {
   assert.equal(inferCategory("Custom", [], ""), "Custom");
   assert.equal(inferCategory("", ["autograd"], ""), "AI/ML");
   assert.equal(inferCategory("", ["dsp"], ""), "Audio");
+  assert.equal(inferCategory("", ["ecs"], ""), "Game");
   assert.equal(inferCategory("", ["raster"], ""), "Graphics");
   assert.equal(inferCategory("", ["ndarray"], ""), "Math");
   assert.equal(inferCategory("", ["http"], ""), "Web");
