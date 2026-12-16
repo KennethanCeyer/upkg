@@ -31,5 +31,5 @@
   "dependencies": [],
   "installCmd": "up pkg add termrec",
   "directCmd": "up pkg add github.com/KennethanCeyer/termrec@player-v0.1.2",
-  "indexedAt": "2026-12-16T20:57:57.131Z"
+  "indexedAt": "2026-12-16T21:45:22.027Z"
 }
