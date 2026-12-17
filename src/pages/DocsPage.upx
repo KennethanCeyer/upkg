@@ -1,6 +1,11 @@
+import { useEffect } from 'react'
+import { HeadingAnchor, scrollToCurrentHash } from 'wrapup'
 import { CodeBlock } from '../components/CodeBlock.upx'
 
 export func DocsPage() {
+    useEffect(() => {
+        setTimeout(() => { scrollToCurrentHash(88) }, 40)
+    }, [])
     const editUrl = "https://github.com/KennethanCeyer/upkg/edit/main/src/pages/DocsPage.upx"
     const issueUrl = "https://github.com/KennethanCeyer/upkg/issues/new?title=" + encodeURIComponent("[Docs] upkg CLI & API")
     const semverOps = "^, ~, >=, <=, >, <, =, *, .x, -, ||"
@@ -12,7 +17,7 @@ export func DocsPage() {
                 <code>up pkg</code> (built into the <code>up v0.3.0</code> toolchain) and the standalone <code>upkg</code> CLI resolve short package names through static JSON files at <code>upkg.uplang.dev</code>, preserve <code>[toolchain]</code> pins (<code>up = "0.3.0"</code>), cache checkouts in a SHA-256 content-addressable store under <code>$UP_PKG_DIR</code>, and lock transitive graphs in Lockfile v3 (<code>up.lock</code>).
             </p>
 
-            <h2 style={{ fontSize: "20px", marginTop: "32px" }}>CLI Commands</h2>
+            <div style={{ marginTop: "32px" }}><HeadingAnchor id="cli-commands" as="h2">CLI Commands</HeadingAnchor></div>
             <CodeBlock
                 title="shell"
                 lang="bash"
@@ -51,7 +56,7 @@ up pkg tidy
 up pkg cache verify`}
             />
 
-            <h2 style={{ fontSize: "20px", marginTop: "32px" }}>Resolution and Multi-Version Isolation</h2>
+            <div style={{ marginTop: "32px" }}><HeadingAnchor id="resolution-isolation" as="h2">Resolution and Multi-Version Isolation</HeadingAnchor></div>
             <p style={{ color: "var(--text-secondary)" }}>
                 <code>upkg install</code> resolves transitive dependencies in breadth-first order with cross-depth reconciliation and writes explicit parent-to-child edges plus SHA-256 integrity digests into Lockfile v3 (<code>up.lock</code>):
             </p>
@@ -85,7 +90,7 @@ up pkg cache verify`}
                 </table>
             </div>
 
-            <h2 style={{ fontSize: "20px", marginTop: "32px" }}>Static Sparse Index Endpoints</h2>
+            <div style={{ marginTop: "32px" }}><HeadingAnchor id="sparse-index-endpoints" as="h2">Static Sparse Index Endpoints</HeadingAnchor></div>
             <div style={{ overflowX: "auto" }}>
                 <table className="docs-table">
                     <thead>
@@ -111,7 +116,7 @@ up pkg cache verify`}
                 </table>
             </div>
 
-            <h2 style={{ fontSize: "20px", marginTop: "32px" }}>Custom Registry Mirror</h2>
+            <div style={{ marginTop: "32px" }}><HeadingAnchor id="custom-registry-mirror" as="h2">Custom Registry Mirror</HeadingAnchor></div>
             <p style={{ color: "var(--text-secondary)" }}>
                 Point <code>upkg</code> at a self-hosted, enterprise, or air-gapped mirror (<code>https://</code>, <code>http://</code>, or <code>file://</code>) by setting <code>UPKG_REGISTRY_URL</code>:
             </p>

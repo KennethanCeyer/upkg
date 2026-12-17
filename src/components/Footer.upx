@@ -28,7 +28,7 @@ export func Footer({ navigate }) {
             { label: "index.json", href: "/index.json", external: true },
             { label: "GitHub", href: "https://github.com/KennethanCeyer/upkg", external: true }
         ]}
-        ecosystemSites={ECOSYSTEM_SITES}
+        ecosystemCurrent="upkg"
         ecosystemLabel="Ecosystem"
         navigate={navigate}
     />
