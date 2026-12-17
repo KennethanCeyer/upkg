@@ -1,7 +1,7 @@
 {
   "registry": "https://upkg.uplang.dev",
   "upToolchain": "0.3.0",
-  "generatedAt": "2026-12-17T12:46:04.969Z",
+  "generatedAt": "2026-12-17T21:56:40.915Z",
   "count": 16,
   "packages": [
     {
@@ -397,10 +397,6 @@
       "stars": 0,
       "updatedAt": "2026-12-17",
       "defaultBranch": "main",
-      "upVersion": "0.3.0",
-      "toolchain": {
-        "up": "0.3.0"
-      },
       "dependencies": [],
       "installCmd": "up pkg add upnote",
       "directCmd": "up pkg add github.com/KennethanCeyer/upnote@v0.1.0"
@@ -566,8 +562,12 @@
     },
     {
       "name": "wrapup",
-      "version": "0.2.7",
+      "version": "0.2.11",
       "versions": [
+        "v0.2.11",
+        "v0.2.10",
+        "v0.2.9",
+        "v0.2.8",
         "v0.2.7",
         "v0.2.6",
         "v0.2.5",
@@ -579,8 +579,8 @@
         "v0.1.1",
         "v0.1.0"
       ],
-      "tag": "v0.2.7",
-      "spec": "github.com/KennethanCeyer/wrapup@v0.2.7",
+      "tag": "v0.2.11",
+      "spec": "github.com/KennethanCeyer/wrapup@v0.2.11",
       "repo": "github.com/KennethanCeyer/wrapup",
       "owner": "KennethanCeyer",
       "repoName": "wrapup",
@@ -611,7 +611,7 @@
       },
       "dependencies": [],
       "installCmd": "up pkg add wrapup",
-      "directCmd": "up pkg add github.com/KennethanCeyer/wrapup@v0.2.7"
+      "directCmd": "up pkg add github.com/KennethanCeyer/wrapup@v0.2.11"
     }
   ]
 }

@@ -40,5 +40,5 @@
   "dependencies": [],
   "installCmd": "up pkg add up.image",
   "directCmd": "up pkg add github.com/KennethanCeyer/up.image@v0.1.0",
-  "indexedAt": "2026-12-17T12:46:04.969Z"
+  "indexedAt": "2026-12-17T21:56:40.915Z"
 }

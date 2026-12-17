@@ -1,7 +1,11 @@
 {
   "name": "wrapup",
-  "version": "0.2.7",
+  "version": "0.2.11",
   "versions": [
+    "v0.2.11",
+    "v0.2.10",
+    "v0.2.9",
+    "v0.2.8",
     "v0.2.7",
     "v0.2.6",
     "v0.2.5",
@@ -13,8 +17,8 @@
     "v0.1.1",
     "v0.1.0"
   ],
-  "tag": "v0.2.7",
-  "spec": "github.com/KennethanCeyer/wrapup@v0.2.7",
+  "tag": "v0.2.11",
+  "spec": "github.com/KennethanCeyer/wrapup@v0.2.11",
   "repo": "github.com/KennethanCeyer/wrapup",
   "owner": "KennethanCeyer",
   "repoName": "wrapup",
@@ -45,6 +49,6 @@
   },
   "dependencies": [],
   "installCmd": "up pkg add wrapup",
-  "directCmd": "up pkg add github.com/KennethanCeyer/wrapup@v0.2.7",
-  "indexedAt": "2026-12-17T12:46:04.969Z"
+  "directCmd": "up pkg add github.com/KennethanCeyer/wrapup@v0.2.11",
+  "indexedAt": "2026-12-17T21:56:40.915Z"
 }
