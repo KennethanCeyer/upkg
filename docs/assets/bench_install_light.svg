@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1096" height="362" viewBox="0 0 1096 362" role="img" aria-label="upkg (-O3) vs Peer Package Managers: 60-Package Multi-Tier Diamond">
   <style>
-    .title { font: 700 17px 'Gilroy', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #09090b; }
-    .sub { font: 400 12px 'Gilroy', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #52525b; }
-    .panel { font: 700 12.5px 'Gilroy', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #09090b; }
+    .title { font: 700 17px 'Gilroy', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #09090b; }
+    .sub { font: 400 12px 'Gilroy', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #52525b; }
+    .panel { font: 700 12.5px 'Gilroy', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #09090b; }
     .lbl { font: 500 11px 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #52525b; }
     .lbl-hi { font: 700 11px 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #09090b; }
     .val { font: 500 10.5px 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #52525b; font-variant-numeric: tabular-nums; }
