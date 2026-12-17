@@ -1,6 +1,6 @@
 {
   "name": "upnote",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "versions": [
     "v0.1.0"
   ],
@@ -16,10 +16,10 @@
   "category": "Tooling",
   "topics": [],
   "stars": 0,
-  "updatedAt": "2026-12-16",
+  "updatedAt": "2026-12-17",
   "defaultBranch": "main",
   "dependencies": [],
   "installCmd": "up pkg add upnote",
   "directCmd": "up pkg add github.com/KennethanCeyer/upnote@v0.1.0",
-  "indexedAt": "2026-12-16T21:54:23.075Z"
+  "indexedAt": "2026-12-17T00:15:40.871Z"
 }

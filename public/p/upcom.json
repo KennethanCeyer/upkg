@@ -35,5 +35,5 @@
   ],
   "installCmd": "up pkg add upcom",
   "directCmd": "up pkg add github.com/KennethanCeyer/upcom@v0.1.0",
-  "indexedAt": "2026-12-16T21:54:23.075Z"
+  "indexedAt": "2026-12-17T00:15:40.871Z"
 }
