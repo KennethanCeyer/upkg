@@ -17,6 +17,8 @@ import {
   installProject,
   listProject,
   lockProject,
+  mirrorExportProject,
+  mirrorVerify,
   outdatedProject,
   removeDependency,
   searchRegistry,
@@ -63,6 +65,7 @@ export function formatHelp() {
     "  why <pkg> [--json]                               Explain why a package is installed",
     "  audit [--strict] [--json]                        Verify checksums and inspect graph risks",
     "  tidy                                             Drop orphaned lockfile nodes and prune CAS",
+    "  mirror <export|verify> <dir>                     Export or verify an air-gapped offline mirror",
     "  cache <dir|ls|verify|prune|clean> [--json]       Manage the local content-addressable store",
   ].join("\n");
 }
@@ -398,6 +401,23 @@ export async function runCli(argv, io = {}) {
       const res = await tidyProject(dir, sharedOpts);
       out(`Tidied up.lock: removed ${res.removedNodes} orphaned node(s), pruned ${res.prunedObjects} cache object(s) (${res.freedBytes} bytes)`);
       return 0;
+    }
+
+    if (cmd === "mirror") {
+      const action = positionals[0];
+      const targetDir = positionals[1];
+      if (!action || !targetDir || (action !== "export" && action !== "verify")) {
+        errOut("usage: upkg mirror <export|verify> <dir>");
+        return 1;
+      }
+      if (action === "export") {
+        const res = mirrorExportProject(dir, targetDir);
+        out(flags.json ? JSON.stringify(res, null, 2) : `Exported offline mirror to ${res.outDir} (${res.packages} package(s), ${res.archives} archive(s))`);
+        return 0;
+      }
+      const res = mirrorVerify(targetDir);
+      out(flags.json ? JSON.stringify(res, null, 2) : `Verified mirror: ${res.checked} archive(s), ${res.errors.length} error(s)`);
+      return res.ok ? 0 : 1;
     }
 
     if (cmd === "cache") {

@@ -67,11 +67,11 @@ up pkg cache verify`}
                     </thead>
                     <tbody>
                         <tr>
-                            <td>Lockfile v3 &amp; integrity</td>
+                            <td>{"Lockfile v3 & integrity"}</td>
                             <td>Tracks <code>manifest_hash</code>, resolution strategy, and SHA-256 tree digests; <code>check</code> and <code>audit</code> detect manifest drift and on-disk tampering offline.</td>
                         </tr>
                         <tr>
-                            <td>SemVer 2.0 &amp; strategies</td>
+                            <td>{"SemVer 2.0 & strategies"}</td>
                             <td>Supports <code>{semverOps}</code>, strict pre-1.0 caret bounds, and both Highest-Compatible (default) and Go-style <code>--mvs</code> Minimum Version Selection.</td>
                         </tr>
                         <tr>
@@ -79,11 +79,11 @@ up pkg cache verify`}
                             <td>Incompatible major versions and same-name packages from different origins stay isolated per parent edge so root dependencies never shadow nested requirements.</td>
                         </tr>
                         <tr>
-                            <td>Workspaces &amp; overrides</td>
-                            <td>Supports <code>[workspace]</code> member globs, <code>workspace:*</code>, <code>[workspace.dependencies]</code> catalogs, and scoped <code>[overrides]</code> (<code>parent&gt;child</code> and local path patches).</td>
+                            <td>{"Workspaces & overrides"}</td>
+                            <td>Supports <code>[workspace]</code> member globs, <code>workspace:*</code>, <code>[workspace.dependencies]</code> catalogs, and scoped <code>[overrides]</code> (<code>{"parent>child"}</code> and local path patches).</td>
                         </tr>
                         <tr>
-                            <td>Scopes &amp; isolation</td>
+                            <td>{"Scopes & isolation"}</td>
                             <td>Root <code>[dev]</code> installs locally (skipped with <code>--prod</code>); transitive <code>[dev]</code> is ignored; <code>[optional]</code> falls back cleanly; <code>[peer]</code> validates under <code>--strict-peers</code>.</td>
                         </tr>
                     </tbody>

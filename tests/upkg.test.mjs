@@ -19,6 +19,11 @@ import {
   resolveUpxBinary,
 } from "../scripts/build.mjs";
 import { auditFileDocstrings, auditProjectDocstrings, collectSourceFiles, hasPrecedingJsDoc } from "../scripts/check-docstrings.mjs";
+import { verifyEntities } from "../scripts/verify-entities.mjs";
+import { createTarGzFromDir, extractTarGzToCas, fetchBuffer, PackageProvider } from "../lib/provider.mjs";
+import { ContentStore } from "../lib/integrity.mjs";
+import { mirrorExportProject, mirrorVerify } from "../lib/operations.mjs";
+import { runCli } from "../bin/upkg.mjs";
 import {
   cmpSemVerDesc,
   dedupeAndSortPackages,
@@ -775,6 +780,136 @@ test("scripts/check-docstrings.mjs enforces 100% JSDoc coverage across lib/, bin
     assert.equal(hasPrecedingJsDoc(["/* plain */", "function x() {}"], 1), false);
     assert.equal(hasPrecedingJsDoc(["/** ok */", "function x() {}"], 1), true);
   } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("scripts/verify-entities.mjs verifies zero HTML entity leaks in .upx, HTML, and JS bundles", () => {
+  const clean = verifyEntities({ rootDir, checkDist: true });
+  assert.equal(clean.ok, true, `Entity leaks found: ${JSON.stringify(clean.issues)}`);
+  assert.ok(clean.checked.upx >= 10);
+
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "upkg-entity-test-"));
+  try {
+    fs.mkdirSync(path.join(tmp, "src/pages"), { recursive: true });
+    fs.mkdirSync(path.join(tmp, "dist/assets"), { recursive: true });
+    fs.writeFileSync(path.join(tmp, "src/pages/Bad.upx"), 'export func Bad() { return <td>A &amp; B</td> }\n');
+    fs.writeFileSync(
+      path.join(tmp, "dist/index.html"),
+      '<html><body><p>A &amp;amp; B</p><script>const x = "parent&gt;child";</script></body></html>'
+    );
+    fs.writeFileSync(
+      path.join(tmp, "dist/assets/app.js"),
+      'const label = "Lockfile v3 &amp; integrity"; const dbl = "x &amp;gt; y";\n'
+    );
+    const bad = verifyEntities({ rootDir: tmp, checkDist: true });
+    assert.equal(bad.ok, false);
+    const kinds = new Set(bad.issues.map((i) => i.kind));
+    assert.ok(kinds.has("raw-upx-entity"));
+    assert.ok(kinds.has("double-escaped-html-entity"));
+    assert.ok(kinds.has("raw-entity-in-script"));
+    assert.ok(kinds.has("literal-entity-in-js-bundle"));
+    assert.ok(kinds.has("double-escaped-js-entity"));
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("sparse HTTP tarball registry, SHA-256 verification, CAS hardlinks, and offline mirror export/verify", async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "upkg-tar-mirror-"));
+  const pkgSrcDir = path.join(tmp, "pkg-src");
+  fs.mkdirSync(path.join(pkgSrcDir, "src"), { recursive: true });
+  fs.writeFileSync(path.join(pkgSrcDir, "upkg.toml"), '[package]\nname = "tarlib"\nversion = "1.2.3"\n');
+  fs.writeFileSync(path.join(pkgSrcDir, "src/mod.up"), 'func v() -> str { return "1.2.3" }\n');
+
+  const gzBuf = createTarGzFromDir(pkgSrcDir, "package/");
+  const { createHash } = await import("node:crypto");
+  const sha = createHash("sha256").update(gzBuf).digest("hex");
+
+  // Verify extractTarGzToCas rejects tampered SHA-256
+  const store = new ContentStore(path.join(tmp, "cas-test"));
+  assert.throws(
+    () => extractTarGzToCas(gzBuf, "0".repeat(64), store, path.join(tmp, "bad-out")),
+    /SHA-256 mismatch/
+  );
+
+  // Spin up local HTTP sparse registry with releases tarball
+  const { default: http } = await import("node:http");
+  let baseUrl = "";
+  const srv = http.createServer((req, res) => {
+    if (req.url === "/dl/tarlib/1.2.3.tar.gz") {
+      res.writeHead(200, { "Content-Type": "application/octet-stream", "Content-Length": String(gzBuf.length) });
+      res.end(gzBuf);
+    } else if (req.url === "/p/tarlib.json") {
+      const body = JSON.stringify({
+        name: "tarlib",
+        repo: "registry.local/tarlib",
+        spec: "registry.local/tarlib@v1.2.3",
+        versions: ["v1.2.3"],
+        releases: {
+          "v1.2.3": {
+            version: "1.2.3",
+            tarball: `${baseUrl}/dl/tarlib/1.2.3.tar.gz`,
+            sha256: sha,
+            dependencies: {},
+          },
+        },
+      });
+      res.writeHead(200, { "Content-Type": "application/json", "Content-Length": String(Buffer.byteLength(body)) });
+      res.end(body);
+    } else {
+      res.writeHead(404);
+      res.end();
+    }
+  });
+  await new Promise((r) => srv.listen(0, "127.0.0.1", r));
+  baseUrl = `http://127.0.0.1:${srv.address().port}`;
+
+  try {
+    const appDir = path.join(tmp, "app");
+    const cacheDir = path.join(tmp, "cache");
+    fs.mkdirSync(appDir, { recursive: true });
+    fs.writeFileSync(path.join(appDir, "upkg.toml"), '[package]\nname = "app"\nversion = "0.1.0"\n\n[dependencies]\ntarlib = "tarlib@^1.0.0"\n');
+
+    const prov = new PackageProvider({ cacheRoot: cacheDir, registryUrl: baseUrl });
+    await prov.prefetchRegistry(["tarlib"]);
+    assert.ok(await fetchBuffer(`${baseUrl}/dl/tarlib/1.2.3.tar.gz`));
+    assert.equal(await fetchBuffer(`${baseUrl}/dl/missing.tar.gz`), null);
+    assert.equal(await fetchBuffer("http://127.0.0.1:1/unreachable"), null);
+    const localGzFile = path.join(tmp, "local.tar.gz");
+    fs.writeFileSync(localGzFile, gzBuf);
+    assert.equal((await fetchBuffer(`file://${localGzFile}`)).length, gzBuf.length);
+    assert.equal(await fetchBuffer(`file://${path.join(tmp, "nope.tar.gz")}`), null);
+    assert.equal(mirrorVerify(path.join(tmp, "no-such-mirror")).ok, false);
+
+    const outLines = [];
+    const rcInstall = await runCli(["install", "--cwd", appDir, "--cache-dir", cacheDir, "--registry", baseUrl], {
+      stdout: (s) => outLines.push(s),
+      stderr: (s) => outLines.push(s),
+    });
+    assert.equal(rcInstall, 0, outLines.join("\n"));
+
+    // Export offline mirror and verify its checksums via CLI & API
+    const mirrorDir = path.join(tmp, "mirror");
+    const exp = mirrorExportProject(appDir, mirrorDir);
+    assert.equal(exp.packages, 1);
+    assert.equal(exp.archives, 1);
+    const verOk = mirrorVerify(mirrorDir);
+    assert.equal(verOk.ok, true);
+    assert.equal(verOk.checked, 1);
+
+    const mirrorCliOut = [];
+    assert.equal(await runCli(["mirror", "export", mirrorDir, "--cwd", appDir], { stdout: (s) => mirrorCliOut.push(s) }), 0);
+    assert.equal(await runCli(["mirror", "verify", mirrorDir, "--cwd", appDir], { stdout: (s) => mirrorCliOut.push(s) }), 0);
+    assert.equal(await runCli(["mirror", "bad", mirrorDir], { stderr: () => {} }), 1);
+
+    // Tamper mirror archive and confirm mirrorVerify catches it
+    fs.writeFileSync(path.join(mirrorDir, "dl/tarlib/1.2.3.tar.gz"), "corrupted");
+    const verBad = mirrorVerify(mirrorDir);
+    assert.equal(verBad.ok, false);
+    assert.ok(verBad.errors[0].includes("SHA-256 mismatch"));
+  } finally {
+    await new Promise((r) => srv.close(r));
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });

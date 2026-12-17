@@ -601,6 +601,113 @@ async function startLocalCargoSparseRegistry(topo) {
 }
 
 /**
+ * Start a zero-latency localhost HTTP `upkg` sparse registry (`UPKG_REGISTRY_URL=http://127.0.0.1:PORT`)
+ * serving `/p/<name>.json` sparse metadata (with `releases[tag]` containing `tarball`, `sha256`,
+ * and `dependencies`) and `/dl/<name>/<ver>.tar.gz` real gzipped ustar archives.
+ * Directly comparable to the localhost HTTP npm registry (`pnpm`/`bun`/`npm`) and localhost HTTP
+ * Cargo RFC 2789 sparse registry (`cargo`).
+ *
+ * @param {ReturnType<typeof buildTopology>} topo - Dependency topology definition.
+ * @returns {Promise<{url: string, addVersion: (name: string, ver: string, deps?: Array<{name: string, range: string}>) => void, close: () => Promise<void>}>}
+ *   Running mock `upkg` sparse registry handle.
+ */
+async function startLocalUpkgSparseRegistry(topo) {
+  const tarballs = new Map();
+  const pkgMeta = new Map();
+  let baseUrl = "";
+
+  const registerVersion = (name, ver, deps = []) => {
+    const depLines = deps.map((d) => `${d.name} = "${d.name}@${d.range}"`).join("\n");
+    const upkgToml = `[package]\nname = "${name}"\nversion = "${ver}"\n\n[dependencies]\n${depLines}\n`;
+    const modUp = `func ver() -> str { return "${ver}" }\n`;
+    const tgz = createTarGz([
+      ["package/upkg.toml", upkgToml],
+      ["package/src/mod.up", modUp],
+    ]);
+    const sha256 = crypto.createHash("sha256").update(tgz).digest("hex");
+    const dlPath = `/dl/${name}/${ver}.tar.gz`;
+    tarballs.set(dlPath, tgz);
+    if (!pkgMeta.has(name)) {
+      pkgMeta.set(name, {
+        name,
+        repo: `registry.local/${name}`,
+        versions: [],
+        releases: {},
+      });
+    }
+    const meta = pkgMeta.get(name);
+    const tag = `v${ver}`;
+    if (!meta.versions.includes(tag)) meta.versions.push(tag);
+    meta.releases[tag] = {
+      version: ver,
+      _dlPath: dlPath,
+      sha256,
+      dependencies: Object.fromEntries(deps.map((d) => [d.name, `${d.name}@${d.range}`])),
+    };
+  };
+
+  for (const pkg of topo.packages) {
+    for (const ver of pkg.versions) {
+      registerVersion(pkg.name, ver, pkg.deps);
+    }
+  }
+
+  const server = http.createServer((req, res) => {
+    const reqPath = decodeURIComponent((req.url || "/").split("?")[0]);
+    if (tarballs.has(reqPath)) {
+      const buf = tarballs.get(reqPath);
+      res.writeHead(200, {
+        "Content-Type": "application/octet-stream",
+        "Content-Length": String(buf.length),
+        "Cache-Control": "public, max-age=31536000, immutable",
+      });
+      res.end(buf);
+      return;
+    }
+    if (reqPath.startsWith("/p/") && reqPath.endsWith(".json")) {
+      const name = reqPath.slice(3, -5);
+      if (pkgMeta.has(name)) {
+        const raw = pkgMeta.get(name);
+        const releases = {};
+        for (const [tag, info] of Object.entries(raw.releases)) {
+          releases[tag] = {
+            version: info.version,
+            tarball: `${baseUrl}${info._dlPath}`,
+            sha256: info.sha256,
+            dependencies: info.dependencies,
+          };
+        }
+        const latest = raw.versions[raw.versions.length - 1] || "v1.0.0";
+        const body = JSON.stringify({
+          name: raw.name,
+          repo: raw.repo,
+          spec: `${raw.repo}@${latest}`,
+          versions: raw.versions,
+          releases,
+        });
+        res.writeHead(200, {
+          "Content-Type": "application/json",
+          "Content-Length": String(Buffer.byteLength(body)),
+          "Cache-Control": "no-cache",
+        });
+        res.end(body);
+        return;
+      }
+    }
+    res.writeHead(404, { "Content-Length": "9" });
+    res.end("not found");
+  });
+
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  baseUrl = `http://127.0.0.1:${server.address().port}`;
+  return {
+    url: baseUrl,
+    addVersion: registerVersion,
+    close: () => new Promise((resolve) => server.close(resolve)),
+  };
+}
+
+/**
  * Initialize and tag a local Git repository representing an `upkg` package release.
  *
  * @param {string} repoDir - Local directory path for the Git repository.
@@ -884,7 +991,7 @@ export async function runAllBenchmarks() {
     },
     tools: Object.fromEntries(Object.entries(tools).map(([k, v]) => [k, v.version])),
     methodology:
-      "All candidates resolve identical 60-package (4-tier, 170-edge) and 150-package (5-tier, 395-edge) multi-tier diamond/nested graphs against zero-latency local package sources: local Git repos for upkg (-O3) and upkg (v3 CLI), localhost HTTP npm registry for pnpm/bun/npm, localhost HTTP sparse RFC 2789 registry for cargo, local file:// GOPROXY for go mod, and local wheelhouse for uv (Python venvs hold one version per package name so uv resolves compatible intersecting ranges on the same 60- and 150-package DAGs). Warm cache installs clear project-local node_modules/.venv while preserving global stores. Warmup (>=1) + median of >=5 timed runs per scenario, plus child Peak RSS via /usr/bin/time.",
+      "All candidates resolve identical 60-package (4-tier, 170-edge) and 150-package (5-tier, 395-edge) multi-tier diamond/nested graphs against zero-latency local package registries with real archive extraction and cryptographic integrity verification: localhost HTTP sparse registry (.tar.gz + SHA-256 + CAS hardlinks) for upkg (-O3) and upkg (v3 CLI), localhost HTTP npm registry (.tgz) for pnpm/bun/npm, localhost HTTP sparse RFC 2789 registry (.crate) for cargo, local file:// GOPROXY (.zip) for go mod, and local wheelhouse (.whl) for uv (Python venvs hold one version per package name so uv resolves compatible intersecting ranges on the same 60- and 150-package DAGs). Warm cache installs preserve global stores while verifying/materializing locked packages. Warmup (>=1) + median of >=5 timed runs per scenario, plus child Peak RSS via /usr/bin/time.",
     scenarios: {
       diamond60_cold: {},
       diamond60_warm: {},
@@ -907,15 +1014,15 @@ export async function runAllBenchmarks() {
 
   try {
     // =========================================================================
-    // 1. Build Local Git Repositories for `upkg (-O3)` and `upkg (v3 CLI)`
+    // 1. Start Local HTTP `upkg` Sparse Registries for `upkg (-O3)` and `upkg (v3 CLI)`
     // =========================================================================
-    console.log("[bench] materializing local Git fixtures (60-pkg + 150-pkg)...");
-    const git60 = await buildLocalGitRepos(path.join(tmp, "git60"), top60);
-    const git150 = await buildLocalGitRepos(path.join(tmp, "git150"), top150);
+    console.log("[bench] starting local HTTP upkg sparse registries (60-pkg + 150-pkg)...");
+    const upReg60 = await startLocalUpkgSparseRegistry(top60);
+    const upReg150 = await startLocalUpkgSparseRegistry(top150);
 
-    const makeUpManifest = (dir, name, topo, repoMap) => {
+    const makeUpManifest = (dir, name, topo) => {
       fs.mkdirSync(dir, { recursive: true });
-      const lines = topo.rootDeps.map((d) => `${d.name} = "file://${repoMap[d.name]}@${d.range}"`);
+      const lines = topo.rootDeps.map((d) => `${d.name} = "${d.name}@${d.range}"`);
       fs.writeFileSync(
         path.join(dir, "upkg.toml"),
         `[package]\nname = "${name}"\nversion = "0.1.0"\n\n[dependencies]\n${lines.join("\n")}\n`,
@@ -927,179 +1034,208 @@ export async function runAllBenchmarks() {
     const upApp60V3 = path.join(tmp, "up60_v3");
     const upApp150Native = path.join(tmp, "up150_native");
     const upApp150V3 = path.join(tmp, "up150_v3");
-    makeUpManifest(upApp60Native, "diamond60", top60, git60);
-    makeUpManifest(upApp60V3, "diamond60", top60, git60);
-    makeUpManifest(upApp150Native, "nested150", top150, git150);
-    makeUpManifest(upApp150V3, "nested150", top150, git150);
+    makeUpManifest(upApp60Native, "diamond60", top60);
+    makeUpManifest(upApp60V3, "diamond60", top60);
+    makeUpManifest(upApp150Native, "nested150", top150);
+    makeUpManifest(upApp150V3, "nested150", top150);
 
-    // Pre-generate pinned lockfiles at bench-core@1.2.0 BEFORE tagging v1.2.5!
-    const upkgCli = path.join(rootDir, "bin/upkg.mjs");
-    let pinnedUpLock60 = "";
-    let pinnedV3Lock60 = "";
-    if (tools["upkg (-O3)"]) {
-      const tmpCache = path.join(tmp, "pin_up_cache");
-      await runCmd(tools["upkg (-O3)"].bin, ["pkg", "install"], {
-        cwd: upApp60Native,
-        env: { ...process.env, PATH: tools["upkg (-O3)"].envPath, UP_PKG_DIR: tmpCache },
-      });
-      pinnedUpLock60 = fs.readFileSync(path.join(upApp60Native, "up.lock"), "utf8");
-      fs.rmSync(tmpCache, { recursive: true, force: true });
-      fs.rmSync(path.join(upApp60Native, "up.lock"), { force: true });
-    }
-    {
-      const tmpCache = path.join(tmp, "pin_v3_cache");
-      await runCmd(process.execPath, [upkgCli, "install"], {
-        cwd: upApp60V3,
-        env: { ...process.env, UP_PKG_DIR: tmpCache },
-      });
-      pinnedV3Lock60 = fs.readFileSync(path.join(upApp60V3, "up.lock"), "utf8");
-      fs.rmSync(tmpCache, { recursive: true, force: true });
-      fs.rmSync(path.join(upApp60V3, "up.lock"), { force: true });
-    }
-
-    // Now publish v1.2.5 to bench-core Git repo for both full-install and selective update tests
-    await gitTagRelease(
-      git60["bench-core"],
-      "v1.2.5",
-      '[package]\nname = "bench-core"\nversion = "1.2.5"\n',
-      'func ver() -> str { return "1.2.5" }\n'
-    );
-
-    // --- Benchmark `upkg (-O3)` (native `up pkg`) ---
-    if (tools["upkg (-O3)"]) {
-      const upBin = tools["upkg (-O3)"].bin;
-      const cache60 = path.join(tmp, "cache_up60");
-      const env60 = { ...process.env, PATH: tools["upkg (-O3)"].envPath, UP_PKG_DIR: cache60 };
-      console.log("[bench] running upkg (-O3) on 60-pkg & 150-pkg...");
-
-      results.scenarios.diamond60_cold["upkg (-O3)"] = await benchCmd(
-        { bin: upBin, args: ["pkg", "install"], opts: { cwd: upApp60Native, env: env60 } },
-        {
-          runs: COLD_ITERATIONS,
-          beforeEach: () => {
-            fs.rmSync(cache60, { recursive: true, force: true });
-            fs.rmSync(path.join(upApp60Native, "up.lock"), { force: true });
+    try {
+      // Pre-generate pinned lockfiles at bench-core@1.2.0 BEFORE publishing v1.2.5!
+      const upkgCli = path.join(rootDir, "bin/upkg.mjs");
+      let pinnedUpLock60 = "";
+      let pinnedV3Lock60 = "";
+      if (tools["upkg (-O3)"]) {
+        const tmpCache = path.join(tmp, "pin_up_cache");
+        await runCmd(tools["upkg (-O3)"].bin, ["pkg", "install"], {
+          cwd: upApp60Native,
+          env: {
+            ...process.env,
+            PATH: tools["upkg (-O3)"].envPath,
+            UP_PKG_DIR: tmpCache,
+            UPKG_REGISTRY_URL: upReg60.url,
           },
-        }
-      );
+        });
+        pinnedUpLock60 = fs.readFileSync(path.join(upApp60Native, "up.lock"), "utf8");
+        fs.rmSync(tmpCache, { recursive: true, force: true });
+        fs.rmSync(path.join(upApp60Native, "up.lock"), { force: true });
+      }
+      {
+        const tmpCache = path.join(tmp, "pin_v3_cache");
+        await runCmd(process.execPath, [upkgCli, "install"], {
+          cwd: upApp60V3,
+          env: { ...process.env, UP_PKG_DIR: tmpCache, UPKG_REGISTRY_URL: upReg60.url },
+        });
+        pinnedV3Lock60 = fs.readFileSync(path.join(upApp60V3, "up.lock"), "utf8");
+        fs.rmSync(tmpCache, { recursive: true, force: true });
+        fs.rmSync(path.join(upApp60V3, "up.lock"), { force: true });
+      }
 
-      const dedup = measureDiskDedup(cache60, "bench-core@", true);
-      results.diskDedup["upkg (-O3)"] = dedup;
-      results.diskCopies["upkg (-O3)"] = dedup.copies;
+      // Now publish v1.2.5 to bench-core sparse registry for both full-install and selective update tests
+      upReg60.addVersion("bench-core", "1.2.5", []);
 
-      results.scenarios.diamond60_warm["upkg (-O3)"] = await benchCmd({
-        bin: upBin,
-        args: ["pkg", "install"],
-        opts: { cwd: upApp60Native, env: env60 },
-      });
+      // --- Benchmark `upkg (-O3)` (native `up pkg`) ---
+      if (tools["upkg (-O3)"]) {
+        const upBin = tools["upkg (-O3)"].bin;
+        const cache60 = path.join(tmp, "cache_up60");
+        const env60 = {
+          ...process.env,
+          PATH: tools["upkg (-O3)"].envPath,
+          UP_PKG_DIR: cache60,
+          UPKG_REGISTRY_URL: upReg60.url,
+        };
+        console.log("[bench] running upkg (-O3) on 60-pkg & 150-pkg...");
 
-      results.scenarios.diamond60_frozen["upkg (-O3)"] = await benchCmd({
-        bin: upBin,
-        args: ["pkg", "check"],
-        opts: { cwd: upApp60Native, env: env60 },
-      });
+        results.scenarios.diamond60_cold["upkg (-O3)"] = await benchCmd(
+          { bin: upBin, args: ["pkg", "install"], opts: { cwd: upApp60Native, env: env60 } },
+          {
+            runs: COLD_ITERATIONS,
+            beforeEach: () => {
+              fs.rmSync(cache60, { recursive: true, force: true });
+              fs.rmSync(path.join(upApp60Native, "up.lock"), { force: true });
+            },
+            afterWarmup: () => {
+              const lk = fs.readFileSync(path.join(upApp60Native, "up.lock"), "utf8");
+              if (!lk.includes("1.2.5") || !lk.includes("2.0.0")) {
+                throw new Error("upkg (-O3) cold install missing multi-version bench-core (1.2.5 + 2.0.0)");
+              }
+            },
+          }
+        );
 
-      results.scenarios.diamond60_update["upkg (-O3)"] = await benchCmd(
-        { bin: upBin, args: ["pkg", "install", "--update"], opts: { cwd: upApp60Native, env: env60 } },
-        {
-          beforeEach: () => fs.writeFileSync(path.join(upApp60Native, "up.lock"), pinnedUpLock60, "utf8"),
-          afterWarmup: () => {
-            const updated = fs.readFileSync(path.join(upApp60Native, "up.lock"), "utf8");
-            if (!updated.includes("1.2.5")) throw new Error("upkg (-O3) update did not upgrade bench-core to 1.2.5");
-          },
-        }
-      );
+        const dedup = measureDiskDedup(cache60, "bench-core@", true);
+        results.diskDedup["upkg (-O3)"] = dedup;
+        results.diskCopies["upkg (-O3)"] = dedup.copies;
 
-      const cache150 = path.join(tmp, "cache_up150");
-      const env150 = { ...process.env, PATH: tools["upkg (-O3)"].envPath, UP_PKG_DIR: cache150 };
-      results.scenarios.nested150_cold["upkg (-O3)"] = await benchCmd(
-        { bin: upBin, args: ["pkg", "install"], opts: { cwd: upApp150Native, env: env150 } },
-        {
-          runs: COLD_ITERATIONS,
-          beforeEach: () => {
-            fs.rmSync(cache150, { recursive: true, force: true });
-            fs.rmSync(path.join(upApp150Native, "up.lock"), { force: true });
-          },
-        }
-      );
-      results.scenarios.nested150_warm["upkg (-O3)"] = await benchCmd({
-        bin: upBin,
-        args: ["pkg", "install"],
-        opts: { cwd: upApp150Native, env: env150 },
-      });
-      results.scenarios.nested150_frozen["upkg (-O3)"] = await benchCmd({
-        bin: upBin,
-        args: ["pkg", "check"],
-        opts: { cwd: upApp150Native, env: env150 },
-      });
-    }
+        results.scenarios.diamond60_warm["upkg (-O3)"] = await benchCmd({
+          bin: upBin,
+          args: ["pkg", "install"],
+          opts: { cwd: upApp60Native, env: env60 },
+        });
 
-    // --- Benchmark `upkg (v3 CLI)` (Lockfile v3 + SHA-256 CAS reference CLI) ---
-    {
-      const cache60 = path.join(tmp, "cache_v3_60");
-      const env60 = { ...process.env, UP_PKG_DIR: cache60 };
-      console.log("[bench] running upkg (v3 CLI) on 60-pkg & 150-pkg...");
+        results.scenarios.diamond60_frozen["upkg (-O3)"] = await benchCmd({
+          bin: upBin,
+          args: ["pkg", "check"],
+          opts: { cwd: upApp60Native, env: env60 },
+        });
 
-      results.scenarios.diamond60_cold["upkg (v3 CLI)"] = await benchCmd(
-        { bin: process.execPath, args: [upkgCli, "install"], opts: { cwd: upApp60V3, env: env60 } },
-        {
-          runs: COLD_ITERATIONS,
-          beforeEach: () => {
-            fs.rmSync(cache60, { recursive: true, force: true });
-            fs.rmSync(path.join(upApp60V3, "up.lock"), { force: true });
-          },
-        }
-      );
+        // Rewrite pinned lockfile paths to point to cache60 (where 1.2.0 + all 60 pkgs live)
+        const pinnedUpLock60ForCache = pinnedUpLock60.replaceAll(path.join(tmp, "pin_up_cache"), cache60);
+        // Ensure bench-core@v1.2.0 is present in cache60 for the selective update baseline
+        const pinTmpDir = path.join(tmp, "up60_pin_seed");
+        makeUpManifest(pinTmpDir, "pin-seed", { rootDeps: [{ name: "bench-core", range: "=1.2.0" }] });
+        await runCmd(upBin, ["pkg", "install"], { cwd: pinTmpDir, env: env60 });
 
-      const dedup = measureDiskDedup(cache60, "bench-core@", true);
-      results.diskDedup["upkg (v3 CLI)"] = dedup;
-      results.diskCopies["upkg (v3 CLI)"] = dedup.copies;
+        results.scenarios.diamond60_update["upkg (-O3)"] = await benchCmd(
+          { bin: upBin, args: ["pkg", "update", "bench-core", "--patch"], opts: { cwd: upApp60Native, env: env60 } },
+          {
+            beforeEach: () => fs.writeFileSync(path.join(upApp60Native, "up.lock"), pinnedUpLock60ForCache, "utf8"),
+            afterWarmup: () => {
+              const updated = fs.readFileSync(path.join(upApp60Native, "up.lock"), "utf8");
+              if (!updated.includes("1.2.5")) throw new Error("upkg (-O3) update did not upgrade bench-core to 1.2.5");
+            },
+          }
+        );
 
-      results.scenarios.diamond60_warm["upkg (v3 CLI)"] = await benchCmd({
-        bin: process.execPath,
-        args: [upkgCli, "install"],
-        opts: { cwd: upApp60V3, env: env60 },
-      });
+        const cache150 = path.join(tmp, "cache_up150");
+        const env150 = {
+          ...process.env,
+          PATH: tools["upkg (-O3)"].envPath,
+          UP_PKG_DIR: cache150,
+          UPKG_REGISTRY_URL: upReg150.url,
+        };
+        results.scenarios.nested150_cold["upkg (-O3)"] = await benchCmd(
+          { bin: upBin, args: ["pkg", "install"], opts: { cwd: upApp150Native, env: env150 } },
+          {
+            runs: COLD_ITERATIONS,
+            beforeEach: () => {
+              fs.rmSync(cache150, { recursive: true, force: true });
+              fs.rmSync(path.join(upApp150Native, "up.lock"), { force: true });
+            },
+          }
+        );
+        results.scenarios.nested150_warm["upkg (-O3)"] = await benchCmd({
+          bin: upBin,
+          args: ["pkg", "install"],
+          opts: { cwd: upApp150Native, env: env150 },
+        });
+        results.scenarios.nested150_frozen["upkg (-O3)"] = await benchCmd({
+          bin: upBin,
+          args: ["pkg", "check"],
+          opts: { cwd: upApp150Native, env: env150 },
+        });
+      }
 
-      results.scenarios.diamond60_frozen["upkg (v3 CLI)"] = await benchCmd({
-        bin: process.execPath,
-        args: [upkgCli, "check"],
-        opts: { cwd: upApp60V3, env: env60 },
-      });
+      // --- Benchmark `upkg (v3 CLI)` (Lockfile v3 + SHA-256 CAS reference CLI) ---
+      {
+        const cache60 = path.join(tmp, "cache_v3_60");
+        const env60 = { ...process.env, UP_PKG_DIR: cache60, UPKG_REGISTRY_URL: upReg60.url };
+        console.log("[bench] running upkg (v3 CLI) on 60-pkg & 150-pkg...");
 
-      results.scenarios.diamond60_update["upkg (v3 CLI)"] = await benchCmd(
-        { bin: process.execPath, args: [upkgCli, "update", "bench-core", "--patch"], opts: { cwd: upApp60V3, env: env60 } },
-        {
-          beforeEach: () => fs.writeFileSync(path.join(upApp60V3, "up.lock"), pinnedV3Lock60, "utf8"),
-          afterWarmup: () => {
-            const updated = fs.readFileSync(path.join(upApp60V3, "up.lock"), "utf8");
-            if (!updated.includes("1.2.5")) throw new Error("upkg (v3 CLI) update did not upgrade bench-core to 1.2.5");
-          },
-        }
-      );
+        results.scenarios.diamond60_cold["upkg (v3 CLI)"] = await benchCmd(
+          { bin: process.execPath, args: [upkgCli, "install"], opts: { cwd: upApp60V3, env: env60 } },
+          {
+            runs: COLD_ITERATIONS,
+            beforeEach: () => {
+              fs.rmSync(cache60, { recursive: true, force: true });
+              fs.rmSync(path.join(upApp60V3, "up.lock"), { force: true });
+            },
+          }
+        );
 
-      const cache150 = path.join(tmp, "cache_v3_150");
-      const env150 = { ...process.env, UP_PKG_DIR: cache150 };
-      results.scenarios.nested150_cold["upkg (v3 CLI)"] = await benchCmd(
-        { bin: process.execPath, args: [upkgCli, "install"], opts: { cwd: upApp150V3, env: env150 } },
-        {
-          runs: COLD_ITERATIONS,
-          beforeEach: () => {
-            fs.rmSync(cache150, { recursive: true, force: true });
-            fs.rmSync(path.join(upApp150V3, "up.lock"), { force: true });
-          },
-        }
-      );
-      results.scenarios.nested150_warm["upkg (v3 CLI)"] = await benchCmd({
-        bin: process.execPath,
-        args: [upkgCli, "install"],
-        opts: { cwd: upApp150V3, env: env150 },
-      });
-      results.scenarios.nested150_frozen["upkg (v3 CLI)"] = await benchCmd({
-        bin: process.execPath,
-        args: [upkgCli, "check"],
-        opts: { cwd: upApp150V3, env: env150 },
-      });
+        const dedup = measureDiskDedup(cache60, "bench-core@", true);
+        results.diskDedup["upkg (v3 CLI)"] = dedup;
+        results.diskCopies["upkg (v3 CLI)"] = dedup.copies;
+
+        results.scenarios.diamond60_warm["upkg (v3 CLI)"] = await benchCmd({
+          bin: process.execPath,
+          args: [upkgCli, "install"],
+          opts: { cwd: upApp60V3, env: env60 },
+        });
+
+        results.scenarios.diamond60_frozen["upkg (v3 CLI)"] = await benchCmd({
+          bin: process.execPath,
+          args: [upkgCli, "check"],
+          opts: { cwd: upApp60V3, env: env60 },
+        });
+
+        const pinnedV3Lock60ForCache = pinnedV3Lock60.replaceAll(path.join(tmp, "pin_v3_cache"), cache60);
+        results.scenarios.diamond60_update["upkg (v3 CLI)"] = await benchCmd(
+          { bin: process.execPath, args: [upkgCli, "update", "bench-core", "--patch"], opts: { cwd: upApp60V3, env: env60 } },
+          {
+            beforeEach: () => fs.writeFileSync(path.join(upApp60V3, "up.lock"), pinnedV3Lock60ForCache, "utf8"),
+            afterWarmup: () => {
+              const updated = fs.readFileSync(path.join(upApp60V3, "up.lock"), "utf8");
+              if (!updated.includes("1.2.5")) throw new Error("upkg (v3 CLI) update did not upgrade bench-core to 1.2.5");
+            },
+          }
+        );
+
+        const cache150 = path.join(tmp, "cache_v3_150");
+        const env150 = { ...process.env, UP_PKG_DIR: cache150, UPKG_REGISTRY_URL: upReg150.url };
+        results.scenarios.nested150_cold["upkg (v3 CLI)"] = await benchCmd(
+          { bin: process.execPath, args: [upkgCli, "install"], opts: { cwd: upApp150V3, env: env150 } },
+          {
+            runs: COLD_ITERATIONS,
+            beforeEach: () => {
+              fs.rmSync(cache150, { recursive: true, force: true });
+              fs.rmSync(path.join(upApp150V3, "up.lock"), { force: true });
+            },
+          }
+        );
+        results.scenarios.nested150_warm["upkg (v3 CLI)"] = await benchCmd({
+          bin: process.execPath,
+          args: [upkgCli, "install"],
+          opts: { cwd: upApp150V3, env: env150 },
+        });
+        results.scenarios.nested150_frozen["upkg (v3 CLI)"] = await benchCmd({
+          bin: process.execPath,
+          args: [upkgCli, "check"],
+          opts: { cwd: upApp150V3, env: env150 },
+        });
+      }
+    } finally {
+      await upReg60.close();
+      await upReg150.close();
     }
 
     // =========================================================================

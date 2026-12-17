@@ -59,6 +59,7 @@ jobs:
       - name: Build static site
         run: |
           npm run build
+          npm run verify:entities
           test -f dist/index.html
           npm test
 

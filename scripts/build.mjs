@@ -11,6 +11,8 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+import { verifyEntities } from "./verify-entities.mjs";
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const defaultRootDir = path.resolve(__dirname, "..");
@@ -428,7 +430,16 @@ export async function main(opts = {}) {
   }
 
   fs.writeFileSync(path.join(distDir, "sitemap.xml"), buildSitemapXml(routes), "utf8");
-  console.log(`[build] pre-rendered ${routes.length} SSR/SEO route(s) + sparse JSON + sitemap.xml into dist/`);
+  const entityReport = verifyEntities({ rootDir, checkDist: true });
+  if (!entityReport.ok) {
+    const details = entityReport.issues
+      .map((i) => `  - ${i.file}:${i.line} [${i.kind}] ${i.token}`)
+      .join("\n");
+    throw new Error(`HTML entity verification failed (${entityReport.issues.length} issue(s)):\n${details}`);
+  }
+  console.log(
+    `[build] pre-rendered ${routes.length} SSR/SEO route(s) + sparse JSON + sitemap.xml into dist/ (0 HTML entity leaks)`
+  );
   return { routeCount: routes.length };
 }
 
