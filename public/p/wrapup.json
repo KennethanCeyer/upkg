@@ -34,10 +34,10 @@
     "upx"
   ],
   "stars": 0,
-  "updatedAt": "2026-12-16",
+  "updatedAt": "2026-12-17",
   "defaultBranch": "main",
   "dependencies": [],
   "installCmd": "up pkg add wrapup",
   "directCmd": "up pkg add github.com/KennethanCeyer/wrapup@v0.2.4",
-  "indexedAt": "2026-12-17T00:15:40.871Z"
+  "indexedAt": "2026-12-17T05:29:10.818Z"
 }
