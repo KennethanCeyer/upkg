@@ -32,5 +32,5 @@
   "dependencies": [],
   "installCmd": "up pkg add up.ml",
   "directCmd": "up pkg add github.com/KennethanCeyer/up.ml@v0.1.0",
-  "indexedAt": "2026-12-17T11:03:21.423Z"
+  "indexedAt": "2026-12-17T11:07:47.900Z"
 }
