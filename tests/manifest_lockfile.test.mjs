@@ -424,16 +424,18 @@ test("up v0.3.0 [toolchain] up = '0.3.0' and Lockfile v3 interoperability", asyn
       "utf8"
     );
 
-    // 1. up 0.3.0 resolves [toolchain] up = "0.3.0" from upkg.toml
+    // 1. up 0.3.0 resolves [toolchain] up = "0.3.0" from upkg.toml (even if UP_VERSION is set in CI)
+    const cleanEnv = { ...process.env, UP_PKG_DIR: cacheDir };
+    delete cleanEnv.UP_VERSION;
     const envJson = JSON.parse(
-      execFileSync("up", ["env", "--json"], { cwd: appDir, encoding: "utf8", env: { ...process.env, UP_PKG_DIR: cacheDir } })
+      execFileSync("up", ["env", "--json"], { cwd: appDir, encoding: "utf8", env: cleanEnv })
     );
     assert.equal(envJson.activeVersion, "0.3.0");
     assert.equal(envJson.source, "toml:upkg.toml");
 
     // 2. up 0.3.0 writes Lockfile v3 and verifies it frozen
-    execFileSync("up", ["pkg", "install"], { cwd: appDir, env: { ...process.env, UP_PKG_DIR: cacheDir } });
-    execFileSync("up", ["pkg", "check"], { cwd: appDir, env: { ...process.env, UP_PKG_DIR: cacheDir } });
+    execFileSync("up", ["pkg", "install"], { cwd: appDir, env: cleanEnv });
+    execFileSync("up", ["pkg", "check"], { cwd: appDir, env: cleanEnv });
 
     // 3. upkg CLI computes identical manifest_hash and passes offline frozen check on up 0.3.0's up.lock
     const upLock = readLockfile(appDir);
@@ -449,7 +451,7 @@ test("up v0.3.0 [toolchain] up = '0.3.0' and Lockfile v3 interoperability", asyn
     // 4. Round-trip writeManifest preserves [toolchain] up = "0.3.0" and does not break up pkg check
     writeManifest(appDir, parsedApp);
     assert.match(fs.readFileSync(path.join(appDir, "upkg.toml"), "utf8"), /\[toolchain\]\nup = "0\.3\.0"/);
-    execFileSync("up", ["pkg", "check"], { cwd: appDir, env: { ...process.env, UP_PKG_DIR: cacheDir } });
+    execFileSync("up", ["pkg", "check"], { cwd: appDir, env: cleanEnv });
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
