@@ -21,6 +21,7 @@
 
 <p align="center">
   <a href="https://upkg.uplang.dev">Registry</a> |
+  <a href="https://upkg.uplang.dev/benchmarks">Benchmarks</a> |
   <a href="https://upkg.uplang.dev/publish">Publish</a> |
   <a href="./docs/COMMANDS.md">Commands</a> |
   <a href="./docs/RESOLUTION.md">Resolution</a> |
@@ -116,7 +117,29 @@ See [docs/COMMANDS.md](./docs/COMMANDS.md) for every flag, exit code, and enviro
 ## Performance
 
 > [!NOTE]
-> **Reproducible multi-scenario benchmark harness:** [`benchmarks/run_benchmarks.mjs`](./benchmarks/run_benchmarks.mjs) compares `upkg` (`up pkg` native CLI and `upkg` Lockfile v3 CLI) against peer package managers across 6 standardized local scenarios (17-package multi-version diamond cold/warm/frozen, 50-package / 96-edge graph, selective single-package update, 6-member workspace sync, and physical disk copies of `common`). Run `npm run bench` locally or dispatch the ephemeral GCP `n2-standard-8` workflow.
+> **Verified on isolated ephemeral GCP `n2-standard-8` (Intel Ice Lake, 8 vCPU, 31.3 GB RAM, Ubuntu 24.04.5 LTS, `us-central1-a`) — [Run #49962543948](https://github.com/KennethanCeyer/up/actions/runs/49962543948).**
+> Interactive charts and raw tables are also published at [upkg.uplang.dev/benchmarks](https://upkg.uplang.dev/benchmarks) and committed in [`benchmarks/results.json`](./benchmarks/results.json).
+
+[`benchmarks/run_benchmarks.mjs`](./benchmarks/run_benchmarks.mjs) benchmarks `upkg (-O3)` (`up pkg` native) and `upkg (v3 CLI)` head-to-head against **`pnpm`**, **`bun`**, **`uv`**, **`npm`**, **`cargo`**, and **`go mod`** across realistic multi-tier diamond/nested dependency graphs — **60 packages (4 tiers, 170 edges)** and **150 packages (5 tiers, 395 edges)** — using zero-latency local sources (local Git repos for `upkg`, localhost HTTP npm registry for `pnpm`/`bun`/`npm`, localhost HTTP RFC 2789 sparse registry for `cargo`, local `file://` `GOPROXY` for `go mod`, and local wheelhouse for `uv`). Every number is **1 warmup + median of 5 timed runs**, with child **Peak RSS** measured via `/usr/bin/time`.
+
+### 60-Package & 150-Package Multi-Tier Diamond Results (GCP `n2-standard-8`)
+
+| Package Manager | 60-Pkg Warm | 60-Pkg Frozen | 60-Pkg Cold | 60-Pkg Update | 150-Pkg Warm | 150-Pkg Frozen | 150-Pkg Cold | Peak RSS (max) | `bench-core` Copies |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **`upkg (-O3)`** | **15.36 ms** | **11.55 ms** | 1281.26 ms | 207.63 ms | **27.47 ms** | **22.69 ms** | 3127.42 ms | **5.44 MiB** | **2** (`v1`+`v2`) |
+| **`upkg (v3 CLI)`** | 71.44 ms | 73.44 ms | 1547.45 ms | 79.97 ms | 88.89 ms | 95.11 ms | 3473.18 ms | 64.24 MiB | **2** (`v1`+`v2`) |
+| `bun` `1.4.5` | 6.37 ms | 4.14 ms | 18.03 ms | 5.36 ms | 11.43 ms | 4.94 ms | 36.19 ms | 16.96 MiB | 4 (nested) |
+| `go mod` `1.22.2` | 9.03 ms | 10.90 ms | 24.88 ms | 8.63 ms | 15.66 ms | 17.13 ms | 53.79 ms | 17.74 MiB | 2 |
+| `uv` `0.13.17` | 23.28 ms | 10.50 ms | 102.18 ms | 57.60 ms | 35.84 ms | 12.10 ms | 149.66 ms | 39.24 MiB | 1 (single-ver) |
+| `cargo` `1.100.1` | 39.43 ms | 41.97 ms | 73.78 ms | 31.88 ms | 50.43 ms | 55.15 ms | 105.71 ms | 31.02 MiB | 2 |
+| `pnpm` `12.29.0` | 40.98 ms | 23.92 ms | 87.22 ms | 78.92 ms | 47.56 ms | 25.83 ms | 124.89 ms | 158.14 MiB | 2 |
+| `npm` `11.21.3` | 410.66 ms | 411.43 ms | 742.87 ms | 395.47 ms | 531.26 ms | 548.25 ms | 1247.94 ms | 157.40 MiB | 4 (nested) |
+
+**Key findings & honest architectural trade-offs:**
+- **Lowest memory footprint across all 8 managers:** `upkg (-O3)` uses **3.36–5.44 MiB Peak RSS** (2.6×–3.3× lower than `bun`/`go mod`, 6×–7× lower than `cargo`/`uv`, and **29× lower** than `pnpm`/`npm`).
+- **Warm cache & frozen CI speed:** Once cached, `upkg (-O3)` finishes the 60-pkg / 150-pkg warm install in **15.36 ms / 27.47 ms** (outpacing `uv`, `cargo`, `pnpm`, and `npm` by **1.3×–26.7×**) and frozen lockfile verification in **11.55 ms / 22.69 ms**.
+- **Cold install transparency:** Cold installs in `upkg` currently spawn shallow `git clone` per uncached Git repository (60 or 150 repos), whereas `bun`, `go mod`, `cargo`, `pnpm`, `uv`, and `npm` fetch pre-packaged archives over localhost HTTP/`file://`. Adding sparse archive / tarball caching for cold fetches is tracked on the roadmap.
+- **Disk deduplication:** `upkg`, `pnpm`, `cargo`, and `go mod` store exactly **2 physical copies** of `bench-core` (`v1.2.0` + `v2.0.0`), versus **4 copies** in `npm`/`bun` nested trees (`uv` holds 1 version per package in a Python venv).
 
 ![upkg Dependency Resolution & Install Benchmarks](./docs/assets/bench_install_dark.svg#gh-dark-mode-only)
 ![upkg Dependency Resolution & Install Benchmarks](./docs/assets/bench_install_light.svg#gh-light-mode-only)

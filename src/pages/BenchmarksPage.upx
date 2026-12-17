@@ -74,7 +74,7 @@ export func BenchmarksPage() {
                 </table>
             </div>
 
-            <h2 style={{ fontSize: "20px", marginTop: "36px" }}>Peak RSS Memory &amp; Disk Deduplication (60-Package Multi-Version Diamond)</h2>
+            <h2 style={{ fontSize: "20px", marginTop: "36px" }}>Peak RSS Memory {"&"} Disk Deduplication (60-Package Multi-Version Diamond)</h2>
             <p style={{ color: "var(--text-secondary)", marginTop: "6px" }}>
                 Measured via <code>/usr/bin/time</code> child <code>ru_maxrss</code> (Peak RSS) and physical directory / unique-inode scan on the 60-package diamond where 12 leaf packages share <code>bench-core@^1.0.0</code> and 3 leaf packages isolate <code>bench-core@^2.0.0</code>.
             </p>
