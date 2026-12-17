@@ -1,102 +1,98 @@
 # CLI Command Reference
 
-`up pkg` and `upkg` invoke the same package manager built into the [`up`](https://github.com/KennethanCeyer/up) compiler binary. Every example below works with either `up pkg <command>` or `upkg <command>`.
+`up pkg` (built into the [`up`](https://github.com/KennethanCeyer/up) toolchain) and the standalone `upkg` CLI (`bin/upkg.mjs`) implement the `upkg` dependency management workflow.
 
 ## Commands
 
 | Command | Summary |
 | --- | --- |
-| `up pkg init [name]` | Create a starter `upkg.toml` manifest in the current directory. |
-| `up pkg search [query]` | Query the sparse package catalog at `UPKG_REGISTRY_URL`. |
-| `up pkg add [--dev] <name\|repo> [spec]` | Add a registry package, Git repository, or local path to `upkg.toml` and install it. |
-| `up pkg install [flags]` | Resolve the full dependency graph, fetch missing checkouts, and write `up.lock`. |
-| `up pkg list` | Print direct dependencies and dev dependencies declared in `upkg.toml`. |
-| `up pkg tree` | Display the resolved dependency tree from `up.lock`, including shared and isolated nodes. |
-| `up pkg check` | Verify offline that `up.lock` matches `upkg.toml` and that all cached checkouts exist. |
-| `up pkg remove <name>` | Remove a dependency entry from `upkg.toml`. |
+| `upkg init [name] [--workspace]` | Create a starter `upkg.toml` manifest (or workspace root) in the current directory. |
+| `upkg search [query] [--json]` | Query the sparse package catalog at `UPKG_REGISTRY_URL`. |
+| `upkg add [--dev\|--optional\|--peer\|--build] <name\|repo> [spec]` | Add a registry package, Git repository, local path, or workspace dep to `upkg.toml` and update `up.lock`. |
+| `upkg remove <name>` | Remove a dependency entry from `upkg.toml` and re-lock. |
+| `upkg list [--json]` | Print direct dependencies across all manifest sections. |
+| `upkg install [flags]` | Resolve the full transitive dependency graph, cache checkouts into the content-addressable store, and write Lockfile v3 (`up.lock`). |
+| `upkg lock [--check\|--upgrade\|--upgrade-package <pkg>\|--dry-run]` | Generate, verify, or selectively upgrade `up.lock` (like `uv lock` / `cargo generate-lockfile`). |
+| `upkg sync [--frozen\|--offline\|--prod]` | Strictly synchronize packages and verify SHA-256 integrity (like `uv sync`). |
+| `upkg update [pkg[@ver]...] [--patch\|--minor\|--major\|--latest\|--precise <v>\|--dry-run\|--save]` | Selectively or globally upgrade versions while keeping unrelated lockfile pins intact. |
+| `upkg outdated [--all] [--json]` | Report Current, Wanted, and Latest versions for direct (or `--all` transitive) dependencies. |
+| `upkg check [--no-integrity]` | Offline frozen verification of `up.lock`, `manifest_hash`, cached checkouts, and SHA-256 content hashes. |
+| `upkg tree [--depth <n>] [--duplicates]` | Print the resolved dependency tree with `(*)`, `[isolated]`, `(cycle)`, `[override]`, and `[workspace]` markers. |
+| `upkg why <pkg> [--json]` | Trace every dependency path from the root or workspace members to every installed version of `<pkg>`. |
+| `upkg audit [--strict] [--json]` | Verify SHA-256 digests and report tampered files, missing checkouts, duplicate versions, unpinned branches, and pre-releases. |
+| `upkg tidy` | Drop orphaned nodes from `up.lock` and prune unreferenced content-addressable store objects. |
+| `upkg cache <dir\|ls\|verify\|prune\|clean>` | Inspect, verify SHA-256 integrity, prune, or clean `$UP_PKG_DIR`. |
 
-## Initializing a Project
+## Version Locking and Updates
 
-Generate `upkg.toml` with a package name, default version `0.1.0`, and empty dependency sections:
-
-```bash
-up pkg init myapp
-```
-
-If `[name]` is omitted, `up pkg init` uses the current directory name.
-
-## Searching the Registry
-
-Search packages by name, description, category, or topic from `GET /index.json`:
+### Generating and Checking the Lockfile
 
 ```bash
-up pkg search
-up pkg search web
-up pkg search ml
+# Resolve and write Lockfile v3 (up.lock) with SHA-256 integrity hashes
+upkg install
+
+# Check lockfile freshness in CI without writing files
+upkg lock --check
+upkg check
 ```
 
-Passing no query prints the full catalog.
+### Selective and Scoped Version Updates
 
-## Adding Dependencies
-
-`up pkg add` accepts registry short names, explicit GitHub or Git URLs, version constraints, and local paths.
+Unlike all-or-nothing updates, `upkg update` targets specific packages and SemVer ceilings while preserving every unrelated version pin in `up.lock`:
 
 ```bash
-# Resolve from upkg.uplang.dev/p/<name>.json
-up pkg add uplift
-up pkg add uplift@^0.1.0
+# Inspect available patch, minor, and major upgrades
+upkg outdated
+upkg outdated --all
 
-# Add a GitHub repository directly without consulting the registry
-up pkg add httpkit github.com/acme/httpkit@^1.2.0
-up pkg add github.com/acme/httpkit@v1.2.5
+# Preview a patch-only update for one package without writing files
+upkg update uplift --patch --dry-run
 
-# Add a local workspace dependency
-up pkg add shared ../shared
+# Upgrade one package to the latest compatible minor release
+upkg update uplift --minor
 
-# Add to [dev] instead of [dependencies]
-up pkg add --dev testkit github.com/acme/testkit@^0.4.0
+# Pin a package to an exact version (upgrade or downgrade)
+upkg update uplift --precise 1.2.0
+upkg update uplift@1.2.0
+
+# Upgrade across a major version and persist the updated range into upkg.toml
+upkg update uplift --major --save
 ```
 
-When a single argument matches `owner/repo` or `github.com/owner/repo`, the short alias defaults to the repository name.
-
-## Installing and Verifying Dependencies
-
-Run `up pkg install` to resolve transitive dependencies and synchronize `up.lock`:
-
-```bash
-up pkg install
-up pkg install --update
-up pkg install --frozen
-up pkg install --offline
-up pkg install --profile
-```
-
-### Install Flags
+### Install and Sync Flags
 
 | Flag | Behavior |
 | --- | --- |
-| `--update` | Ignore existing version pins in `up.lock` and re-evaluate SemVer constraints against remote tags or registry metadata. |
-| `--frozen` | Refuse to modify `up.lock`. Exits with a non-zero status if `up.lock` is missing or disagrees with `upkg.toml`. Intended for CI builds. |
-| `--offline` | Skip all network requests. Resolves strictly from `up.lock` and cached checkouts under `$UP_PKG_DIR`. |
-| `--profile` | Print phase timings (`resolve_tags_ms`, `fetch_cache_ms`, `lockfile_write_ms`) and graph counters (`graph_edges`, `unique_packages`, `dedupe_hits`, `semver_unifications`, `commit_collapses`, `multi_version_pkgs`, `reconcile_passes`). |
+| `--update` / `-u` | Ignore existing version pins in `up.lock` and re-evaluate all constraints against remote tags or registry metadata. |
+| `--frozen` / `--locked` | Refuse to modify `up.lock`. Fails with a non-zero exit code if `up.lock` is missing, `manifest_hash` drifted, or resolved edges differ. |
+| `--offline` | Skip all network requests. Resolves strictly from `up.lock`, cached checkouts, and cached registry metadata under `$UP_PKG_DIR`. |
+| `--prod` / `--no-dev` | Skip `[dev]` and `[build]` dependencies for production container or release builds. |
+| `--mvs` | Use Go-style Minimum Version Selection instead of highest-compatible SemVer selection. |
+| `--strict-peers` | Turn missing or incompatible `[peer]` dependency warnings into resolution errors. |
+| `--profile` | Print resolver timing and graph counters (`resolve_ms`, `edges`, `unique`, `dedupe`, `unified`, `clones`, `remote`). |
 
-`up pkg check` is a shorthand for `up pkg install --frozen --offline`.
-
-## Inspecting the Dependency Graph
-
-Print the resolved graph stored in `up.lock`:
+## Inspecting and Auditing the Graph
 
 ```bash
-up pkg tree
+# View the resolved graph (or limit depth / highlight multi-version duplicates)
+upkg tree
+upkg tree --depth 2
+upkg tree --duplicates
+
+# Explain every path pulling in a package (handles diamonds, multi-version clusters, and cycles)
+upkg why common
+
+# Verify SHA-256 integrity and flag unpinned branches, pre-releases, or duplicates
+upkg audit
+upkg audit --strict
+
+# Remove orphaned lockfile nodes and unreferenced CAS objects
+upkg tidy
+upkg cache verify
+upkg cache prune
 ```
 
-Tree markers:
-
-- `(*)` marks a node already expanded earlier in the tree because two or more edges share the exact same resolved package instance.
-- `[isolated]` marks a package name that has more than one incompatible version or distinct repository active in the same build.
-- `(cycle)` stops traversal when a package graph contains a cycle (`A -> B -> A`).
-
-## Manifest Format (`upkg.toml`)
+## Full Manifest Format (`upkg.toml`)
 
 ```toml
 [package]
@@ -105,24 +101,49 @@ version = "0.1.0"
 description = "HTTP service written in up"
 license = "Apache-2.0"
 
+[workspace]
+members = ["packages/*"]
+exclude = ["packages/experimental"]
+
+[workspace.dependencies]
+logger = "logger@^1.0.0"
+
+[resolution]
+strategy = "highest"    # or "mvs" (Go-style Minimum Version Selection)
+strict_peers = false
+allow_prerelease = false
+
 [dependencies]
 uplift = "github.com/KennethanCeyer/uplift@^0.1.0"
+core = "workspace:^1.0.0"
 shared = "../shared"
 
 [dev]
 testkit = "github.com/acme/testkit@^0.4.0"
+
+[optional]
+simd-accel = "github.com/acme/simd-accel@^1.0.0"
+
+[peer]
+runtime = "^1.0.0"
+
+[overrides]
+common = "1.2.5"
+"worker>common" = "2.0.1"
+"legacy>common" = "../patched-common"
 ```
 
-Dependency values support four forms:
+Dependency values support 5 forms:
 
 1. Registry short name with optional SemVer constraint: `"uplift"` or `"uplift@^0.1.0"`.
 2. Git host shorthand with optional `@ref` or `@range`: `"github.com/owner/repo@^1.2.0"`.
-3. Full Git URL (`https://...` or `git@host:owner/repo.git`) with optional `@ref` or `@range`.
+3. Full Git URL (`https://...`, `ssh://...`, `git@host:owner/repo.git`, `file://...`) with optional `@ref` or `@range`.
 4. Relative or absolute local directory path: `"../shared"` or `"/opt/libs/shared"`.
+5. Workspace protocol or inline table: `"workspace:*"`, `"workspace:^1.0.0"`, or `{ workspace = true }`.
 
 ## Environment Variables
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `UP_PKG_DIR` | `~/.up/pkg` | Local cache directory storing cloned package checkouts. |
-| `UPKG_REGISTRY_URL` | `https://upkg.uplang.dev` | Base URL for `/index.json` and `/p/<name>.json`. Override this to use a private mirror. |
+| `UP_PKG_DIR` | `~/.up/pkg` | Local cache and SHA-256 content-addressable store (`store/sha256/`). |
+| `UPKG_REGISTRY_URL` | `https://upkg.uplang.dev` | Base URL for `/index.json` and `/p/<name>.json`. Supports `https://`, `http://`, and `file://`. |

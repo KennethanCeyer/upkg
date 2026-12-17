@@ -1,0 +1,193 @@
+{
+  "generatedAt": "2026-12-17T00:11:51.433Z",
+  "iterations": 3,
+  "coldIterations": 2,
+  "environment": {
+    "machine": "Intel(R) Xeon(R) CPU @ 2.20GHz (4 vCPU, linux/x64)",
+    "platform": "linux/x64",
+    "vcpus": 4,
+    "runUrl": ""
+  },
+  "tools": {
+    "up pkg": "up 0.2.0",
+    "upkg (v3)": "0.2.0 (Lockfile v3 + CAS)",
+    "npm": "11.21.3"
+  },
+  "methodology": "All candidates resolve identical dependency topologies against zero-latency local package sources (local Git repos for upkg/up pkg, localhost HTTP npm registry for npm/pnpm/yarn/bun, local wheelhouse for uv, local path/workspace crates for cargo, local file:// GOPROXY for go). Warmup + median of timed runs.",
+  "scenarios": {
+    "diamond17_cold": {
+      "up pkg": {
+        "medianMs": 2086.4,
+        "p95Ms": 2240.03,
+        "minMs": 1932.78,
+        "samples": [
+          1932.78,
+          2240.03
+        ]
+      },
+      "upkg (v3)": {
+        "medianMs": 2220.71,
+        "p95Ms": 2360.63,
+        "minMs": 2080.78,
+        "samples": [
+          2080.78,
+          2360.63
+        ]
+      },
+      "npm": {
+        "medianMs": 1956.16,
+        "p95Ms": 2100.67,
+        "minMs": 1811.64,
+        "samples": [
+          1811.64,
+          2100.67
+        ]
+      }
+    },
+    "diamond17_warm": {
+      "up pkg": {
+        "medianMs": 57.81,
+        "p95Ms": 58.07,
+        "minMs": 49.49,
+        "samples": [
+          49.49,
+          57.81,
+          58.07
+        ]
+      },
+      "upkg (v3)": {
+        "medianMs": 242.81,
+        "p95Ms": 314.15,
+        "minMs": 202.35,
+        "samples": [
+          202.35,
+          242.81,
+          314.15
+        ]
+      },
+      "npm": {
+        "medianMs": 1149.8,
+        "p95Ms": 1151.29,
+        "minMs": 1087.62,
+        "samples": [
+          1087.62,
+          1149.8,
+          1151.29
+        ]
+      }
+    },
+    "diamond17_frozen": {
+      "up pkg": {
+        "medianMs": 22.09,
+        "p95Ms": 22.92,
+        "minMs": 20.75,
+        "samples": [
+          20.75,
+          22.09,
+          22.92
+        ]
+      },
+      "upkg (v3)": {
+        "medianMs": 238.27,
+        "p95Ms": 266.42,
+        "minMs": 224.1,
+        "samples": [
+          224.1,
+          238.27,
+          266.42
+        ]
+      },
+      "npm": {
+        "medianMs": 1330.93,
+        "p95Ms": 1405.16,
+        "minMs": 1314.98,
+        "samples": [
+          1314.98,
+          1330.93,
+          1405.16
+        ]
+      }
+    },
+    "large50_warm": {
+      "up pkg": {
+        "medianMs": 89.98,
+        "p95Ms": 90.86,
+        "minMs": 70.07,
+        "samples": [
+          70.07,
+          89.98,
+          90.86
+        ]
+      },
+      "upkg (v3)": {
+        "medianMs": 286.2,
+        "p95Ms": 289.33,
+        "minMs": 252.7,
+        "samples": [
+          252.7,
+          286.2,
+          289.33
+        ]
+      },
+      "npm": {
+        "medianMs": 1350.99,
+        "p95Ms": 1423.88,
+        "minMs": 1238.96,
+        "samples": [
+          1238.96,
+          1350.99,
+          1423.88
+        ]
+      }
+    },
+    "selective_update": {
+      "upkg (v3)": {
+        "medianMs": 210.53,
+        "p95Ms": 259.65,
+        "minMs": 202.3,
+        "samples": [
+          202.3,
+          210.53,
+          259.65
+        ]
+      },
+      "npm": {
+        "medianMs": 1074.23,
+        "p95Ms": 1136.96,
+        "minMs": 1071.24,
+        "samples": [
+          1071.24,
+          1074.23,
+          1136.96
+        ]
+      }
+    },
+    "workspace6_sync": {
+      "upkg (v3)": {
+        "medianMs": 182.85,
+        "p95Ms": 236.09,
+        "minMs": 176.04,
+        "samples": [
+          176.04,
+          182.85,
+          236.09
+        ]
+      },
+      "npm": {
+        "medianMs": 1272.28,
+        "p95Ms": 1297.74,
+        "minMs": 1179.5,
+        "samples": [
+          1179.5,
+          1272.28,
+          1297.74
+        ]
+      }
+    }
+  },
+  "diskCopies": {
+    "up pkg": 2,
+    "upkg (v3)": 2,
+    "npm": 4
+  }
+}

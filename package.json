@@ -1,15 +1,25 @@
 {
   "name": "upkg-uplang-dev",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Official upkg.uplang.dev package index for the up programming language — zero-cost GitHub-backed sparse registry built in .upx with React 19.",
+  "description": "Official upkg.uplang.dev sparse package registry and Lockfile v3 dependency manager for the up programming language.",
+  "bin": {
+    "upkg": "./bin/upkg.mjs"
+  },
+  "exports": {
+    ".": "./lib/index.mjs"
+  },
   "scripts": {
     "index": "node scripts/index.mjs",
     "build": "node scripts/build.mjs",
     "dev": "node scripts/build.mjs && node scripts/serve.mjs",
     "preview": "node scripts/serve.mjs",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-lines=95 --test-coverage-functions=95 --test-coverage-exclude='tests/**' --test-coverage-exclude='benchmarks/**' tests/*.test.mjs",
+    "docs:check": "node scripts/check-docstrings.mjs",
+    "bench": "node benchmarks/run_benchmarks.mjs",
+    "bench:charts": "node benchmarks/render_charts.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",

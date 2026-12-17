@@ -7,21 +7,34 @@ import { fileURLToPath } from "node:url";
 
 import {
   buildBreadcrumbs,
+  buildSitemapXml,
   cleanBreadcrumbTitle,
   escapeAttr,
+  getBuildDateIso,
   getDefaultDownloadUrl,
   injectSeo,
+  isExecutable,
   isValidUptransBinary,
+  main as runBuildMain,
+  resolveUpxBinary,
 } from "../scripts/build.mjs";
+import { auditFileDocstrings, auditProjectDocstrings, collectSourceFiles, hasPrecedingJsDoc } from "../scripts/check-docstrings.mjs";
 import {
   cmpSemVerDesc,
   dedupeAndSortPackages,
+  discoverTopicRepos,
+  fetchJson,
+  fetchRaw,
+  ghHeaders,
+  indexRepo,
   inferCategory,
+  main as runIndexMain,
   parseSemVerTag,
   parseUpkgToml,
   sanitizePkgName,
 } from "../scripts/index.mjs";
 import { createPreviewServer, resolveStaticFile } from "../scripts/serve.mjs";
+import submitHandler, { normalizeRepo } from "../api/submit.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -426,5 +439,338 @@ test("built dist/ assets contain zero unresolved CSS @import, zero missing local
     await new Promise((resolve) => server.close(resolve));
   }
 });
+
+test("api/submit.js validates payloads, handles OPTIONS/405/400/404, dispatches workflow, and falls back to issue URL", async () => {
+  assert.equal(normalizeRepo("https://github.com/Acme/Kit.git/"), "Acme/Kit");
+  assert.equal(normalizeRepo("github.com/Acme/Kit"), "Acme/Kit");
+
+  const makeRes = () => {
+    const headers = {};
+    const state = { status: 0, body: null, ended: false };
+    return {
+      headers,
+      state,
+      setHeader(k, v) {
+        headers[k] = v;
+      },
+      status(code) {
+        state.status = code;
+        return {
+          end() {
+            state.ended = true;
+            return state;
+          },
+          json(b) {
+            state.body = b;
+            return state;
+          },
+        };
+      },
+    };
+  };
+
+  // OPTIONS & GET
+  const rOpt = makeRes();
+  await submitHandler({ method: "OPTIONS" }, rOpt);
+  assert.equal(rOpt.state.status, 204);
+
+  const rGet = makeRes();
+  await submitHandler({ method: "GET" }, rGet);
+  assert.equal(rGet.state.status, 405);
+
+  // Bad JSON, bad repo, bad category
+  const rBadJson = makeRes();
+  await submitHandler({ method: "POST", body: "{not-json" }, rBadJson);
+  assert.equal(rBadJson.state.status, 400);
+
+  const rBadRepo = makeRes();
+  await submitHandler({ method: "POST", body: JSON.stringify({ repo: "invalid" }) }, rBadRepo);
+  assert.equal(rBadRepo.state.status, 400);
+
+  const rBadCat = makeRes();
+  await submitHandler({ method: "POST", body: { repo: "acme/kit", category: "Bogus" } }, rBadCat);
+  assert.equal(rBadCat.state.status, 400);
+
+  // 404 repo not found
+  const r404 = makeRes();
+  await submitHandler(
+    { method: "POST", body: { repo: "acme/missing", category: "Tooling" } },
+    r404,
+    { fetchImpl: async () => ({ ok: false }) }
+  );
+  assert.equal(r404.state.status, 404);
+
+  // Private repo rejected
+  const rPriv = makeRes();
+  await submitHandler(
+    { method: "POST", body: { repo: "acme/priv" } },
+    rPriv,
+    { fetchImpl: async () => ({ ok: true, json: async () => ({ private: true }) }) }
+  );
+  assert.equal(rPriv.state.status, 400);
+
+  // Missing upkg.toml rejected
+  const rNoToml = makeRes();
+  await submitHandler(
+    { method: "POST", body: { repo: "acme/notoml" } },
+    rNoToml,
+    {
+      fetchImpl: async (url) => {
+        if (url.includes("/repos/")) return { ok: true, json: async () => ({ private: false, default_branch: "main" }) };
+        return { ok: false };
+      },
+    }
+  );
+  assert.equal(rNoToml.state.status, 400);
+
+  // Valid repo without dispatch token returns 200 + prefilled issueUrl
+  const rIssue = makeRes();
+  await submitHandler(
+    { method: "POST", body: { repo: "acme/good", category: "Web" } },
+    rIssue,
+    {
+      dispatchToken: "",
+      fetchImpl: async (url) => {
+        if (url.includes("/repos/")) return { ok: true, json: async () => ({ private: false, default_branch: "main" }) };
+        return { ok: true, text: async () => '[package]\nname="good"\n' };
+      },
+    }
+  );
+  assert.equal(rIssue.state.status, 200);
+  assert.equal(rIssue.state.body.queued, false);
+  assert.match(rIssue.state.body.issueUrl, /issues\/new/);
+
+  // Valid repo with dispatch token returns 202 queued
+  const rQueued = makeRes();
+  await submitHandler(
+    { method: "POST", body: { repo: "acme/good", category: "Web" } },
+    rQueued,
+    {
+      dispatchToken: "secret-tok",
+      fetchImpl: async (url) => {
+        if (url.includes("/dispatches")) return { ok: true };
+        if (url.includes("/repos/")) return { ok: true, json: async () => ({ private: false, default_branch: "main" }) };
+        return { ok: true, text: async () => '[package]\nname="good"\n' };
+      },
+    }
+  );
+  assert.equal(rQueued.state.status, 202);
+  assert.equal(rQueued.state.body.queued, true);
+});
+
+test("scripts/index.mjs end-to-end indexing pipeline handles GitHub metadata, releases, tags, and topic discovery", async () => {
+  assert.equal(ghHeaders("application/json", "tok").Authorization, "Bearer tok");
+  assert.equal(await fetchJson("https://example.invalid", async () => ({ ok: false })), null);
+  assert.equal(await fetchRaw("https://example.invalid", async () => ({ ok: false })), "");
+
+  const mockFetch = async (url) => {
+    if (url.includes("/search/repositories")) {
+      return {
+        ok: true,
+        json: async () => ({
+          items: [
+            { full_name: "acme/topicpkg", archived: false, private: false },
+            { full_name: "acme/archived", archived: true, private: false },
+          ],
+        }),
+      };
+    }
+    if (url.endsWith("/repos/acme/kit")) {
+      return {
+        ok: true,
+        json: async () => ({
+          private: false,
+          default_branch: "main",
+          description: "HTTP web framework",
+          homepage: "https://kit.dev",
+          license: { spdx_id: "MIT" },
+          topics: ["http"],
+          stargazers_count: 42,
+          pushed_at: "2026-12-16T00:00:00Z",
+        }),
+      };
+    }
+    if (url.endsWith("/repos/acme/kit/releases/latest")) {
+      return { ok: true, json: async () => ({ tag_name: "v1.2.0" }) };
+    }
+    if (url.endsWith("/repos/acme/kit/tags?per_page=100")) {
+      return { ok: true, json: async () => [{ name: "v1.0.0" }, { name: "v1.1.0" }, { name: "non-semver" }] };
+    }
+    if (url.endsWith("/acme/kit/main/upkg.toml")) {
+      return { ok: true, text: async () => '[package]\nname = "kit"\nversion = "1.2.0"\nentry = "src/mod.up"\n' };
+    }
+    if (url.endsWith("/repos/acme/topicpkg")) {
+      return {
+        ok: true,
+        json: async () => ({
+          private: false,
+          default_branch: "main",
+          description: "Topic discovered pkg",
+          stargazer_count: 5,
+          updated_at: "2026-12-15T00:00:00Z",
+        }),
+      };
+    }
+    if (url.endsWith("/repos/acme/topicpkg/releases/latest")) {
+      return { ok: false };
+    }
+    if (url.endsWith("/repos/acme/topicpkg/tags?per_page=100")) {
+      return { ok: true, json: async () => [{ name: "v0.1.0-alpha.1" }] };
+    }
+    if (url.endsWith("/acme/topicpkg/main/upkg.toml")) {
+      return { ok: true, text: async () => '[package]\nname = "topicpkg"\nversion = "0.1.0"\n' };
+    }
+    return { ok: false };
+  };
+
+  const discovered = await discoverTopicRepos(mockFetch);
+  assert.deepEqual(discovered, [{ repo: "acme/topicpkg", category: "" }]);
+  assert.equal(await indexRepo({ repo: "bad" }, mockFetch), null);
+  assert.equal(await indexRepo({ repo: "acme/missing" }, mockFetch), null);
+
+  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "upkg-idx-test-"));
+  try {
+    fs.mkdirSync(path.join(tmpRoot, "public/p"), { recursive: true });
+    fs.writeFileSync(path.join(tmpRoot, "public/p/stale.json"), "{}");
+    fs.writeFileSync(
+      path.join(tmpRoot, "registry.json"),
+      JSON.stringify({ packages: [{ repo: "acme/kit", category: "" }, { repo: "acme/missing", category: "" }] })
+    );
+    const res = await runIndexMain({ rootDir: tmpRoot, fetchImpl: mockFetch });
+    assert.equal(res.count, 2);
+    assert.equal(fs.existsSync(path.join(tmpRoot, "public/p/stale.json")), false);
+    assert.equal(fs.existsSync(path.join(tmpRoot, "public/p/kit.json")), true);
+    assert.equal(fs.existsSync(path.join(tmpRoot, "public/index.json")), true);
+    assert.equal(fs.existsSync(path.join(tmpRoot, "src/data/catalog.upx")), true);
+  } finally {
+    fs.rmSync(tmpRoot, { recursive: true, force: true });
+  }
+});
+
+test("scripts/build.mjs resolves binaries, injects SEO for all route types, builds sitemap, and executes build pipeline", async () => {
+  assert.equal(getBuildDateIso("1700000000"), "2023-11-14");
+  assert.match(getBuildDateIso(""), /^\d{4}-\d{2}-\d{2}$/);
+  assert.equal(isExecutable("/nonexistent/path/to/bin"), false);
+
+  assert.equal(buildBreadcrumbs("/", "Home"), null);
+  assert.equal(buildBreadcrumbs("/docs/resolution", "Resolution — upkg").itemListElement.length, 3);
+
+  const template = [
+    "<title>old</title>",
+    '<meta name="description" content="old" />',
+    '<link rel="canonical" href="old" />',
+    '<meta property="og:title" content="old" />',
+    '<meta property="og:description" content="old" />',
+    '<meta property="og:url" content="old" />',
+    '<meta name="twitter:title" content="old" />',
+    '<meta name="twitter:description" content="old" />',
+    "<!--SEO_EXTRA-->",
+    "<!--SSR_OUTLET-->",
+  ].join("\n");
+
+  assert.match(injectSeo(template, "/", "<main/>", { title: "upkg", description: "home" }), /"WebSite"/);
+  assert.match(injectSeo(template, "/docs", "<main/>", { title: "Docs", description: "docs" }), /"TechArticle"/);
+  assert.match(injectSeo(template, "/publish", "<main/>", { title: "Publish", description: "pub" }), /"WebPage"/);
+
+  const xml = buildSitemapXml([{ path: "/" }, { path: "/docs" }, { path: "/p/up.num" }], "2026-12-16");
+  assert.match(xml, /<priority>1\.0<\/priority>/);
+  assert.match(xml, /<priority>0\.9<\/priority>/);
+  assert.match(xml, /<priority>0\.8<\/priority>/);
+
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "upkg-bld-test-"));
+  try {
+    // resolveUpxBinary finds valid candidate, downloads when missing, and errors when no download URL
+    const validBin = path.join(tmp, "uptrans-ok");
+    fs.writeFileSync(validBin, "#!/bin/sh\necho 'uptrans emit-js'\n", { mode: 0o755 });
+    assert.equal(await resolveUpxBinary({ candidates: [validBin] }), validBin);
+
+    const dlCache = path.join(tmp, "dlcache");
+    const dlBin = await resolveUpxBinary({
+      candidates: [path.join(tmp, "missing")],
+      cacheDir: dlCache,
+      platform: "linux",
+      arch: "x64",
+      fetchImpl: async () => ({ ok: true, arrayBuffer: async () => Buffer.from("#!/bin/sh\necho uptrans\n") }),
+    });
+    assert.equal(dlBin, path.join(dlCache, "uptrans"));
+
+    await assert.rejects(
+      () =>
+        resolveUpxBinary({
+          candidates: [path.join(tmp, "missing")],
+          cacheDir: path.join(tmp, "dlcache2"),
+          platform: "linux",
+          arch: "x64",
+          fetchImpl: async () => ({ ok: false, status: 503, statusText: "Unavailable" }),
+        }),
+      /Failed to download uptrans/
+    );
+
+    await assert.rejects(
+      () => resolveUpxBinary({ candidates: [path.join(tmp, "missing")], platform: "darwin", arch: "arm64" }),
+      /not found/
+    );
+
+    // Full build main() with mocked uptrans execImpl
+    const fakeRoot = path.join(tmp, "site");
+    fs.mkdirSync(path.join(fakeRoot, "public/p"), { recursive: true });
+    fs.writeFileSync(path.join(fakeRoot, "public/p/demo.json"), '{"name":"demo"}');
+    const buildRes = await runBuildMain({
+      rootDir: fakeRoot,
+      resolveBinImpl: async () => validBin,
+      execImpl: (_bin, args) => {
+        if (args[0] === "web") {
+          fs.mkdirSync(path.join(fakeRoot, "dist"), { recursive: true });
+          fs.writeFileSync(path.join(fakeRoot, "dist/index.html"), template);
+        } else if (args[0] === "emit-js") {
+          fs.mkdirSync(path.join(fakeRoot, ".ssr"), { recursive: true });
+          fs.writeFileSync(
+            path.join(fakeRoot, ".ssr/ssr.js"),
+            [
+              'export function getPrerenderRoutes() { return [{ path: "/", title: "Home", description: "d" }, { path: "/docs", title: "Docs", description: "d" }]; }',
+              'export function renderRoute(p) { return `<main>${p}</main>`; }',
+            ].join("\n")
+          );
+        }
+      },
+    });
+    assert.equal(buildRes.routeCount, 2);
+    assert.equal(fs.existsSync(path.join(fakeRoot, "dist/p/demo.json")), true);
+    assert.equal(fs.existsSync(path.join(fakeRoot, "dist/docs/index.html")), true);
+    assert.equal(fs.existsSync(path.join(fakeRoot, "dist/sitemap.xml")), true);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("scripts/check-docstrings.mjs enforces 100% JSDoc coverage across lib/, bin/, scripts/, and api/", () => {
+  const report = auditProjectDocstrings(rootDir);
+  assert.equal(report.ok, true, `Docstring coverage is ${report.pct}%; missing: ${JSON.stringify(report.files.filter((f) => f.missing.length > 0))}`);
+  assert.equal(report.pct, 100);
+  assert.ok(collectSourceFiles(rootDir).length >= 10);
+
+  // Verify detector accurately catches missing @fileoverview, function, class, and method JSDocs
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "upkg-doc-test-"));
+  try {
+    const badFile = path.join(tmp, "bad.mjs");
+    fs.writeFileSync(
+      badFile,
+      [
+        "/* non-jsdoc comment */",
+        "export function undocFn() { return 1; }",
+        "export class UndocClass {",
+        "  undocMethod() { return 2; }",
+        "}",
+      ].join("\n")
+    );
+    const bad = auditFileDocstrings(badFile, tmp);
+    assert.equal(bad.missing.length, 4);
+    assert.equal(hasPrecedingJsDoc(["/* plain */", "function x() {}"], 1), false);
+    assert.equal(hasPrecedingJsDoc(["/** ok */", "function x() {}"], 1), true);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
 
 

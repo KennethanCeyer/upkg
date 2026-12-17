@@ -30,8 +30,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run unit & catalog integrity tests
-        run: npm test
+      - name: Enforce 100% docstring coverage
+        run: npm run docs:check
+
+      - name: Run unit, nested scenario & catalog tests (>= 95% coverage gate)
+        run: npm run test:coverage
 
       - name: Verify static build & preview routes (Linux)
         if: runner.os == 'Linux'
@@ -44,4 +47,4 @@ jobs:
           test -f dist/p/up.num.json
           test -f dist/index.json
           test -f dist/sitemap.xml
-          npm test
+          npm run test:coverage

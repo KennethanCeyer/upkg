@@ -1,19 +1,20 @@
-# Dependency Resolution, Deduplication, and Multi-Version Isolation
+# Dependency Resolution, Lockfile v3, and Multi-Version Isolation
 
-This guide describes how `up pkg` resolves transitive graphs, deduplicates shared packages, isolates conflicting nested versions, and records deterministic lockfiles.
+This guide details how `upkg` resolves transitive dependency graphs, deduplicates shared packages, isolates conflicting nested versions, enforces SHA-256 content integrity, and handles workspaces, overrides, optional/peer constraints, and version updates.
 
 ## Transitive Graph Resolution
 
-Running `up pkg install` traverses the dependency graph level by level in breadth-first order starting from the root `upkg.toml`:
+Running `upkg install` traverses the dependency graph level by level in breadth-first order starting from the root `upkg.toml` and any `[workspace]` members:
 
-1. Root `[dependencies]` and `[dev]` entries are collected.
-2. Each resolved package's own `upkg.toml` is inspected for `[dependencies]`.
-3. Transitive `[dev]` sections are ignored so test-only tooling inside libraries never leaks into downstream projects.
-4. Package cycles (`A -> B -> A`) are tracked by canonical package identity and terminate without looping.
+1. Root and workspace member `[dependencies]`, `[dev]` (unless `--prod`), `[build]`, and `[optional]` entries are collected.
+2. Each resolved package's own `upkg.toml` is inspected for `[dependencies]`, `[optional]`, and `[peer]`.
+3. Transitive `[dev]` and `[build]` sections are strictly ignored so library test dependencies never leak downstream.
+4. Package cycles (`A <-> B`, `A -> B -> C -> A`, and diamonds containing cycles) are tracked by canonical package identity and terminate deterministically.
+5. Cross-depth reconciliation passes re-evaluate constraints when a deeper branch introduces a narrower compatible bound (for example, root requests `common@^1.0.0` while a depth-2 package pins `common@=1.2.3`), collapsing all compatible edges onto 1 shared node (`1.2.3`).
 
-## SemVer 2.0 Constraints
+## SemVer 2.0 Constraints and Resolution Strategies
 
-`up pkg` parses [SemVer 2.0](https://semver.org/) tags (with or without a leading `v`) and evaluates ranges against published tags or the registry `versions` array:
+`upkg` implements [SemVer 2.0](https://semver.org/) parsing, deterministic ASCII pre-release precedence, and range intersection:
 
 | Syntax | Meaning | Example |
 | --- | --- | --- |
@@ -22,53 +23,47 @@ Running `up pkg install` traverses the dependency graph level by level in breadt
 | `^0.2.3` | Strict pre-1.0 caret (`>=0.2.3, <0.3.0`) | Matches `0.2.9`, excludes `0.3.0` |
 | `^0.0.3` | Patch-pinned zero version (`>=0.0.3, <0.0.4`) | Matches only `0.0.3` |
 | `~1.2.3` | Patch range (`>=1.2.3, <1.3.0`) | Matches `1.2.9`, excludes `1.3.0` |
-| `>=1.0.0,<2.0.0` | Compound range (comma or space separated) | All clauses must hold |
-| `*` or `1.x` or `1.2.x` | Wildcard range | Highest matching stable tag |
+| `>=1.0.0,<2.0.0` | Compound AND (comma or space separated) | All clauses must hold |
+| `1.0.0 - 2.0.0` | Inclusive hyphen range | `>=1.0.0, <=2.0.0` |
+| `^1.0.0 \|\| ^2.0.0` | Disjunctive OR union | Either branch may match |
+| `*`, `1.x`, `1.2.x` | Wildcard range | Matching stable releases |
 
-Pre-release tags (such as `1.3.0-rc.1`) only match a range when a bound explicitly opts into a pre-release on the same `major.minor.patch` tuple.
+Two selectable resolution strategies are supported under `[resolution]` or via CLI flag:
 
-## Deduplication Layers
+- **`highest` (default)**: Selects the highest SemVer tag satisfying the intersected constraints (matching `Cargo`, `uv`, `pnpm`, and `Yarn`).
+- **`mvs` (`--mvs`)**: Selects the lowest SemVer tag satisfying all active constraints (matching Go's Minimum Version Selection).
 
-`up pkg` avoids duplicate checkouts, lockfile nodes, and compiled modules through four checks:
+## Deduplication and Nested Multi-Version Isolation
 
-1. **Canonical repository normalization**: `github.com/Org/Pkg`, `https://GitHub.com/Org/Pkg.git`, `git@github.com:Org/Pkg.git`, and trailing slashes normalize to one canonical repository key. Local paths such as `../shared` and `./../shared` normalize to canonical paths.
-2. **Same-version diamond collapse**: When `A` and `B` both depend on `common@v1.2.0` from the same repository, `up pkg` clones it once, writes one `[[package]]` entry in `up.lock`, and compiles its `.up` sources once.
-3. **SemVer range unification**: Compatible ranges across sibling branches and across tree depths are intersected before choosing a tag. For example, if root asks for `common@^1.0.0` and a nested package pins `common@v1.2.0`, a reconciliation pass unifies both edges onto `v1.2.0` instead of checking out two copies.
-4. **Commit SHA collapse**: When one edge pins `@v2.0.0` and another tracks an unpinned default branch pointing at the exact same Git commit SHA, both edges merge onto one node.
+`upkg` combines 4 deduplication layers with strict isolation when versions conflict:
 
-Packages that share a short name (`util`) and version (`v1.0.0`) but come from different repositories (`github.com/org1/util` and `github.com/org2/util`) produce distinct canonical IDs and are never merged.
+1. **Canonical source normalization**: `github.com/Org/Pkg`, `https://GitHub.com/Org/Pkg.git`, `git@github.com:Org/Pkg.git`, and `ssh://git@github.com/Org/Pkg.git` normalize to 1 repository key. Local paths normalize relative to the root.
+2. **SemVer range unification**: Compatible sibling and cross-depth ranges intersect onto 1 shared package instance.
+3. **Commit SHA collapse**: Distinct refs (such as `v1.0.0` and `v1.0.0-alias` or an unpinned default branch) resolving to the same 40-character Git commit SHA collapse onto 1 node.
+4. **Content-Addressable Store (CAS)**: Materialized trees are hashed deterministically (`sha256:<hex>`) and stored once under `$UP_PKG_DIR/store/sha256/` with hardlink materialization.
 
-## Nested Multi-Version Coexistence
+When two branches require incompatible versions (such as `api` needing `common@^1.0.0`, `worker` needing `common@^2.0.0`, and `nextgen` needing `common@^3.0.0`) or same-name packages from different repositories (`github.com/org1/util` vs `github.com/org2/util`), `upkg` partitions them into separate isolated nodes per parent edge. Root dependencies never shadow nested requirements.
 
-When two dependencies require incompatible versions of the same package, such as `api` needing `common@^1.0.0` (`v1.2.5`) and `worker` needing `common@^2.0.0` (`v2.0.0`), `up pkg` installs both versions side by side rather than failing or overwriting one with the other.
+## Workspaces, Overrides, Optional, and Peer Dependencies
 
-### Owner-First Import Lookup
+- **Workspaces (`[workspace]`)**: Expands `members` globs (`packages/*`) with `exclude` support, resolves `workspace:*` / `workspace:^` / `workspace:~` links across members, inherits `[workspace.dependencies]` version catalogs (`{ workspace = true }`), and writes 1 unified root `up.lock`.
+- **Overrides (`[overrides]`)**: Supports global overrides (`common = "1.2.5"`), parent-scoped overrides (`"worker>common" = "2.0.1"`), deep chain selectors (`"app>pkgA>pkgB>common" = "1.0.0"`), and local path replacements (`"legacy>common" = "../patched-common"`). Longest matching selector wins.
+- **Optional dependencies (`[optional]`)**: Installed when available and skipped cleanly with structured `OPTIONAL_SKIPPED` warnings when unavailable or unsatisfiable.
+- **Peer dependencies (`[peer]`)**: Verified against the root dependency set; emits `PEER_MISSING` / `PEER_CONFLICT` warnings by default or fails hard under `--strict-peers`.
 
-During compilation, the module loader reads `up.lock` once into memory and resolves every `import` statement relative to the package that owns the importing file:
+## Lockfile v3 (`up.lock`)
 
-- Files inside `api` resolve `import common` to `common@v1.2.5`.
-- Files inside `worker` resolve `import common` to `common@v2.0.0`.
-- Nested files deep inside a package (`src/internal/net/worker.up`) walk ancestor directories to find their owning package, so a different version declared in the root `upkg.toml` never shadows a dependency's own requirement.
-
-### Automatic Symbol Isolation
-
-Because `up` compiles all reachable modules into one native binary, loading two versions of `common` into the same global scope would normally collide on top-level function, class, enum, and constant names.
-
-The compiler handles this automatically:
-
-- **Fast path**: When no package name has multiple versions and no external packages collide on top-level symbols, the loader skips rewriting completely with zero overhead.
-- **Isolated path**: When multiple versions of a package or colliding same-name repositories are present, the loader scopes top-level declarations and references per package instance at the token level. Inheritance, enums, generic types such as `List<T>`, internal submodules, and braced selective imports all continue to work across isolated instances.
-
-## Lockfile v2 (`up.lock`)
-
-`up.lock` stores both the package inventory and the explicit edge graph in deterministic sorted order:
+Lockfile v3 is backwards-compatible with Lockfile v2 readers while adding `manifest_hash`, `resolution_strategy`, `[overrides]` snapshots, workspace member roots, and deterministic SHA-256 tree `integrity` digests:
 
 ```toml
 # Managed by upkg. Do not edit manually.
-lockfile_version = 2
+lockfile_version = 3
+manifest_hash = "sha256:8f3c2b..."
+resolution_strategy = "highest"
 
 [root]
 name = "myapp"
+version = "0.1.0"
 dependencies = [
   "api = github.com/acme/api@v1.0.0",
   "worker = github.com/acme/worker@v2.1.0",
@@ -81,29 +76,26 @@ source = "github.com/acme/api"
 ref = "v1.0.0"
 version = "1.0.0"
 commit = "a81f2c9e..."
+integrity = "sha256:4b91e7..."
 path = "/home/user/.up/pkg/github.com/acme/api@v1.0.0"
+scope = "prod"
+direct = true
 dependencies = [
   "common = github.com/acme/common@v1.2.5",
 ]
 ```
 
-## Performance and Comparison
+Running `upkg check` or `upkg audit` re-hashes every package tree on disk and flags any file tampering (`EINTEGRITY`), manifest drift (`EFROZEN`), missing checkout, unpinned branch, or security advisory.
 
-Measured on a dense 17 package diamond and multi-version graph (15 intermediate packages where 12 declare `common@^1.0.0` or `~1.2.0` and 3 declare `common@v2.0.0`, 30 dependency edges total):
+## Benchmarks
 
-| Metric | `npm` (local `.tgz`) | `upkg` |
-| --- | ---: | ---: |
-| Cold install | 5708.6 ms | 1953.6 ms |
-| Warm install (wall time) | 1839.6 ms | 13.1 ms |
-| Offline / frozen check | not applicable | 14.6 ms |
-| Remote `git ls-remote` calls on warm install | not applicable | 0 |
-| Disk copies of `common` | 4 | 2 |
+See [benchmarks/run_benchmarks.mjs](../benchmarks/run_benchmarks.mjs) for the reproducible multi-candidate, multi-scenario harness comparing `upkg` (`up pkg` native and `upkg` Lockfile v3) against `uv`, `pnpm`, `yarn`, `bun`, `npm`, `cargo`, and `go` across 6 scenarios:
 
-On a larger 50 package, 96 edge mixed graph, warm `up pkg install` completes in 22.6 ms with 2 disk copies of `common`, and `up check` completes in 69.4 ms.
+1. 17-package multi-version diamond (cold install)
+2. 17-package multi-version diamond (warm lockfile install)
+3. 17-package multi-version diamond (frozen / offline CI check)
+4. 50-package / 96-edge deep + diamond mixed graph (warm install)
+5. Selective single-package incremental update
+6. 6-member workspace monorepo sync
 
-Key optimizations behind those timings:
-
-- **Lockfile-first fast path**: Unless `--update` is passed, `up pkg` validates existing `up.lock` versions against active constraints before touching remote tags, eliminating `git ls-remote` calls on warm installs.
-- **Native `.git/HEAD` inspection**: Cached Git commit hashes are read directly from `.git/HEAD`, `.git/refs`, and `.git/packed-refs` without spawning `git rev-parse` subprocesses.
-- **Shared Git object clones**: Checking out a second version of an already cached repository uses `--reference-if-able --dissociate` to reuse local objects.
-- **Sparse registry versions**: For registry packages, `GET /p/<name>.json` carries the sorted `versions` array so SemVer constraints resolve from CDN JSON without calling `git ls-remote`.
+See also [docs/COMPARISON.md](./COMPARISON.md) for the full cross-ecosystem feature matrix.

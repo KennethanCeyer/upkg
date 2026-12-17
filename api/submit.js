@@ -1,20 +1,52 @@
-// Vercel Hobby serverless function: POST /api/submit
-// Validates that a submitted GitHub repository is public and contains a valid upkg.toml,
-// then dispatches the free GitHub Actions indexer workflow (or returns a one-click issue link).
+/**
+ * @fileoverview Vercel Hobby serverless endpoint for `POST /api/submit`.
+ * Validates that a submitted GitHub repository is public and contains `upkg.toml`,
+ * then dispatches the GitHub Actions indexer workflow or returns a pre-filled registration issue URL.
+ */
 
 const REPO_RE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
-const ALLOWED_CATEGORIES = new Set(["", "Web", "CLI", "Runtime", "GUI", "Networking", "Tooling", "Math", "Graphics", "Audio", "AI/ML"]);
+const ALLOWED_CATEGORIES = new Set([
+  "",
+  "Web",
+  "CLI",
+  "Runtime",
+  "GUI",
+  "Networking",
+  "Tooling",
+  "Math",
+  "Graphics",
+  "Audio",
+  "Game",
+  "AI/ML",
+]);
 
-function normalizeRepo(input) {
+/**
+ * Normalize a GitHub repository URL or `owner/repo` string into canonical `owner/repo` form.
+ *
+ * @param {string} input - Raw user-submitted repository string.
+ * @returns {string} Canonical `owner/repo` string.
+ */
+export function normalizeRepo(input) {
   return String(input || "")
     .trim()
     .replace(/^https?:\/\/github\.com\//i, "")
     .replace(/^github\.com\//i, "")
-    .replace(/\.git$/i, "")
-    .replace(/^\/+|\/+$/g, "");
+    .replace(/^\/+|\/+$/g, "")
+    .replace(/\.git$/i, "");
 }
 
-export default async function handler(req, res) {
+/**
+ * Handle `POST /api/submit` and `OPTIONS` preflight requests for package submission.
+ *
+ * @param {{method?: string, body?: string | {repo?: string, category?: string}}} req - Incoming HTTP request.
+ * @param {{setHeader: (k: string, v: string) => void, status: (code: number) => {end: () => unknown, json: (body: object) => unknown}}} res - Outgoing HTTP response helper.
+ * @param {{fetchImpl?: typeof fetch, dispatchToken?: string}} [deps={}] - Optional dependency overrides for testing.
+ * @returns {Promise<unknown>} Response result.
+ */
+export default async function handler(req, res, deps = {}) {
+  const fetchImpl = deps.fetchImpl || globalThis.fetch;
+  const token = deps.dispatchToken !== undefined ? deps.dispatchToken : (process.env.UPKG_DISPATCH_TOKEN || "");
+
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
@@ -52,11 +84,11 @@ export default async function handler(req, res) {
     Accept: "application/vnd.github+json",
     "User-Agent": "upkg-submit/0.1.0 (+https://upkg.uplang.dev)",
   };
-  if (process.env.UPKG_DISPATCH_TOKEN) {
-    ghHeaders.Authorization = `Bearer ${process.env.UPKG_DISPATCH_TOKEN}`;
+  if (token) {
+    ghHeaders.Authorization = `Bearer ${token}`;
   }
 
-  const metaResp = await fetch(`https://api.github.com/repos/${repo}`, { headers: ghHeaders });
+  const metaResp = await fetchImpl(`https://api.github.com/repos/${repo}`, { headers: ghHeaders });
   if (!metaResp.ok) {
     return res.status(404).json({
       ok: false,
@@ -69,7 +101,7 @@ export default async function handler(req, res) {
   }
 
   const branch = meta.default_branch || "main";
-  const tomlResp = await fetch(`https://raw.githubusercontent.com/${repo}/${branch}/upkg.toml`, {
+  const tomlResp = await fetchImpl(`https://raw.githubusercontent.com/${repo}/${branch}/upkg.toml`, {
     headers: { "User-Agent": "upkg-submit/0.1.0" },
   });
   if (!tomlResp.ok) {
@@ -79,9 +111,8 @@ export default async function handler(req, res) {
     });
   }
 
-  const token = process.env.UPKG_DISPATCH_TOKEN || "";
   if (token) {
-    const dispatchResp = await fetch(
+    const dispatchResp = await fetchImpl(
       "https://api.github.com/repos/KennethanCeyer/upkg/actions/workflows/index.yml/dispatches",
       {
         method: "POST",

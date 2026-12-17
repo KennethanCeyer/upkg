@@ -1,3 +1,10 @@
+/**
+ * @fileoverview Static site build and SSR pre-rendering pipeline for `upkg.uplang.dev`.
+ * Resolves the `uptrans` compiler binary, bundles `src/main.upx` into `dist/`,
+ * emits SSR modules, injects structured JSON-LD/OpenGraph SEO tags per route,
+ * copies sparse package JSON files, and writes `dist/sitemap.xml`.
+ */
+
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -6,13 +13,16 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const rootDir = path.resolve(__dirname, "..");
-const distDir = path.join(rootDir, "dist");
-const ssrDir = path.join(rootDir, ".ssr");
-const cacheDir = path.join(rootDir, ".cache");
+const defaultRootDir = path.resolve(__dirname, "..");
 const SITE_URL = "https://upkg.uplang.dev";
 
-function isExecutable(filePath) {
+/**
+ * Test whether a filesystem path exists and has executable permission bits.
+ *
+ * @param {string} filePath - Candidate executable path.
+ * @returns {boolean} `true` if executable.
+ */
+export function isExecutable(filePath) {
   try {
     fs.accessSync(filePath, fs.constants.X_OK);
     return true;
@@ -21,6 +31,12 @@ function isExecutable(filePath) {
   }
 }
 
+/**
+ * Validate that a binary is the `uptrans` compiler rather than the unrelated UPX binary packer.
+ *
+ * @param {string} filePath - Path to candidate executable.
+ * @returns {boolean} `true` if the binary reports `uptrans`/`emit-js`/`web` support.
+ */
 export function isValidUptransBinary(filePath) {
   if (!isExecutable(filePath)) return false;
   try {
@@ -38,6 +54,13 @@ export function isValidUptransBinary(filePath) {
   }
 }
 
+/**
+ * Determine the default prebuilt `uptrans` download URL for a platform/architecture pair.
+ *
+ * @param {string} [platform=process.platform] - Node OS platform identifier.
+ * @param {string} [arch=process.arch] - Node CPU architecture identifier.
+ * @returns {string} Download URL, or `""` when no prebuilt binary exists.
+ */
 export function getDefaultDownloadUrl(platform = process.platform, arch = process.arch) {
   if (process.env.UPTRANS_DOWNLOAD_URL) return process.env.UPTRANS_DOWNLOAD_URL;
   if (process.env.UPX_DOWNLOAD_URL) return process.env.UPX_DOWNLOAD_URL;
@@ -47,46 +70,60 @@ export function getDefaultDownloadUrl(platform = process.platform, arch = proces
   return "";
 }
 
-export async function resolveUpxBinary() {
+/**
+ * Locate or download a working `uptrans` binary for bundling `.upx` sources.
+ *
+ * @param {{cacheDir?: string, fetchImpl?: typeof fetch, candidates?: string[], platform?: string, arch?: string}} [opts={}] - Optional overrides.
+ * @returns {Promise<string>} Path to a validated `uptrans` executable.
+ */
+export async function resolveUpxBinary(opts = {}) {
+  const cacheDir = opts.cacheDir || path.join(defaultRootDir, ".cache");
+  const fetchImpl = opts.fetchImpl || globalThis.fetch;
   const home = os.homedir();
-  const candidates = [
-    process.env.UPX_BIN,
-    process.env.UPTRANS_BIN,
-    path.join(home, ".local/bin/uptrans"),
-    path.join(home, ".local/bin/upx"),
-    "/opt/homebrew/bin/uptrans",
-    "/opt/homebrew/bin/upx",
-    "/usr/local/bin/uptrans",
-    "/usr/local/bin/upx",
-    "/usr/bin/uptrans",
-    "/usr/bin/upx",
-    path.join(cacheDir, "uptrans"),
-    path.join(cacheDir, "upx"),
-  ].filter(Boolean);
+  const candidates = (
+    opts.candidates || [
+      process.env.UPX_BIN,
+      process.env.UPTRANS_BIN,
+      path.join(home, ".local/bin/uptrans"),
+      path.join(home, ".local/bin/upx"),
+      "/opt/homebrew/bin/uptrans",
+      "/opt/homebrew/bin/upx",
+      "/usr/local/bin/uptrans",
+      "/usr/local/bin/upx",
+      "/usr/bin/uptrans",
+      "/usr/bin/upx",
+      path.join(cacheDir, "uptrans"),
+      path.join(cacheDir, "upx"),
+    ]
+  ).filter(Boolean);
 
   for (const c of candidates) {
     if (isValidUptransBinary(c)) return c;
   }
 
-  for (const cmd of ["uptrans", "upx"]) {
-    try {
-      const found = execFileSync("which", [cmd], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
-      if (found && isValidUptransBinary(found)) return found;
-    } catch {}
+  if (!opts.candidates) {
+    for (const cmd of ["uptrans", "upx"]) {
+      try {
+        const found = execFileSync("which", [cmd], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+        if (found && isValidUptransBinary(found)) return found;
+      } catch {}
+    }
   }
 
-  const downloadUrl = getDefaultDownloadUrl(process.platform, process.arch);
+  const platform = opts.platform || process.platform;
+  const arch = opts.arch || process.arch;
+  const downloadUrl = getDefaultDownloadUrl(platform, arch);
   if (!downloadUrl) {
     throw new Error(
       `uptrans/upx binary not found on PATH or standard install dirs (~/.local/bin, /opt/homebrew/bin, /usr/local/bin). ` +
-        `Install uptrans or set UPX_BIN / UPTRANS_BIN before building on ${process.platform}/${process.arch}.`
+        `Install uptrans or set UPX_BIN / UPTRANS_BIN before building on ${platform}/${arch}.`
     );
   }
 
   fs.mkdirSync(cacheDir, { recursive: true });
   const target = path.join(cacheDir, "uptrans");
   console.log(`[build] downloading uptrans binary from ${downloadUrl}`);
-  const resp = await fetch(downloadUrl, { redirect: "follow" });
+  const resp = await fetchImpl(downloadUrl, { redirect: "follow" });
   if (!resp.ok) {
     throw new Error(`Failed to download uptrans (${resp.status} ${resp.statusText})`);
   }
@@ -96,6 +133,12 @@ export async function resolveUpxBinary() {
   return target;
 }
 
+/**
+ * Escape special HTML attribute characters (`&`, `"`, `<`, `>`).
+ *
+ * @param {string} str - Raw attribute string.
+ * @returns {string} HTML-escaped string.
+ */
 export function escapeAttr(str) {
   return String(str)
     .replaceAll("&", "&amp;")
@@ -104,12 +147,25 @@ export function escapeAttr(str) {
     .replaceAll(">", "&gt;");
 }
 
+/**
+ * Strip the trailing `— upkg` or `- upkg` brand suffix from a page title for breadcrumb labels.
+ *
+ * @param {string} title - Full HTML title string.
+ * @returns {string} Cleaned short breadcrumb label.
+ */
 export function cleanBreadcrumbTitle(title) {
   return String(title || "")
     .replace(/\s*[—|\-]\s*upkg.*$/i, "")
     .trim();
 }
 
+/**
+ * Build a Schema.org `BreadcrumbList` JSON-LD structure for non-root routes.
+ *
+ * @param {string} route - Route path (for example `"/p/up.num"` or `"/docs/resolution"`).
+ * @param {string} title - Page title.
+ * @returns {object | null} JSON-LD `BreadcrumbList`, or `null` for the root route.
+ */
 export function buildBreadcrumbs(route, title) {
   if (!route || route === "/") return null;
   const segs = route.replace(/^\/+/, "").split("/").filter(Boolean);
@@ -153,6 +209,15 @@ export function buildBreadcrumbs(route, title) {
   };
 }
 
+/**
+ * Inject route-specific title, meta tags, canonical URL, Schema.org JSON-LD, and SSR HTML into a template.
+ *
+ * @param {string} templateHtml - Base HTML template containing `<!--SEO_EXTRA-->` and `<!--SSR_OUTLET-->`.
+ * @param {string} route - Route pathname.
+ * @param {string} ssrHtml - Pre-rendered HTML markup.
+ * @param {{title: string, description: string}} meta - Route SEO metadata.
+ * @returns {string} Complete HTML document.
+ */
 export function injectSeo(templateHtml, route, ssrHtml, meta) {
   const canonical = `${SITE_URL}${route === "/" ? "/" : route}`;
   const authorObj = {
@@ -258,21 +323,56 @@ export function injectSeo(templateHtml, route, ssrHtml, meta) {
   return html;
 }
 
-function getBuildDateIso() {
-  const epoch = Number(process.env.SOURCE_DATE_EPOCH);
+/**
+ * Format the build date in `YYYY-MM-DD`, honoring `SOURCE_DATE_EPOCH` for reproducible builds.
+ *
+ * @param {string | number} [epochEnv=process.env.SOURCE_DATE_EPOCH] - Optional Unix epoch seconds.
+ * @returns {string} ISO calendar date (`YYYY-MM-DD`).
+ */
+export function getBuildDateIso(epochEnv = process.env.SOURCE_DATE_EPOCH) {
+  const epoch = Number(epochEnv);
   if (Number.isFinite(epoch) && epoch > 0) {
     return new Date(epoch * 1000).toISOString().slice(0, 10);
   }
   return new Date().toISOString().slice(0, 10);
 }
 
-export async function main() {
-  const upxBin = await resolveUpxBinary();
+/**
+ * Generate a `sitemap.xml` document for all pre-rendered routes.
+ *
+ * @param {Array<{path: string}>} routes - Route descriptors.
+ * @param {string} [today=getBuildDateIso()] - ISO date string for `<lastmod>`.
+ * @returns {string} XML sitemap string.
+ */
+export function buildSitemapXml(routes, today = getBuildDateIso()) {
+  const sitemapUrls = routes
+    .map((r) => {
+      const loc = `${SITE_URL}${r.path === "/" ? "/" : r.path}`;
+      const prio = r.path === "/" ? "1.0" : r.path.startsWith("/p/") ? "0.9" : "0.8";
+      return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${today}</lastmod>\n    <priority>${prio}</priority>\n  </url>`;
+    })
+    .join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls}\n</urlset>\n`;
+}
+
+/**
+ * Execute the full `upkg.uplang.dev` static build, SSR pre-render, and sitemap generation.
+ *
+ * @param {{rootDir?: string, execImpl?: typeof execFileSync, resolveBinImpl?: typeof resolveUpxBinary}} [opts={}] - Optional overrides for testing.
+ * @returns {Promise<{routeCount: number}>} Build summary.
+ */
+export async function main(opts = {}) {
+  const rootDir = opts.rootDir || defaultRootDir;
+  const distDir = path.join(rootDir, "dist");
+  const ssrDir = path.join(rootDir, ".ssr");
+  const execImpl = opts.execImpl || execFileSync;
+  const upxBin = opts.resolveBinImpl ? await opts.resolveBinImpl() : await resolveUpxBinary({ cacheDir: path.join(rootDir, ".cache") });
+
   fs.rmSync(distDir, { recursive: true, force: true });
   fs.rmSync(ssrDir, { recursive: true, force: true });
 
   console.log(`[build] bundling upkg.uplang.dev with ${upxBin}`);
-  execFileSync(
+  execImpl(
     upxBin,
     [
       "web",
@@ -291,7 +391,6 @@ export async function main() {
     { cwd: rootDir, stdio: "inherit" }
   );
 
-  // Copy nested public/p/*.json into dist/p/ so static sparse index endpoints are served directly
   const srcPDir = path.join(rootDir, "public/p");
   const dstPDir = path.join(distDir, "p");
   if (fs.existsSync(srcPDir)) {
@@ -303,12 +402,12 @@ export async function main() {
   }
 
   console.log("[build] emitting SSR modules via upx emit-js");
-  execFileSync(upxBin, ["emit-js", "src", "-o", ".ssr", "--no-check"], {
+  execImpl(upxBin, ["emit-js", "src", "-o", ".ssr", "--no-check"], {
     cwd: rootDir,
     stdio: "inherit",
   });
 
-  const ssrMod = await import(pathToFileURL(path.join(ssrDir, "ssr.js")).href);
+  const ssrMod = await import(`${pathToFileURL(path.join(ssrDir, "ssr.js")).href}?t=${Date.now()}`);
   const routes = ssrMod.getPrerenderRoutes();
   const baseHtml = fs.readFileSync(path.join(distDir, "index.html"), "utf8");
 
@@ -323,18 +422,9 @@ export async function main() {
     fs.writeFileSync(outFile, fullHtml, "utf8");
   }
 
-  const today = getBuildDateIso();
-  const sitemapUrls = routes
-    .map((r) => {
-      const loc = `${SITE_URL}${r.path === "/" ? "/" : r.path}`;
-      const prio = r.path === "/" ? "1.0" : r.path.startsWith("/p/") ? "0.9" : "0.8";
-      return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${today}</lastmod>\n    <priority>${prio}</priority>\n  </url>`;
-    })
-    .join("\n");
-  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls}\n</urlset>\n`;
-  fs.writeFileSync(path.join(distDir, "sitemap.xml"), sitemap, "utf8");
-
+  fs.writeFileSync(path.join(distDir, "sitemap.xml"), buildSitemapXml(routes), "utf8");
   console.log(`[build] pre-rendered ${routes.length} SSR/SEO route(s) + sparse JSON + sitemap.xml into dist/`);
+  return { routeCount: routes.length };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {

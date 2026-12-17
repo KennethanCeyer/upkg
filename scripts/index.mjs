@@ -1,43 +1,79 @@
+/**
+ * @fileoverview Sparse GitHub package indexer for `upkg.uplang.dev`.
+ * Reads `registry.json` and optional `topic:upkg` discovery results, fetches each repository's
+ * `upkg.toml`, releases, and SemVer Git tags, and emits `public/index.json`, `public/p/<name>.json`,
+ * and `src/data/catalog.upx` with deterministic ASCII ordering and APFS case-collision protection.
+ */
+
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const rootDir = path.resolve(__dirname, "..");
-const registryPath = path.join(rootDir, "registry.json");
-const publicDir = path.join(rootDir, "public");
-const pkgJsonDir = path.join(publicDir, "p");
-const catalogUpxPath = path.join(rootDir, "src/data/catalog.upx");
+const defaultRootDir = path.resolve(__dirname, "..");
 
-const GH_TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || "";
-
-function ghHeaders(accept = "application/vnd.github+json") {
+/**
+ * Build standard GitHub API request headers with optional bearer authentication.
+ *
+ * @param {string} [accept="application/vnd.github+json"] - HTTP Accept media type.
+ * @param {string} [token] - Optional GitHub token override.
+ * @returns {Record<string, string>} Request headers object.
+ */
+export function ghHeaders(accept = "application/vnd.github+json", token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || "") {
   const h = {
     Accept: accept,
     "User-Agent": "upkg-indexer/0.1.0 (+https://upkg.uplang.dev)",
   };
-  if (GH_TOKEN) h.Authorization = `Bearer ${GH_TOKEN}`;
+  if (token) h.Authorization = `Bearer ${token}`;
   return h;
 }
 
-async function fetchJson(url) {
-  const resp = await fetch(url, { headers: ghHeaders() });
+/**
+ * Fetch and parse a JSON payload from GitHub API.
+ *
+ * @param {string} url - Endpoint URL.
+ * @param {typeof fetch} [fetchImpl=globalThis.fetch] - Fetch implementation.
+ * @returns {Promise<object | null>} Parsed JSON body, or `null` on non-OK response.
+ */
+export async function fetchJson(url, fetchImpl = globalThis.fetch) {
+  const resp = await fetchImpl(url, { headers: ghHeaders() });
   if (!resp.ok) return null;
   return resp.json();
 }
 
-async function fetchRaw(url) {
-  const resp = await fetch(url, { headers: ghHeaders("application/vnd.github.raw+json") });
+/**
+ * Fetch raw UTF-8 text from GitHub raw content endpoints.
+ *
+ * @param {string} url - Raw file URL.
+ * @param {typeof fetch} [fetchImpl=globalThis.fetch] - Fetch implementation.
+ * @returns {Promise<string>} File contents, or `""` on non-OK response.
+ */
+export async function fetchRaw(url, fetchImpl = globalThis.fetch) {
+  const resp = await fetchImpl(url, { headers: ghHeaders("application/vnd.github.raw+json") });
   if (!resp.ok) return "";
   return resp.text();
 }
 
+/**
+ * Deterministic locale-independent ASCII string comparator.
+ *
+ * @param {string} a - First string.
+ * @param {string} b - Second string.
+ * @returns {number} `-1`, `0`, or `1`.
+ */
 export function asciiCmp(a, b) {
   if (a === b) return 0;
   return a < b ? -1 : 1;
 }
 
+/**
+ * Parse minimal metadata and direct `[dependencies]` from a package's `upkg.toml`.
+ *
+ * @param {string} toml - Raw `upkg.toml` contents.
+ * @returns {{name: string, version: string, description: string, license: string, entry: string, dependencies: Array<{name: string, spec: string}>}}
+ *   Parsed manifest summary.
+ */
 export function parseUpkgToml(toml) {
   const out = {
     name: "",
@@ -78,6 +114,13 @@ export function parseUpkgToml(toml) {
   return out;
 }
 
+/**
+ * Parse a Git tag string into a SemVer 2.0.0 record.
+ *
+ * @param {string} tag - Raw Git tag (such as `"v1.2.3-rc.1"`).
+ * @returns {{raw: string, major: number, minor: number, patch: number, pre: string} | null}
+ *   Parsed SemVer tag or `null` if non-SemVer.
+ */
 export function parseSemVerTag(tag) {
   const m = String(tag || "")
     .trim()
@@ -92,6 +135,13 @@ export function parseSemVerTag(tag) {
   };
 }
 
+/**
+ * Compare two parsed SemVer tags in descending precedence order (newest first) using ASCII ordering.
+ *
+ * @param {{major: number, minor: number, patch: number, pre: string}} a - First parsed tag.
+ * @param {{major: number, minor: number, patch: number, pre: string}} b - Second parsed tag.
+ * @returns {number} Negative if `a > b`, positive if `a < b`, or `0`.
+ */
 export function cmpSemVerDesc(a, b) {
   if (a.major !== b.major) return b.major - a.major;
   if (a.minor !== b.minor) return b.minor - a.minor;
@@ -112,13 +162,20 @@ export function cmpSemVerDesc(a, b) {
     } else if (nb !== null) {
       return -1;
     } else if (pa[i] !== pb[i]) {
-      // SemVer 2.0.0 §11.4.2: ASCII sort order (deterministic across Linux/macOS locales)
       return asciiCmp(pb[i], pa[i]);
     }
   }
   return pb.length - pa.length;
 }
 
+/**
+ * Infer a canonical `upkg` registry category from an explicit override, GitHub topics, and description.
+ *
+ * @param {string} explicit - Explicit category from `registry.json` if set.
+ * @param {string[]} topics - GitHub repository topic tags.
+ * @param {string} desc - Package description text.
+ * @returns {string} Resolved category label.
+ */
 export function inferCategory(explicit, topics, desc) {
   if (explicit) return explicit;
   const hay = `${(topics || []).join(" ")} ${desc || ""}`.toLowerCase();
@@ -135,6 +192,12 @@ export function inferCategory(explicit, topics, desc) {
   return "Tooling";
 }
 
+/**
+ * Sanitize and case-fold a package name to prevent filesystem and APFS case-insensitive collisions.
+ *
+ * @param {string} name - Raw package name.
+ * @returns {string} Sanitized lowercase package identifier.
+ */
 export function sanitizePkgName(name) {
   return String(name || "")
     .trim()
@@ -142,9 +205,13 @@ export function sanitizePkgName(name) {
     .replace(/[^a-z0-9._-]/g, "");
 }
 
+/**
+ * Deduplicate indexed packages by case-folded canonical name and sort by stars descending then ASCII name.
+ *
+ * @param {Array<{name: string, stars: number}>} packages - Raw indexed package list.
+ * @returns {Array<{name: string, stars: number}>} Deduplicated and deterministically sorted packages.
+ */
 export function dedupeAndSortPackages(packages) {
-  // Deduplicate by case-folded canonical package name to prevent APFS case-insensitive collisions
-  // and preserve deterministic priority order (registry.json entries appear before topic discovery).
   const byName = new Map();
   for (const pkg of packages) {
     const canonical = sanitizePkgName(pkg && pkg.name);
@@ -158,10 +225,17 @@ export function dedupeAndSortPackages(packages) {
   return result;
 }
 
-async function discoverTopicRepos() {
+/**
+ * Discover public, non-archived GitHub repositories tagged with `topic:upkg`.
+ *
+ * @param {typeof fetch} [fetchImpl=globalThis.fetch] - Fetch implementation.
+ * @returns {Promise<Array<{repo: string, category: string}>>} Discovered repository entries.
+ */
+export async function discoverTopicRepos(fetchImpl = globalThis.fetch) {
   const discovered = [];
   const data = await fetchJson(
-    "https://api.github.com/search/repositories?q=topic:upkg+fork:false&sort=stars&order=desc&per_page=50"
+    "https://api.github.com/search/repositories?q=topic:upkg+fork:false&sort=stars&order=desc&per_page=50",
+    fetchImpl
   );
   if (data && Array.isArray(data.items)) {
     for (const item of data.items) {
@@ -173,28 +247,35 @@ async function discoverTopicRepos() {
   return discovered;
 }
 
-async function indexRepo(entry) {
+/**
+ * Index a single GitHub repository by fetching metadata, `upkg.toml`, releases, and SemVer tags.
+ *
+ * @param {{repo: string, category?: string}} entry - Registry entry.
+ * @param {typeof fetch} [fetchImpl=globalThis.fetch] - Fetch implementation.
+ * @returns {Promise<object | null>} Indexed package descriptor, or `null` if unavailable or missing `upkg.toml`.
+ */
+export async function indexRepo(entry, fetchImpl = globalThis.fetch) {
   const fullRepo = entry.repo.replace(/^https?:\/\/github\.com\//i, "").replace(/\.git$/i, "").replace(/^\/+|\/+$/g, "");
   const [owner, repoName] = fullRepo.split("/");
   if (!owner || !repoName) return null;
 
-  const meta = await fetchJson(`https://api.github.com/repos/${owner}/${repoName}`);
+  const meta = await fetchJson(`https://api.github.com/repos/${owner}/${repoName}`, fetchImpl);
   if (!meta || meta.private) {
     console.warn(`[index] skipping unavailable repo ${fullRepo}`);
     return null;
   }
 
   const branch = meta.default_branch || "main";
-  const tomlText = await fetchRaw(`https://raw.githubusercontent.com/${owner}/${repoName}/${branch}/upkg.toml`);
+  const tomlText = await fetchRaw(`https://raw.githubusercontent.com/${owner}/${repoName}/${branch}/upkg.toml`, fetchImpl);
   if (!tomlText) {
     console.warn(`[index] skipping ${fullRepo}: missing upkg.toml`);
     return null;
   }
   const parsed = parseUpkgToml(tomlText);
 
-  const rel = await fetchJson(`https://api.github.com/repos/${owner}/${repoName}/releases/latest`);
+  const rel = await fetchJson(`https://api.github.com/repos/${owner}/${repoName}/releases/latest`, fetchImpl);
   let latestTag = rel && rel.tag_name ? rel.tag_name : "";
-  const tagsResp = await fetchJson(`https://api.github.com/repos/${owner}/${repoName}/tags?per_page=100`);
+  const tagsResp = await fetchJson(`https://api.github.com/repos/${owner}/${repoName}/tags?per_page=100`, fetchImpl);
   const parsedTags = [];
   const seenTag = new Set();
   if (Array.isArray(tagsResp)) {
@@ -260,7 +341,20 @@ async function indexRepo(entry) {
   };
 }
 
-export async function main() {
+/**
+ * Run the full indexing pipeline and write `public/index.json`, `public/p/*.json`, and `src/data/catalog.upx`.
+ *
+ * @param {{rootDir?: string, fetchImpl?: typeof fetch}} [opts={}] - Optional overrides for directory and fetch.
+ * @returns {Promise<{count: number, packages: object[]}>} Indexing summary.
+ */
+export async function main(opts = {}) {
+  const rootDir = opts.rootDir || defaultRootDir;
+  const fetchImpl = opts.fetchImpl || globalThis.fetch;
+  const registryPath = path.join(rootDir, "registry.json");
+  const publicDir = path.join(rootDir, "public");
+  const pkgJsonDir = path.join(publicDir, "p");
+  const catalogUpxPath = path.join(rootDir, "src/data/catalog.upx");
+
   const reg = JSON.parse(fs.readFileSync(registryPath, "utf8"));
   const seen = new Set();
   const queue = [];
@@ -273,9 +367,8 @@ export async function main() {
     }
   }
 
-  // Optional live topic:upkg discovery (skips gracefully if rate-limited)
   try {
-    const extra = await discoverTopicRepos();
+    const extra = await discoverTopicRepos(fetchImpl);
     for (const item of extra) {
       const key = item.repo.toLowerCase();
       if (!seen.has(key)) {
@@ -290,7 +383,7 @@ export async function main() {
   const rawIndexed = [];
   for (const entry of queue) {
     try {
-      const pkg = await indexRepo(entry);
+      const pkg = await indexRepo(entry, fetchImpl);
       if (pkg) rawIndexed.push(pkg);
     } catch (err) {
       console.warn(`[index] failed ${entry.repo}:`, err.message);
@@ -328,6 +421,7 @@ export async function main() {
   fs.writeFileSync(catalogUpxPath, catalogSrc, "utf8");
 
   console.log(`[index] indexed ${indexed.length} package(s) into public/index.json, public/p/*.json, and src/data/catalog.upx`);
+  return { count: indexed.length, packages: indexed };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {

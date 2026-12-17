@@ -3,73 +3,82 @@ import { CodeBlock } from '../components/CodeBlock.upx'
 export func DocsPage() {
     const editUrl = "https://github.com/KennethanCeyer/upkg/edit/main/src/pages/DocsPage.upx"
     const issueUrl = "https://github.com/KennethanCeyer/upkg/issues/new?title=" + encodeURIComponent("[Docs] upkg CLI & API")
-    const semverOps = "^, ~, >=, <=, >, <, =, *, .x"
+    const semverOps = "^, ~, >=, <=, >, <, =, *, .x, -, ||"
 
     return <div className="section">
         <div className="container" style={{ maxWidth: "860px" }}>
-            <h1 className="section-title">CLI and Sparse Index API</h1>
+            <h1 className="section-title">CLI, Lockfile v3, and Sparse Index API</h1>
             <p className="section-lead">
-                <code>up pkg</code> (or its alias <code>upkg</code>) resolves short package names through static JSON files served from <code>upkg.uplang.dev</code>, caches Git checkouts under <code>$UP_PKG_DIR</code>, and locks transitive graphs in <code>up.lock</code>.
+                <code>up pkg</code> (and the standalone <code>upkg</code> CLI) resolves short package names through static JSON files at <code>upkg.uplang.dev</code>, caches checkouts in a SHA-256 content-addressable store under <code>$UP_PKG_DIR</code>, and locks transitive graphs in Lockfile v3 (<code>up.lock</code>).
             </p>
 
             <h2 style={{ fontSize: "20px", marginTop: "32px" }}>CLI Commands</h2>
             <CodeBlock
                 title="shell"
                 lang="bash"
-                code={`# Create a starter upkg.toml manifest
-up pkg init myapp
+                code={`# Create a starter upkg.toml manifest (or workspace root)
+upkg init myapp
+upkg init --workspace
 
 # Search indexed packages from upkg.uplang.dev
-up pkg search web
+upkg search web
 
-# Add by registry short name (resolves /p/<name>.json)
-up pkg add uplift
-up pkg add uplift@^0.1.0
+# Add registry, Git, workspace, or local dependencies
+upkg add uplift@^0.1.0
+upkg add --dev testkit github.com/acme/testkit@^0.4.0
+upkg add --optional simd github.com/acme/simd@^1.0.0
+upkg add shared ../shared
 
-# Add a Git repository or local path directly
-up pkg add httpkit github.com/acme/httpkit@^1.2.0
-up pkg add --dev testkit github.com/acme/testkit@^0.4.0
-up pkg add shared ../shared
+# Resolve transitive dependencies and write Lockfile v3 (up.lock)
+upkg install
+upkg install --mvs
+upkg lock --check
+upkg sync --frozen --offline
 
-# Resolve transitive dependencies and write Lockfile v2 (up.lock)
-up pkg install
-up pkg install --update
-up pkg install --frozen
-up pkg install --offline
-up pkg install --profile
+# Selective version updates and outdated reports
+upkg outdated --all
+upkg update uplift --patch --dry-run
+upkg update uplift --minor
+upkg update uplift --major --save
 
-# Inspect the resolved graph or verify up.lock offline
-up pkg tree
-up pkg check
-up pkg list
-up pkg remove testkit`}
+# Inspect, explain, audit, and tidy the dependency graph
+upkg tree --duplicates
+upkg why common
+upkg audit --strict
+upkg check
+upkg tidy
+upkg cache verify`}
             />
 
             <h2 style={{ fontSize: "20px", marginTop: "32px" }}>Resolution and Multi-Version Isolation</h2>
             <p style={{ color: "var(--text-secondary)" }}>
-                <code>up pkg install</code> resolves transitive dependencies in breadth-first order and records explicit parent-to-child edges in Lockfile v2 (<code>up.lock</code>):
+                <code>upkg install</code> resolves transitive dependencies in breadth-first order with cross-depth reconciliation and writes explicit parent-to-child edges plus SHA-256 integrity digests into Lockfile v3 (<code>up.lock</code>):
             </p>
             <div style={{ overflowX: "auto", marginTop: "12px" }}>
                 <table className="docs-table">
                     <thead>
-                        <tr><th>Behavior</th><th>Rule</th></tr>
+                        <tr><th>Capability</th><th>Behavior</th></tr>
                     </thead>
                     <tbody>
                         <tr>
-                            <td>Transitive <code>[dev]</code></td>
-                            <td>Root <code>[dev]</code> dependencies install locally; transitive <code>[dev]</code> entries are skipped.</td>
+                            <td>Lockfile v3 &amp; integrity</td>
+                            <td>Tracks <code>manifest_hash</code>, resolution strategy, and SHA-256 tree digests; <code>check</code> and <code>audit</code> detect manifest drift and on-disk tampering offline.</td>
                         </tr>
                         <tr>
-                            <td>Deduplication</td>
-                            <td>Normalized URLs, local paths, identical commit SHAs, and compatible SemVer ranges collapse to a single checkout and compiled module.</td>
-                        </tr>
-                        <tr>
-                            <td>SemVer 2.0 ranges</td>
-                            <td>Supports <code>{semverOps}</code>, compound ranges, and strict pre-1.0 caret rules.</td>
+                            <td>SemVer 2.0 &amp; strategies</td>
+                            <td>Supports <code>{semverOps}</code>, strict pre-1.0 caret bounds, and both Highest-Compatible (default) and Go-style <code>--mvs</code> Minimum Version Selection.</td>
                         </tr>
                         <tr>
                             <td>Nested multi-version</td>
-                            <td>Incompatible versions or same-name packages from different repositories coexist with owner-first import resolution and automatic symbol isolation.</td>
+                            <td>Incompatible major versions and same-name packages from different origins stay isolated per parent edge so root dependencies never shadow nested requirements.</td>
+                        </tr>
+                        <tr>
+                            <td>Workspaces &amp; overrides</td>
+                            <td>Supports <code>[workspace]</code> member globs, <code>workspace:*</code>, <code>[workspace.dependencies]</code> catalogs, and scoped <code>[overrides]</code> (<code>parent&gt;child</code> and local path patches).</td>
+                        </tr>
+                        <tr>
+                            <td>Scopes &amp; isolation</td>
+                            <td>Root <code>[dev]</code> installs locally (skipped with <code>--prod</code>); transitive <code>[dev]</code> is ignored; <code>[optional]</code> falls back cleanly; <code>[peer]</code> validates under <code>--strict-peers</code>.</td>
                         </tr>
                     </tbody>
                 </table>
@@ -103,12 +112,12 @@ up pkg remove testkit`}
 
             <h2 style={{ fontSize: "20px", marginTop: "32px" }}>Custom Registry Mirror</h2>
             <p style={{ color: "var(--text-secondary)" }}>
-                Point <code>up pkg</code> at a self-hosted or private static registry mirror by setting <code>UPKG_REGISTRY_URL</code>:
+                Point <code>upkg</code> at a self-hosted, enterprise, or air-gapped mirror (<code>https://</code>, <code>http://</code>, or <code>file://</code>) by setting <code>UPKG_REGISTRY_URL</code>:
             </p>
             <CodeBlock
                 title="shell"
                 lang="bash"
-                code="UPKG_REGISTRY_URL=https://packages.example.com up pkg add my-internal-lib@^1.0.0"
+                code="UPKG_REGISTRY_URL=https://packages.example.com upkg add my-internal-lib@^1.0.0"
             />
 
             <div className="docs-contrib-bar">

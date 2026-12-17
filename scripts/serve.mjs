@@ -1,3 +1,9 @@
+/**
+ * @fileoverview Local static preview server for built `upkg.uplang.dev` assets.
+ * Resolves clean dotted package routes (`/p/up.num` -> `/p/up.num/index.html` and `/p/up.num.json`),
+ * blocks path traversal (`403`), rejects malformed percent-encoding (`400`), and sets MIME headers.
+ */
+
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -23,11 +29,25 @@ const MIME = {
   ".png": "image/png",
 };
 
+/**
+ * Verify that `candidate` lies inside `root` without escaping via `..` traversal.
+ *
+ * @param {string} root - Resolved root directory.
+ * @param {string} candidate - Candidate resolved file path.
+ * @returns {boolean} `true` if `candidate` is contained inside `root`.
+ */
 function isInsideRoot(root, candidate) {
   const rel = path.relative(root, candidate);
   return rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel));
 }
 
+/**
+ * Resolve an incoming HTTP request path to an on-disk file within `distDir`.
+ *
+ * @param {string} distDir - Static distribution root directory.
+ * @param {string} reqUrl - Raw request URL (may include query string).
+ * @returns {{status: 200 | 400 | 403 | 404, filePath: string | null}} HTTP status and resolved file path.
+ */
 export function resolveStaticFile(distDir, reqUrl) {
   const rawPath = (reqUrl || "/").split("?")[0];
   let urlPath;
@@ -56,6 +76,12 @@ export function resolveStaticFile(distDir, reqUrl) {
   return { status: 404, filePath: null };
 }
 
+/**
+ * Create an HTTP preview server serving static files from `distDir`.
+ *
+ * @param {string} [distDir=defaultDistDir] - Built distribution directory.
+ * @returns {http.Server} Configured Node HTTP server instance.
+ */
 export function createPreviewServer(distDir = defaultDistDir) {
   return http.createServer((req, res) => {
     const resolved = resolveStaticFile(distDir, req.url);
