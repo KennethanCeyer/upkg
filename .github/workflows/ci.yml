@@ -42,6 +42,7 @@ jobs:
           npm run build
           test -f dist/index.html
           test -f dist/docs/index.html
+          test -f dist/benchmarks/index.html
           test -f dist/publish/index.html
           test -f dist/p/up.num/index.html
           test -f dist/p/up.num.json

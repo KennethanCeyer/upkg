@@ -174,6 +174,7 @@ export function buildBreadcrumbs(route, title) {
   const items = [{ "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` }];
   const sectionLabels = {
     docs: "Docs",
+    benchmarks: "Benchmarks",
     publish: "Publish",
   };
 
@@ -246,6 +247,7 @@ export function injectSeo(templateHtml, route, ssrHtml, meta) {
         },
       },
       { "@context": "https://schema.org", "@type": "SiteNavigationElement", name: "Docs", url: `${SITE_URL}/docs` },
+      { "@context": "https://schema.org", "@type": "SiteNavigationElement", name: "Benchmarks", url: `${SITE_URL}/benchmarks` },
       { "@context": "https://schema.org", "@type": "SiteNavigationElement", name: "Publish", url: `${SITE_URL}/publish` },
       { "@context": "https://schema.org", "@type": "SiteNavigationElement", name: "up Language", url: "https://uplang.dev" }
     );

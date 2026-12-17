@@ -7,6 +7,7 @@ import { HomePage } from './pages/HomePage.upx'
 import { PackagePage } from './pages/PackagePage.upx'
 import { PublishPage } from './pages/PublishPage.upx'
 import { DocsPage } from './pages/DocsPage.upx'
+import { BenchmarksPage } from './pages/BenchmarksPage.upx'
 import { findPackage } from './data/catalog.upx'
 import { normalizePath, pkgHref } from './utils/routes.upx'
 
@@ -29,6 +30,12 @@ export func getRouteMeta(route) {
         return {
             title: "Docs | upkg",
             description: "CLI commands, upkg.toml format, and sparse JSON API for upkg."
+        }
+    }
+    if p === "/benchmarks" {
+        return {
+            title: "Benchmarks | upkg",
+            description: "Isolated GCP n2-standard-8 benchmarks comparing upkg (-O3) against pnpm, bun, uv, npm, cargo, and go mod."
         }
     }
     if p.startsWith("/p/") {
@@ -121,6 +128,8 @@ export func App({ initialPath }) {
         page = <PublishPage />
     } else if route === "/docs" {
         page = <DocsPage />
+    } else if route === "/benchmarks" {
+        page = <BenchmarksPage />
     } else if route.startsWith("/p/") {
         page = <PackagePage name={route.slice(3)} navigate={navigate} />
     }

@@ -12,6 +12,7 @@ const UPKG_DOCS_COLUMNS = [
         wide: false,
         items: [
             { slug: "docs", title: "CLI & Sparse Index API", subtitle: "up pkg init, search, add, and install", href: "/docs" },
+            { slug: "benchmarks", title: "Benchmarks", subtitle: "GCP n2-standard-8 multi-peer results", href: "/benchmarks" },
             { slug: "publish", title: "Publish a Package", subtitle: "Register any public repo with upkg.toml", href: "/publish" }
         ]
     },
@@ -30,6 +31,7 @@ export func Header({ route, navigate, theme, toggleTheme, onOpenSearch }) {
         brand={{ name: "upkg", badge: "index", href: "/", ariaLabel: "upkg home", logoNode: <UpkgBrandSvg /> }}
         navItems={[
             { label: "Packages", href: "/" },
+            { label: "Benchmarks", href: "/benchmarks" },
             { label: "Publish", href: "/publish" },
             { label: "Docs", href: "/docs", isDocs: true },
             { label: "up", href: "https://uplang.dev", external: true },

@@ -4,7 +4,7 @@ import { pkgHref } from './utils/routes.upx'
 import { PACKAGES } from './data/catalog.upx'
 
 export func getPrerenderRoutes() {
-    const paths = ["/", "/publish", "/docs"]
+    const paths = ["/", "/publish", "/docs", "/benchmarks"]
     for (let i = 0; i < PACKAGES.length; i = i + 1) {
         paths.push(pkgHref(PACKAGES[i].name))
     }

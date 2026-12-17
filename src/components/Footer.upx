@@ -22,6 +22,7 @@ export func Footer({ navigate }) {
         metaText="Sparse GitHub-backed package index for up."
         links={[
             { label: "Packages", href: "/" },
+            { label: "Benchmarks", href: "/benchmarks" },
             { label: "Publish", href: "/publish" },
             { label: "API Docs", href: "/docs" },
             { label: "index.json", href: "/index.json", external: true },

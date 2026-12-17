@@ -1,0 +1,123 @@
+import { useEffect, useState } from 'react'
+import { BENCH_ENV, BENCH_SUITES } from '../data/benchmarks.upx'
+
+func fmtMetric(val, unit) {
+    if unit === "MiB" {
+        if val < 10 { return val.toFixed(1) + " MiB" }
+        return String(Math.round(val)) + " MiB"
+    }
+    if val < 10 { return val.toFixed(2) + " ms" }
+    if val < 100 { return val.toFixed(1) + " ms" }
+    return String(Math.round(val)) + " ms"
+}
+
+export func BenchmarkChart() {
+    const [activeId, setActiveId] = useState(BENCH_SUITES[0].id)
+    const [showEnv, setShowEnv] = useState(false)
+
+    useEffect(() => {
+        if typeof window === "undefined" { return }
+        const syncFromHash = () => {
+            const raw = window.location.hash ? window.location.hash.slice(1) : ""
+            if raw === "" { return }
+            for (let i = 0; i < BENCH_SUITES.length; i = i + 1) {
+                if BENCH_SUITES[i].id === raw {
+                    setActiveId(raw)
+                    break
+                }
+            }
+        }
+        syncFromHash()
+        window.addEventListener("hashchange", syncFromHash)
+        return () => window.removeEventListener("hashchange", syncFromHash)
+    }, [])
+
+    let suite = BENCH_SUITES[0]
+    for (let i = 0; i < BENCH_SUITES.length; i = i + 1) {
+        if BENCH_SUITES[i].id === activeId {
+            suite = BENCH_SUITES[i]
+            break
+        }
+    }
+
+    const sorted = suite.rows.slice().sort((a, b) => a.value - b.value)
+    let maxVal = 0.0001
+    let upVal = 0
+    for (let i = 0; i < sorted.length; i = i + 1) {
+        if sorted[i].value > maxVal { maxVal = sorted[i].value }
+        if sorted[i].lang === "upkg (-O3)" { upVal = sorted[i].value }
+    }
+
+    return <div>
+        <div className="chart-toolbar">
+            <div className="tab-strip" role="tablist" aria-label="Benchmark scenarios">
+                {BENCH_SUITES.map((s) => <button
+                    key={s.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={s.id === suite.id}
+                    className={s.id === suite.id ? "tab-btn is-active" : "tab-btn"}
+                    onClick={() => setActiveId(s.id)}
+                >
+                    {s.label}
+                </button>)}
+            </div>
+        </div>
+
+        <div className="chart-panel">
+            <div className="chart-meta">
+                <div>
+                    <h3 className="chart-heading">{suite.title}</h3>
+                    <span className="chart-unit">
+                        {"Lower is better (" + suite.unit + ") on " + BENCH_ENV.machineType}
+                    </span>
+                </div>
+                <div className="chart-meta-right">
+                    <button
+                        type="button"
+                        className="chart-src-btn"
+                        onClick={() => setShowEnv((v) => !v)}
+                    >
+                        <i className="ri-cpu-line" aria-hidden="true" />
+                        <span>{showEnv ? "Hide Hardware" : "Hardware"}</span>
+                    </button>
+                    <a
+                        href="https://github.com/KennethanCeyer/upkg/blob/main/benchmarks/run_benchmarks.mjs"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="chart-src-btn"
+                    >
+                        <i className="ri-code-s-slash-line" aria-hidden="true" />
+                        <span>Harness</span>
+                    </a>
+                </div>
+            </div>
+
+            <div className="chart-rows">
+                {sorted.map((row) => {
+                    const pct = Math.max(4, Math.round((row.value / maxVal) * 100))
+                    let relTag = ""
+                    if !row.highlight && upVal > 0 {
+                        relTag = " (" + (row.value / upVal).toFixed(2) + "x)"
+                    }
+                    return <div key={row.lang} className={row.highlight ? "chart-row is-highlight" : "chart-row"}>
+                        <span className="chart-lang">{row.lang}</span>
+                        <div className="chart-track">
+                            <div className="chart-fill" style={{ width: pct + "%" }} />
+                        </div>
+                        <span className="chart-val">{fmtMetric(row.value, suite.unit) + relTag}</span>
+                    </div>
+                })}
+            </div>
+
+            {suite.note && <p className="chart-note">{suite.note}</p>}
+
+            {showEnv && <div style={{ marginTop: "14px", padding: "12px 14px", borderRadius: "8px", border: "1px solid var(--border)", fontSize: "12px", color: "var(--text-secondary)", fontFamily: "var(--font-mono)" }}>
+                <div>{"Machine: " + BENCH_ENV.machineType + ", " + String(BENCH_ENV.vcpus) + " vCPU, " + String(BENCH_ENV.memoryGb) + " GB RAM (" + BENCH_ENV.zone + ")"}</div>
+                <div>{"CPU: " + BENCH_ENV.cpu + " | OS: " + BENCH_ENV.os}</div>
+                <div>{"Protocol: " + String(BENCH_ENV.warmupRuns) + " warmup + median of " + String(BENCH_ENV.measuredRuns) + " runs (cold: " + String(BENCH_ENV.coldRuns) + " runs)"}</div>
+                <div style={{ marginTop: "4px" }}>{BENCH_ENV.methodology}</div>
+            </div>}
+        </div>
+    </div>
+}

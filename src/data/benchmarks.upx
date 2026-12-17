@@ -1,0 +1,334 @@
+// Auto-generated from benchmarks/results.json by benchmarks/render_charts.mjs
+export const BENCH_ENV = {
+    "machineType": "Intel(R) Xeon(R) CPU @ 2.20GHz (4 vCPU, linux/x64)",
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.20GHz (4 vCPU, linux/x64)",
+    "vcpus": 4,
+    "memoryGb": 32,
+    "os": "linux/x64",
+    "zone": "us-central1-a",
+    "upVersion": "up 0.2.0 (-O3 native)",
+    "runUrl": "https://github.com/KennethanCeyer/up/actions/workflows/bench-n2-gcp.yml",
+    "timestampUtc": "2026-12-17T02:42:31.430Z",
+    "warmupRuns": 1,
+    "measuredRuns": 5,
+    "coldRuns": 5,
+    "methodology": "All candidates resolve identical 60-package (4-tier, 170-edge) and 150-package (5-tier, 395-edge) multi-tier diamond/nested graphs against zero-latency local package sources: local Git repos for upkg (-O3) and upkg (v3 CLI), localhost HTTP npm registry for pnpm/bun/npm, localhost HTTP sparse RFC 2789 registry for cargo, local file:// GOPROXY for go mod, and local wheelhouse for uv (Python venvs hold one version per package name so uv resolves compatible intersecting ranges on the same 60- and 150-package DAGs). Warm cache installs clear project-local node_modules/.venv while preserving global stores. Warmup (>=1) + median of >=5 timed runs per scenario, plus child Peak RSS via /usr/bin/time."
+}
+
+export const BENCH_TOOLS = {
+    "upkg (-O3)": "up 0.2.0 (-O3 native)",
+    "upkg (v3 CLI)": "0.2.0 (Lockfile v3 + CAS)",
+    "npm": "11.21.3",
+    "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)"
+}
+
+export const BENCH_SUITES = [
+    {
+        "id": "diamond60_warm",
+        "label": "60-Pkg Warm",
+        "title": "Warm Cache Install (60 packages, 4 tiers, 170 edges)",
+        "unit": "ms",
+        "lowerIsBetter": true,
+        "note": "Global cache and lockfile populated; project-local node_modules or .venv cleared before each run.",
+        "rows": [
+            {
+                "lang": "upkg (-O3)",
+                "value": 37.66,
+                "rssMb": 4.38,
+                "highlight": true
+            },
+            {
+                "lang": "upkg (v3 CLI)",
+                "value": 135.81,
+                "rssMb": 62.84,
+                "highlight": true
+            },
+            {
+                "lang": "npm",
+                "value": 814.5,
+                "rssMb": 112.61,
+                "highlight": false
+            },
+            {
+                "lang": "cargo",
+                "value": 72.83,
+                "rssMb": 33.58,
+                "highlight": false
+            }
+        ]
+    },
+    {
+        "id": "diamond60_frozen",
+        "label": "60-Pkg Frozen",
+        "title": "Frozen / Offline Lockfile Verify (60 packages)",
+        "unit": "ms",
+        "lowerIsBetter": true,
+        "note": "Zero-network lockfile and integrity verification across all 60 packages.",
+        "rows": [
+            {
+                "lang": "upkg (-O3)",
+                "value": 27.78,
+                "rssMb": 3.54,
+                "highlight": true
+            },
+            {
+                "lang": "upkg (v3 CLI)",
+                "value": 144.36,
+                "rssMb": 63.2,
+                "highlight": true
+            },
+            {
+                "lang": "cargo",
+                "value": 78.46,
+                "rssMb": 33.42,
+                "highlight": false
+            }
+        ]
+    },
+    {
+        "id": "diamond60_cold",
+        "label": "60-Pkg Cold",
+        "title": "Cold Install (60 packages, empty cache, no lockfile)",
+        "unit": "ms",
+        "lowerIsBetter": true,
+        "note": "Full transitive SemVer resolution, multi-version isolation, download or clone, and lockfile generation.",
+        "rows": [
+            {
+                "lang": "upkg (-O3)",
+                "value": 5489.17,
+                "rssMb": 5.4,
+                "highlight": true
+            },
+            {
+                "lang": "upkg (v3 CLI)",
+                "value": 3963.76,
+                "rssMb": 62.5,
+                "highlight": true
+            },
+            {
+                "lang": "npm",
+                "value": 1069.93,
+                "rssMb": 115.4,
+                "highlight": false
+            },
+            {
+                "lang": "cargo",
+                "value": 155.98,
+                "rssMb": 33.48,
+                "highlight": false
+            }
+        ]
+    },
+    {
+        "id": "diamond60_update",
+        "label": "60-Pkg Update",
+        "title": "Selective Update / Re-Resolution (bench-core 1.2.0 to 1.2.5)",
+        "unit": "ms",
+        "lowerIsBetter": true,
+        "note": "Upgrades bench-core across the 60-package diamond while preserving unrelated version pins.",
+        "rows": [
+            {
+                "lang": "upkg (-O3)",
+                "value": 607.32,
+                "rssMb": 4.59,
+                "highlight": true
+            },
+            {
+                "lang": "upkg (v3 CLI)",
+                "value": 152.16,
+                "rssMb": 63.67,
+                "highlight": true
+            },
+            {
+                "lang": "cargo",
+                "value": 68.04,
+                "rssMb": 28.72,
+                "highlight": false
+            }
+        ]
+    },
+    {
+        "id": "nested150_warm",
+        "label": "150-Pkg Warm",
+        "title": "150-Package Nested Graph Warm Install (5 tiers, 395 edges)",
+        "unit": "ms",
+        "lowerIsBetter": true,
+        "note": "Scale-up 150-package 5-tier deep diamond with warm global store and lockfile.",
+        "rows": [
+            {
+                "lang": "upkg (-O3)",
+                "value": 184.17,
+                "rssMb": 4.64,
+                "highlight": true
+            },
+            {
+                "lang": "upkg (v3 CLI)",
+                "value": 179.73,
+                "rssMb": 63.68,
+                "highlight": true
+            },
+            {
+                "lang": "cargo",
+                "value": 104.49,
+                "rssMb": 33.54,
+                "highlight": false
+            }
+        ]
+    },
+    {
+        "id": "nested150_frozen",
+        "label": "150-Pkg Frozen",
+        "title": "150-Package Nested Graph Frozen Verify (395 edges)",
+        "unit": "ms",
+        "lowerIsBetter": true,
+        "note": "Offline lockfile verification across all 150 packages and 395 dependency edges.",
+        "rows": [
+            {
+                "lang": "upkg (-O3)",
+                "value": 180.94,
+                "rssMb": 4.34,
+                "highlight": true
+            },
+            {
+                "lang": "upkg (v3 CLI)",
+                "value": 189.37,
+                "rssMb": 64.31,
+                "highlight": true
+            },
+            {
+                "lang": "cargo",
+                "value": 161.02,
+                "rssMb": 33.5,
+                "highlight": false
+            }
+        ]
+    },
+    {
+        "id": "nested150_cold",
+        "label": "150-Pkg Cold",
+        "title": "150-Package Nested Graph Cold Install (395 edges)",
+        "unit": "ms",
+        "lowerIsBetter": true,
+        "note": "Cold full resolution and installation of all 150 packages from empty caches.",
+        "rows": [
+            {
+                "lang": "upkg (-O3)",
+                "value": 9956.48,
+                "rssMb": 5.43,
+                "highlight": true
+            },
+            {
+                "lang": "upkg (v3 CLI)",
+                "value": 11087.5,
+                "rssMb": 64.05,
+                "highlight": true
+            },
+            {
+                "lang": "cargo",
+                "value": 265.27,
+                "rssMb": 33.43,
+                "highlight": false
+            }
+        ]
+    },
+    {
+        "id": "peak_rss",
+        "label": "Peak RSS",
+        "title": "Peak RSS Memory Footprint (60-package cold install)",
+        "unit": "MiB",
+        "lowerIsBetter": true,
+        "note": "Measured directly via /usr/bin/time child ru_maxrss (lower is better).",
+        "rows": [
+            {
+                "lang": "upkg (-O3)",
+                "value": 5.4,
+                "rssMb": 5.4,
+                "highlight": true
+            },
+            {
+                "lang": "upkg (v3 CLI)",
+                "value": 62.5,
+                "rssMb": 62.5,
+                "highlight": true
+            },
+            {
+                "lang": "npm",
+                "value": 115.4,
+                "rssMb": 115.4,
+                "highlight": false
+            },
+            {
+                "lang": "cargo",
+                "value": 33.48,
+                "rssMb": 33.48,
+                "highlight": false
+            }
+        ]
+    }
+]
+
+export const BENCH_DISK_DEDUP = [
+    {
+        "tool": "upkg (-O3)",
+        "copies": 2,
+        "uniqueDiskKb": 17.2,
+        "logicalDiskKb": 17.2,
+        "version": "up 0.2.0 (-O3 native)"
+    },
+    {
+        "tool": "upkg (v3 CLI)",
+        "copies": 2,
+        "uniqueDiskKb": 34.4,
+        "logicalDiskKb": 34.4,
+        "version": "0.2.0 (Lockfile v3 + CAS)"
+    },
+    {
+        "tool": "npm",
+        "copies": 4,
+        "uniqueDiskKb": 37.4,
+        "logicalDiskKb": 37.4,
+        "version": "11.21.3"
+    },
+    {
+        "tool": "cargo",
+        "copies": 2,
+        "uniqueDiskKb": 16.5,
+        "logicalDiskKb": 16.5,
+        "version": "cargo 1.100.1 (3acc79c0c 2026-11-05)"
+    }
+]
+
+export const BENCH_PEAK_RSS = [
+    {
+        "tool": "upkg (-O3)",
+        "coldRssMb": 5.4,
+        "warmRssMb": 4.38,
+        "frozenRssMb": 3.54,
+        "maxRssMb": 5.43,
+        "version": "up 0.2.0 (-O3 native)"
+    },
+    {
+        "tool": "upkg (v3 CLI)",
+        "coldRssMb": 62.5,
+        "warmRssMb": 62.84,
+        "frozenRssMb": 63.2,
+        "maxRssMb": 64.31,
+        "version": "0.2.0 (Lockfile v3 + CAS)"
+    },
+    {
+        "tool": "npm",
+        "coldRssMb": 115.4,
+        "warmRssMb": 112.61,
+        "frozenRssMb": null,
+        "maxRssMb": 115.4,
+        "version": "11.21.3"
+    },
+    {
+        "tool": "cargo",
+        "coldRssMb": 33.48,
+        "warmRssMb": 33.58,
+        "frozenRssMb": 33.42,
+        "maxRssMb": 33.58,
+        "version": "cargo 1.100.1 (3acc79c0c 2026-11-05)"
+    }
+]

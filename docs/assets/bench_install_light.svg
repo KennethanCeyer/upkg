@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1078" height="232" viewBox="0 0 1078 232" role="img" aria-label="upkg vs Peer Package Managers: 17-Package Multi-Version Diamond">
+<svg xmlns="http://www.w3.org/2000/svg" width="1096" height="258" viewBox="0 0 1096 258" role="img" aria-label="upkg (-O3) vs Peer Package Managers: 60-Package Multi-Tier Diamond">
   <style>
     .title { font: 700 17px 'Gilroy', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #09090b; }
     .sub { font: 400 12px 'Gilroy', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #52525b; }
@@ -8,58 +8,64 @@
     .val { font: 500 10.5px 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #52525b; font-variant-numeric: tabular-nums; }
     .val-hi { font: 700 10.5px 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #09090b; font-variant-numeric: tabular-nums; }
   </style>
-  <rect width="1078" height="232" rx="12" fill="#ffffff" stroke="#e4e4e7" stroke-width="1"/>
-  <text x="24" y="32" class="title">upkg vs Peer Package Managers: 17-Package Multi-Version Diamond</text>
-  <text x="24" y="52" class="sub">Intel(R) Xeon(R) CPU @ 2.20GHz (4 vCPU, linux/x64) | Local package sources, median of 3 runs</text>
+  <rect width="1096" height="258" rx="12" fill="#ffffff" stroke="#e4e4e7" stroke-width="1"/>
+  <text x="24" y="32" class="title">upkg (-O3) vs Peer Package Managers: 60-Package Multi-Tier Diamond</text>
+  <text x="24" y="52" class="sub">Intel(R) Xeon(R) CPU @ 2.20GHz (4 vCPU, linux/x64) | Local registries, warmup + median of 5 runs (lower is better)</text>
   <g transform="translate(24,76)">
-    <text x="0" y="14" class="panel">Cold Install (17-pkg, lower is better)</text>
-    <line x1="145.5" y1="24" x2="145.5" y2="102" stroke="#e4e4e7" stroke-width="1"/>
-    <line x1="179.0" y1="24" x2="179.0" y2="102" stroke="#e4e4e7" stroke-width="1"/>
-    <line x1="212.5" y1="24" x2="212.5" y2="102" stroke="#e4e4e7" stroke-width="1"/>
-    <line x1="246.0" y1="24" x2="246.0" y2="102" stroke="#e4e4e7" stroke-width="1"/>
-    <line x1="112" y1="24" x2="112" y2="102" stroke="#09090b" stroke-width="1.25"/>
-    <text x="104" y="41.0" text-anchor="end" class="lbl">npm</text>
-    <rect x="112" y="30" width="118.0" height="14" rx="4" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1"/>
-    <text x="237.0" y="41.0" class="val">1,956 ms</text>
-    <text x="104" y="67.0" text-anchor="end" class="lbl-hi">up pkg</text>
-    <rect x="112" y="56" width="125.9" height="14" rx="4" fill="#09090b" stroke="#09090b" stroke-width="1"/>
-    <text x="244.9" y="67.0" class="val-hi">2,086 ms</text>
-    <text x="104" y="93.0" text-anchor="end" class="lbl-hi">upkg (v3)</text>
-    <rect x="112" y="82" width="134.0" height="14" rx="4" fill="#09090b" stroke="#09090b" stroke-width="1"/>
-    <text x="253.0" y="93.0" class="val-hi">2,221 ms</text>
+    <text x="0" y="14" class="panel">Cold Install (60 pkgs, 170 edges)</text>
+    <line x1="149.5" y1="24" x2="149.5" y2="128" stroke="#e4e4e7" stroke-width="1"/>
+    <line x1="183.0" y1="24" x2="183.0" y2="128" stroke="#e4e4e7" stroke-width="1"/>
+    <line x1="216.5" y1="24" x2="216.5" y2="128" stroke="#e4e4e7" stroke-width="1"/>
+    <line x1="250.0" y1="24" x2="250.0" y2="128" stroke="#e4e4e7" stroke-width="1"/>
+    <line x1="116" y1="24" x2="116" y2="128" stroke="#09090b" stroke-width="1.25"/>
+    <text x="108" y="41.0" text-anchor="end" class="lbl">cargo</text>
+    <rect x="116" y="30" width="4.0" height="14" rx="4" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1"/>
+    <text x="127.0" y="41.0" class="val">156 ms</text>
+    <text x="108" y="67.0" text-anchor="end" class="lbl">npm</text>
+    <rect x="116" y="56" width="26.1" height="14" rx="4" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1"/>
+    <text x="149.1" y="67.0" class="val">1,070 ms</text>
+    <text x="108" y="93.0" text-anchor="end" class="lbl-hi">upkg (v3 CLI)</text>
+    <rect x="116" y="82" width="96.8" height="14" rx="4" fill="#09090b" stroke="#09090b" stroke-width="1"/>
+    <text x="219.8" y="93.0" class="val-hi">3,964 ms</text>
+    <text x="108" y="119.0" text-anchor="end" class="lbl-hi">upkg (-O3)</text>
+    <rect x="116" y="108" width="134.0" height="14" rx="4" fill="#09090b" stroke="#09090b" stroke-width="1"/>
+    <text x="257.0" y="119.0" class="val-hi">5,489 ms</text>
   </g>
-  <g transform="translate(374,76)">
-    <text x="0" y="14" class="panel">Warm Lockfile Install (17-pkg)</text>
-    <line x1="145.5" y1="24" x2="145.5" y2="102" stroke="#e4e4e7" stroke-width="1"/>
-    <line x1="179.0" y1="24" x2="179.0" y2="102" stroke="#e4e4e7" stroke-width="1"/>
-    <line x1="212.5" y1="24" x2="212.5" y2="102" stroke="#e4e4e7" stroke-width="1"/>
-    <line x1="246.0" y1="24" x2="246.0" y2="102" stroke="#e4e4e7" stroke-width="1"/>
-    <line x1="112" y1="24" x2="112" y2="102" stroke="#09090b" stroke-width="1.25"/>
-    <text x="104" y="41.0" text-anchor="end" class="lbl-hi">up pkg</text>
-    <rect x="112" y="30" width="6.7" height="14" rx="4" fill="#09090b" stroke="#09090b" stroke-width="1"/>
-    <text x="125.7" y="41.0" class="val-hi">57.8 ms</text>
-    <text x="104" y="67.0" text-anchor="end" class="lbl-hi">upkg (v3)</text>
-    <rect x="112" y="56" width="28.3" height="14" rx="4" fill="#09090b" stroke="#09090b" stroke-width="1"/>
-    <text x="147.3" y="67.0" class="val-hi">243 ms</text>
-    <text x="104" y="93.0" text-anchor="end" class="lbl">npm</text>
-    <rect x="112" y="82" width="134.0" height="14" rx="4" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1"/>
-    <text x="253.0" y="93.0" class="val">1,150 ms</text>
+  <g transform="translate(380,76)">
+    <text x="0" y="14" class="panel">Warm Cache Install (60 pkgs)</text>
+    <line x1="149.5" y1="24" x2="149.5" y2="128" stroke="#e4e4e7" stroke-width="1"/>
+    <line x1="183.0" y1="24" x2="183.0" y2="128" stroke="#e4e4e7" stroke-width="1"/>
+    <line x1="216.5" y1="24" x2="216.5" y2="128" stroke="#e4e4e7" stroke-width="1"/>
+    <line x1="250.0" y1="24" x2="250.0" y2="128" stroke="#e4e4e7" stroke-width="1"/>
+    <line x1="116" y1="24" x2="116" y2="128" stroke="#09090b" stroke-width="1.25"/>
+    <text x="108" y="41.0" text-anchor="end" class="lbl-hi">upkg (-O3)</text>
+    <rect x="116" y="30" width="6.2" height="14" rx="4" fill="#09090b" stroke="#09090b" stroke-width="1"/>
+    <text x="129.2" y="41.0" class="val-hi">37.7 ms</text>
+    <text x="108" y="67.0" text-anchor="end" class="lbl">cargo</text>
+    <rect x="116" y="56" width="12.0" height="14" rx="4" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1"/>
+    <text x="135.0" y="67.0" class="val">72.8 ms</text>
+    <text x="108" y="93.0" text-anchor="end" class="lbl-hi">upkg (v3 CLI)</text>
+    <rect x="116" y="82" width="22.3" height="14" rx="4" fill="#09090b" stroke="#09090b" stroke-width="1"/>
+    <text x="145.3" y="93.0" class="val-hi">136 ms</text>
+    <text x="108" y="119.0" text-anchor="end" class="lbl">npm</text>
+    <rect x="116" y="108" width="134.0" height="14" rx="4" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1"/>
+    <text x="257.0" y="119.0" class="val">815 ms</text>
   </g>
-  <g transform="translate(724,76)">
-    <text x="0" y="14" class="panel">Frozen / Offline CI Check</text>
-    <line x1="145.5" y1="24" x2="145.5" y2="102" stroke="#e4e4e7" stroke-width="1"/>
-    <line x1="179.0" y1="24" x2="179.0" y2="102" stroke="#e4e4e7" stroke-width="1"/>
-    <line x1="212.5" y1="24" x2="212.5" y2="102" stroke="#e4e4e7" stroke-width="1"/>
-    <line x1="246.0" y1="24" x2="246.0" y2="102" stroke="#e4e4e7" stroke-width="1"/>
-    <line x1="112" y1="24" x2="112" y2="102" stroke="#09090b" stroke-width="1.25"/>
-    <text x="104" y="41.0" text-anchor="end" class="lbl-hi">up pkg</text>
-    <rect x="112" y="30" width="4.0" height="14" rx="4" fill="#09090b" stroke="#09090b" stroke-width="1"/>
-    <text x="123.0" y="41.0" class="val-hi">22.1 ms</text>
-    <text x="104" y="67.0" text-anchor="end" class="lbl-hi">upkg (v3)</text>
-    <rect x="112" y="56" width="24.0" height="14" rx="4" fill="#09090b" stroke="#09090b" stroke-width="1"/>
-    <text x="143.0" y="67.0" class="val-hi">238 ms</text>
-    <text x="104" y="93.0" text-anchor="end" class="lbl">npm</text>
-    <rect x="112" y="82" width="134.0" height="14" rx="4" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1"/>
-    <text x="253.0" y="93.0" class="val">1,331 ms</text>
+  <g transform="translate(736,76)">
+    <text x="0" y="14" class="panel">Frozen Lockfile Verify (60 pkgs)</text>
+    <line x1="149.5" y1="24" x2="149.5" y2="102" stroke="#e4e4e7" stroke-width="1"/>
+    <line x1="183.0" y1="24" x2="183.0" y2="102" stroke="#e4e4e7" stroke-width="1"/>
+    <line x1="216.5" y1="24" x2="216.5" y2="102" stroke="#e4e4e7" stroke-width="1"/>
+    <line x1="250.0" y1="24" x2="250.0" y2="102" stroke="#e4e4e7" stroke-width="1"/>
+    <line x1="116" y1="24" x2="116" y2="102" stroke="#09090b" stroke-width="1.25"/>
+    <text x="108" y="41.0" text-anchor="end" class="lbl-hi">upkg (-O3)</text>
+    <rect x="116" y="30" width="25.8" height="14" rx="4" fill="#09090b" stroke="#09090b" stroke-width="1"/>
+    <text x="148.8" y="41.0" class="val-hi">27.8 ms</text>
+    <text x="108" y="67.0" text-anchor="end" class="lbl">cargo</text>
+    <rect x="116" y="56" width="72.8" height="14" rx="4" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1"/>
+    <text x="195.8" y="67.0" class="val">78.5 ms</text>
+    <text x="108" y="93.0" text-anchor="end" class="lbl-hi">upkg (v3 CLI)</text>
+    <rect x="116" y="82" width="134.0" height="14" rx="4" fill="#09090b" stroke="#09090b" stroke-width="1"/>
+    <text x="257.0" y="93.0" class="val-hi">144 ms</text>
   </g>
 </svg>

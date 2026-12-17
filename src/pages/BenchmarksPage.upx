@@ -1,0 +1,142 @@
+import { CodeBlock } from '../components/CodeBlock.upx'
+import { BenchmarkChart } from '../components/BenchmarkChart.upx'
+import { BENCH_DISK_DEDUP, BENCH_ENV, BENCH_PEAK_RSS, BENCH_SUITES } from '../data/benchmarks.upx'
+
+func fmtCell(val, unit) {
+    if val == null { return "-" }
+    if unit === "MiB" {
+        if val < 10 { return val.toFixed(1) + " MiB" }
+        return String(Math.round(val)) + " MiB"
+    }
+    if val < 10 { return val.toFixed(2) + " ms" }
+    if val < 100 { return val.toFixed(1) + " ms" }
+    return String(Math.round(val)) + " ms"
+}
+
+export func BenchmarksPage() {
+    const editUrl = "https://github.com/KennethanCeyer/upkg/edit/main/src/pages/BenchmarksPage.upx"
+    const runUrl = BENCH_ENV.runUrl || "https://github.com/KennethanCeyer/up/actions/workflows/bench-n2-gcp.yml"
+
+    return <div className="section">
+        <div className="container" style={{ maxWidth: "980px" }}>
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: "16px", marginBottom: "24px" }}>
+                <div style={{ maxWidth: "700px" }}>
+                    <p className="section-eyebrow">{BENCH_ENV.machineType}</p>
+                    <h1 className="section-title">Package Manager Benchmarks</h1>
+                    <p className="section-lead" style={{ marginBottom: 0 }}>
+                        Reproducible head-to-head benchmarks comparing <code>upkg (-O3)</code> and the Lockfile v3 CLI against <code>pnpm</code>, <code>bun</code>, <code>uv</code>, <code>npm</code>, <code>cargo</code>, and <code>go mod</code> on 60-package (4-tier, 170-edge) and 150-package (5-tier, 395-edge) multi-version diamond graphs.
+                    </p>
+                </div>
+                <a href={runUrl} target="_blank" rel="noopener noreferrer" className="btn-secondary">
+                    <i className="ri-external-link-line" aria-hidden="true" />
+                    <span>View n2-standard-8 Run</span>
+                </a>
+            </div>
+
+            <BenchmarkChart />
+
+            <h2 style={{ fontSize: "20px", marginTop: "36px" }}>All Measured Scenarios (Median)</h2>
+            <div className="table-wrap" style={{ marginTop: "12px" }}>
+                <table className="docs-table">
+                    <thead>
+                        <tr>
+                            <th>Scenario</th>
+                            <th>upkg (-O3)</th>
+                            <th>upkg (v3 CLI)</th>
+                            <th>Fastest Peer</th>
+                            <th>Peer Tool</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {BENCH_SUITES.map((s) => {
+                            let nativeRow = null
+                            let v3Row = null
+                            let bestPeer = null
+                            for (let i = 0; i < s.rows.length; i = i + 1) {
+                                const r = s.rows[i]
+                                if r.lang === "upkg (-O3)" {
+                                    nativeRow = r
+                                } else if r.lang === "upkg (v3 CLI)" {
+                                    v3Row = r
+                                } else if bestPeer == null || r.value < bestPeer.value {
+                                    bestPeer = r
+                                }
+                            }
+                            return <tr key={s.id}>
+                                <td><strong>{s.title}</strong></td>
+                                <td><strong>{nativeRow ? fmtCell(nativeRow.value, s.unit) : "-"}</strong></td>
+                                <td>{v3Row ? fmtCell(v3Row.value, s.unit) : "-"}</td>
+                                <td>{bestPeer ? fmtCell(bestPeer.value, s.unit) : "-"}</td>
+                                <td><code>{bestPeer ? bestPeer.lang : "-"}</code></td>
+                            </tr>
+                        })}
+                    </tbody>
+                </table>
+            </div>
+
+            <h2 style={{ fontSize: "20px", marginTop: "36px" }}>Peak RSS Memory &amp; Disk Deduplication (60-Package Multi-Version Diamond)</h2>
+            <p style={{ color: "var(--text-secondary)", marginTop: "6px" }}>
+                Measured via <code>/usr/bin/time</code> child <code>ru_maxrss</code> (Peak RSS) and physical directory / unique-inode scan on the 60-package diamond where 12 leaf packages share <code>bench-core@^1.0.0</code> and 3 leaf packages isolate <code>bench-core@^2.0.0</code>.
+            </p>
+            <div className="table-wrap" style={{ marginTop: "12px" }}>
+                <table className="docs-table">
+                    <thead>
+                        <tr>
+                            <th>Package Manager</th>
+                            <th>Version</th>
+                            <th>Cold Peak RSS</th>
+                            <th>Warm Peak RSS</th>
+                            <th>Frozen Peak RSS</th>
+                            <th>Physical Copies of bench-core</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {BENCH_PEAK_RSS.map((r) => {
+                            let copies = "-"
+                            for (let i = 0; i < BENCH_DISK_DEDUP.length; i = i + 1) {
+                                if BENCH_DISK_DEDUP[i].tool === r.tool {
+                                    copies = String(BENCH_DISK_DEDUP[i].copies)
+                                    break
+                                }
+                            }
+                            return <tr key={r.tool}>
+                                <td><strong>{r.tool}</strong></td>
+                                <td><code>{r.version}</code></td>
+                                <td>{fmtCell(r.coldRssMb, "MiB")}</td>
+                                <td>{fmtCell(r.warmRssMb, "MiB")}</td>
+                                <td>{fmtCell(r.frozenRssMb, "MiB")}</td>
+                                <td><strong>{copies}</strong></td>
+                            </tr>
+                        })}
+                    </tbody>
+                </table>
+            </div>
+
+            <h2 style={{ fontSize: "20px", marginTop: "36px" }}>Reproduce Benchmarks</h2>
+            <CodeBlock
+                title="reproduce.sh"
+                lang="bash"
+                code={`# Run locally against all detected peer package managers (warmup + median of 5 runs)
+npm run bench
+
+# Execute on an isolated ephemeral GCP n2-standard-8 VM (Intel Ice Lake, 8 vCPU, 32 GiB RAM)
+gh workflow run bench-n2-gcp.yml -R KennethanCeyer/up --ref main \\
+  -f ref=main -f suite=repo -f target_repo=upkg -f target_ref=main \\
+  -f bench_profile=pkg-managers`}
+            />
+
+            <div className="docs-contrib-bar">
+                <a href={editUrl} className="docs-contrib-link" target="_blank" rel="noopener noreferrer">
+                    <i className="ri-edit-line" aria-hidden="true" />
+                    <span>Edit this page on GitHub</span>
+                    <i className="ri-arrow-right-up-line" aria-hidden="true" />
+                </a>
+                <a href={runUrl} className="docs-contrib-link" target="_blank" rel="noopener noreferrer">
+                    <i className="ri-bar-chart-grouped-line" aria-hidden="true" />
+                    <span>Inspect GCP n2-standard-8 CI Artifact</span>
+                    <i className="ri-arrow-right-up-line" aria-hidden="true" />
+                </a>
+            </div>
+        </div>
+    </div>
+}
