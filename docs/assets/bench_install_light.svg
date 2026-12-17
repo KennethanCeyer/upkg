@@ -20,28 +20,28 @@
     <line x1="116" y1="24" x2="116" y2="232" stroke="#09090b" stroke-width="1.25"/>
     <text x="108" y="41.0" text-anchor="end" class="lbl">bun</text>
     <rect x="116" y="30" width="4.0" height="14" rx="4" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1"/>
-    <text x="127.0" y="41.0" class="val">18.0 ms</text>
-    <text x="108" y="67.0" text-anchor="end" class="lbl">go mod</text>
-    <rect x="116" y="56" width="4.0" height="14" rx="4" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1"/>
-    <text x="127.0" y="67.0" class="val">24.9 ms</text>
-    <text x="108" y="93.0" text-anchor="end" class="lbl">cargo</text>
-    <rect x="116" y="82" width="6.4" height="14" rx="4" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1"/>
-    <text x="129.4" y="93.0" class="val">73.8 ms</text>
-    <text x="108" y="119.0" text-anchor="end" class="lbl">pnpm</text>
-    <rect x="116" y="108" width="7.6" height="14" rx="4" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1"/>
-    <text x="130.6" y="119.0" class="val">87.2 ms</text>
-    <text x="108" y="145.0" text-anchor="end" class="lbl">uv</text>
-    <rect x="116" y="134" width="8.8" height="14" rx="4" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1"/>
-    <text x="131.8" y="145.0" class="val">102 ms</text>
-    <text x="108" y="171.0" text-anchor="end" class="lbl">npm</text>
-    <rect x="116" y="160" width="64.3" height="14" rx="4" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1"/>
-    <text x="187.3" y="171.0" class="val">743 ms</text>
-    <text x="108" y="197.0" text-anchor="end" class="lbl-hi">upkg (-O3)</text>
-    <rect x="116" y="186" width="110.9" height="14" rx="4" fill="#09090b" stroke="#09090b" stroke-width="1"/>
-    <text x="233.9" y="197.0" class="val-hi">1,281 ms</text>
-    <text x="108" y="223.0" text-anchor="end" class="lbl-hi">upkg (v3 CLI)</text>
-    <rect x="116" y="212" width="134.0" height="14" rx="4" fill="#09090b" stroke="#09090b" stroke-width="1"/>
-    <text x="257.0" y="223.0" class="val-hi">1,547 ms</text>
+    <text x="127.0" y="41.0" class="val">17.5 ms</text>
+    <text x="108" y="67.0" text-anchor="end" class="lbl-hi">upkg (-O3)</text>
+    <rect x="116" y="56" width="4.5" height="14" rx="4" fill="#09090b" stroke="#09090b" stroke-width="1"/>
+    <text x="127.5" y="67.0" class="val-hi">25.9 ms</text>
+    <text x="108" y="93.0" text-anchor="end" class="lbl">go mod</text>
+    <rect x="116" y="82" width="4.7" height="14" rx="4" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1"/>
+    <text x="127.7" y="93.0" class="val">26.7 ms</text>
+    <text x="108" y="119.0" text-anchor="end" class="lbl">cargo</text>
+    <rect x="116" y="108" width="13.6" height="14" rx="4" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1"/>
+    <text x="136.6" y="119.0" class="val">78.0 ms</text>
+    <text x="108" y="145.0" text-anchor="end" class="lbl">pnpm</text>
+    <rect x="116" y="134" width="14.0" height="14" rx="4" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1"/>
+    <text x="137.0" y="145.0" class="val">80.4 ms</text>
+    <text x="108" y="171.0" text-anchor="end" class="lbl">uv</text>
+    <rect x="116" y="160" width="17.2" height="14" rx="4" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1"/>
+    <text x="140.2" y="171.0" class="val">98.5 ms</text>
+    <text x="108" y="197.0" text-anchor="end" class="lbl-hi">upkg (v3 CLI)</text>
+    <rect x="116" y="186" width="29.3" height="14" rx="4" fill="#09090b" stroke="#09090b" stroke-width="1"/>
+    <text x="152.3" y="197.0" class="val-hi">169 ms</text>
+    <text x="108" y="223.0" text-anchor="end" class="lbl">npm</text>
+    <rect x="116" y="212" width="134.0" height="14" rx="4" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1"/>
+    <text x="257.0" y="223.0" class="val">769 ms</text>
   </g>
   <g transform="translate(380,76)">
     <text x="0" y="14" class="panel">Warm Cache Install (60 pkgs)</text>
@@ -50,27 +50,27 @@
     <line x1="216.5" y1="24" x2="216.5" y2="232" stroke="#e4e4e7" stroke-width="1"/>
     <line x1="250.0" y1="24" x2="250.0" y2="232" stroke="#e4e4e7" stroke-width="1"/>
     <line x1="116" y1="24" x2="116" y2="232" stroke="#09090b" stroke-width="1.25"/>
-    <text x="108" y="41.0" text-anchor="end" class="lbl">bun</text>
-    <rect x="116" y="30" width="4.0" height="14" rx="4" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1"/>
-    <text x="127.0" y="41.0" class="val">6.37 ms</text>
-    <text x="108" y="67.0" text-anchor="end" class="lbl">go mod</text>
+    <text x="108" y="41.0" text-anchor="end" class="lbl-hi">upkg (-O3)</text>
+    <rect x="116" y="30" width="4.0" height="14" rx="4" fill="#09090b" stroke="#09090b" stroke-width="1"/>
+    <text x="127.0" y="41.0" class="val-hi">3.72 ms</text>
+    <text x="108" y="67.0" text-anchor="end" class="lbl">bun</text>
     <rect x="116" y="56" width="4.0" height="14" rx="4" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1"/>
-    <text x="127.0" y="67.0" class="val">9.03 ms</text>
-    <text x="108" y="93.0" text-anchor="end" class="lbl-hi">upkg (-O3)</text>
-    <rect x="116" y="82" width="5.0" height="14" rx="4" fill="#09090b" stroke="#09090b" stroke-width="1"/>
-    <text x="128.0" y="93.0" class="val-hi">15.4 ms</text>
+    <text x="127.0" y="67.0" class="val">6.80 ms</text>
+    <text x="108" y="93.0" text-anchor="end" class="lbl">go mod</text>
+    <rect x="116" y="82" width="4.0" height="14" rx="4" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1"/>
+    <text x="127.0" y="93.0" class="val">9.76 ms</text>
     <text x="108" y="119.0" text-anchor="end" class="lbl">uv</text>
-    <rect x="116" y="108" width="7.6" height="14" rx="4" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1"/>
-    <text x="130.6" y="119.0" class="val">23.3 ms</text>
-    <text x="108" y="145.0" text-anchor="end" class="lbl">cargo</text>
-    <rect x="116" y="134" width="12.9" height="14" rx="4" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1"/>
-    <text x="135.9" y="145.0" class="val">39.4 ms</text>
-    <text x="108" y="171.0" text-anchor="end" class="lbl">pnpm</text>
-    <rect x="116" y="160" width="13.4" height="14" rx="4" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1"/>
-    <text x="136.4" y="171.0" class="val">41.0 ms</text>
+    <rect x="116" y="108" width="7.3" height="14" rx="4" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1"/>
+    <text x="130.3" y="119.0" class="val">22.5 ms</text>
+    <text x="108" y="145.0" text-anchor="end" class="lbl">pnpm</text>
+    <rect x="116" y="134" width="12.8" height="14" rx="4" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1"/>
+    <text x="135.8" y="145.0" class="val">39.2 ms</text>
+    <text x="108" y="171.0" text-anchor="end" class="lbl">cargo</text>
+    <rect x="116" y="160" width="13.8" height="14" rx="4" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1"/>
+    <text x="136.8" y="171.0" class="val">42.3 ms</text>
     <text x="108" y="197.0" text-anchor="end" class="lbl-hi">upkg (v3 CLI)</text>
-    <rect x="116" y="186" width="23.3" height="14" rx="4" fill="#09090b" stroke="#09090b" stroke-width="1"/>
-    <text x="146.3" y="197.0" class="val-hi">71.4 ms</text>
+    <rect x="116" y="186" width="40.6" height="14" rx="4" fill="#09090b" stroke="#09090b" stroke-width="1"/>
+    <text x="163.6" y="197.0" class="val-hi">125 ms</text>
     <text x="108" y="223.0" text-anchor="end" class="lbl">npm</text>
     <rect x="116" y="212" width="134.0" height="14" rx="4" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1"/>
     <text x="257.0" y="223.0" class="val">411 ms</text>
@@ -84,27 +84,27 @@
     <line x1="116" y1="24" x2="116" y2="232" stroke="#09090b" stroke-width="1.25"/>
     <text x="108" y="41.0" text-anchor="end" class="lbl">bun</text>
     <rect x="116" y="30" width="4.0" height="14" rx="4" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1"/>
-    <text x="127.0" y="41.0" class="val">4.14 ms</text>
-    <text x="108" y="67.0" text-anchor="end" class="lbl">uv</text>
-    <rect x="116" y="56" width="4.0" height="14" rx="4" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1"/>
-    <text x="127.0" y="67.0" class="val">10.5 ms</text>
-    <text x="108" y="93.0" text-anchor="end" class="lbl">go mod</text>
+    <text x="127.0" y="41.0" class="val">4.25 ms</text>
+    <text x="108" y="67.0" text-anchor="end" class="lbl-hi">upkg (-O3)</text>
+    <rect x="116" y="56" width="4.0" height="14" rx="4" fill="#09090b" stroke="#09090b" stroke-width="1"/>
+    <text x="127.0" y="67.0" class="val-hi">5.96 ms</text>
+    <text x="108" y="93.0" text-anchor="end" class="lbl">uv</text>
     <rect x="116" y="82" width="4.0" height="14" rx="4" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1"/>
-    <text x="127.0" y="93.0" class="val">10.9 ms</text>
-    <text x="108" y="119.0" text-anchor="end" class="lbl-hi">upkg (-O3)</text>
-    <rect x="116" y="108" width="4.0" height="14" rx="4" fill="#09090b" stroke="#09090b" stroke-width="1"/>
-    <text x="127.0" y="119.0" class="val-hi">11.6 ms</text>
+    <text x="127.0" y="93.0" class="val">10.8 ms</text>
+    <text x="108" y="119.0" text-anchor="end" class="lbl">go mod</text>
+    <rect x="116" y="108" width="4.0" height="14" rx="4" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1"/>
+    <text x="127.0" y="119.0" class="val">11.9 ms</text>
     <text x="108" y="145.0" text-anchor="end" class="lbl">pnpm</text>
-    <rect x="116" y="134" width="7.8" height="14" rx="4" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1"/>
-    <text x="130.8" y="145.0" class="val">23.9 ms</text>
+    <rect x="116" y="134" width="7.6" height="14" rx="4" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1"/>
+    <text x="130.6" y="145.0" class="val">23.9 ms</text>
     <text x="108" y="171.0" text-anchor="end" class="lbl">cargo</text>
     <rect x="116" y="160" width="13.7" height="14" rx="4" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1"/>
-    <text x="136.7" y="171.0" class="val">42.0 ms</text>
+    <text x="136.7" y="171.0" class="val">43.1 ms</text>
     <text x="108" y="197.0" text-anchor="end" class="lbl-hi">upkg (v3 CLI)</text>
-    <rect x="116" y="186" width="23.9" height="14" rx="4" fill="#09090b" stroke="#09090b" stroke-width="1"/>
-    <text x="146.9" y="197.0" class="val-hi">73.4 ms</text>
+    <rect x="116" y="186" width="29.7" height="14" rx="4" fill="#09090b" stroke="#09090b" stroke-width="1"/>
+    <text x="152.7" y="197.0" class="val-hi">93.3 ms</text>
     <text x="108" y="223.0" text-anchor="end" class="lbl">npm</text>
     <rect x="116" y="212" width="134.0" height="14" rx="4" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1"/>
-    <text x="257.0" y="223.0" class="val">411 ms</text>
+    <text x="257.0" y="223.0" class="val">422 ms</text>
   </g>
 </svg>

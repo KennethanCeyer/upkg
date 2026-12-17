@@ -89,10 +89,10 @@ Running `upkg check` or `upkg audit` re-hashes every package tree on disk and fl
 
 ## Benchmarks
 
-See [benchmarks/run_benchmarks.mjs](../benchmarks/run_benchmarks.mjs), [benchmarks/results.json](../benchmarks/results.json), and the interactive report at [upkg.uplang.dev/benchmarks](https://upkg.uplang.dev/benchmarks) for the reproducible GCP `n2-standard-8` benchmark suite ([Run #49962543948](https://github.com/KennethanCeyer/up/actions/runs/49962543948)) comparing `upkg (-O3)` and `upkg (v3 CLI)` against `pnpm`, `bun`, `uv`, `npm`, `cargo`, and `go mod` across realistic multi-tier graphs (1 warmup + median of 5 timed runs + Peak RSS via `/usr/bin/time`):
+See [benchmarks/run_benchmarks.mjs](../benchmarks/run_benchmarks.mjs), [benchmarks/results.json](../benchmarks/results.json), and the interactive report at [upkg.uplang.dev/benchmarks](https://upkg.uplang.dev/benchmarks) for the reproducible GCP `n2-standard-8` benchmark suite ([Run #50093874425](https://github.com/KennethanCeyer/up/actions/runs/50093874425)) comparing `upkg (-O3)` and `upkg (v3 CLI)` against `pnpm`, `bun`, `uv`, `npm`, `cargo`, and `go mod` across realistic multi-tier graphs (1 warmup + median of 5 timed runs + Peak RSS via `/usr/bin/time`):
 
-1. **60-package multi-tier diamond (4 tiers, 170 edges)**: Cold install, warm cache install, frozen/offline lockfile verify, and selective update (`bench-core` `1.2.0 -> 1.2.5`)
-2. **150-package nested diamond (5 tiers, 395 edges)**: Cold install, warm cache install, and frozen/offline lockfile verify
-3. **Peak RSS memory footprint** (`3.36–5.44 MiB` for `upkg -O3` vs `12–158 MiB` across peers) and **physical disk deduplication** (`bench-core` copies)
+1. **60-package multi-tier diamond (4 tiers, 170 edges)**: Cold install (**25.94 ms**), warm cache install (**3.72 ms**, #1 overall), frozen/offline lockfile verify with full SHA-256 (**5.96 ms**), and selective update (**5.03 ms**, #1 overall)
+2. **150-package nested diamond (5 tiers, 395 edges)**: Cold install (**49.56 ms**), warm cache install (**5.76 ms**, #1 overall), and frozen/offline lockfile verify with full SHA-256 (**8.81 ms**)
+3. **Peak RSS memory footprint** (**3.23–8.53 MiB** for `upkg -O3` vs `12–160 MiB` across peers) and **physical disk deduplication** (`bench-core`: 2 copies / **11.5 KB** unique vs 4 copies in `bun`/`npm`)
 
 See also [docs/COMPARISON.md](./COMPARISON.md) for the full cross-ecosystem feature matrix.

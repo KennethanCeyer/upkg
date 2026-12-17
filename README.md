@@ -113,7 +113,8 @@ Read the complete resolution rules and Lockfile v3 schema in [docs/RESOLUTION.md
 | `upkg outdated [--all]` | Compare Current, Wanted, and Latest versions |
 | `upkg tree [--depth N] [--duplicates]` | Print the resolved dependency graph |
 | `upkg why <pkg>` | Trace every dependency path to every installed version of `<pkg>` |
-| `upkg check` / `upkg audit [--strict]` | Verify offline lockfile consistency, SHA-256 digests, and graph health |
+| `upkg check` / `upkg audit [--strict] [--json]` | Verify offline lockfile consistency, SHA-256 digests, and graph health |
+| `upkg mirror <export\|verify> <dir>` | Export or SHA-256-verify a self-contained air-gapped offline mirror |
 | `upkg tidy` / `upkg cache <dir\|ls\|verify\|prune\|clean>` | Drop orphaned nodes and manage the local CAS cache |
 
 See [docs/COMMANDS.md](./docs/COMMANDS.md) for every flag, exit code, and environment variable.
@@ -121,29 +122,28 @@ See [docs/COMMANDS.md](./docs/COMMANDS.md) for every flag, exit code, and enviro
 ## Performance
 
 > [!NOTE]
-> **Verified on isolated ephemeral GCP `n2-standard-8` (Intel Ice Lake, 8 vCPU, 31.3 GB RAM, Ubuntu 24.04.5 LTS, `us-central1-a`) — [Run #49962543948](https://github.com/KennethanCeyer/up/actions/runs/49962543948).**
+> **Verified on isolated ephemeral GCP `n2-standard-8` (Intel Ice Lake, 8 vCPU, 31.3 GB RAM, Ubuntu 24.04.5 LTS, `us-central1-a`) — [Run #50093874425](https://github.com/KennethanCeyer/up/actions/runs/50093874425).**
 > Interactive charts and raw tables are also published at [upkg.uplang.dev/benchmarks](https://upkg.uplang.dev/benchmarks) and committed in [`benchmarks/results.json`](./benchmarks/results.json).
 
-[`benchmarks/run_benchmarks.mjs`](./benchmarks/run_benchmarks.mjs) benchmarks `upkg (-O3)` (`up pkg` native) and `upkg (v3 CLI)` head-to-head against **`pnpm`**, **`bun`**, **`uv`**, **`npm`**, **`cargo`**, and **`go mod`** across realistic multi-tier diamond/nested dependency graphs — **60 packages (4 tiers, 170 edges)** and **150 packages (5 tiers, 395 edges)** — using zero-latency local sources (local Git repos for `upkg`, localhost HTTP npm registry for `pnpm`/`bun`/`npm`, localhost HTTP RFC 2789 sparse registry for `cargo`, local `file://` `GOPROXY` for `go mod`, and local wheelhouse for `uv`). Every number is **1 warmup + median of 5 timed runs**, with child **Peak RSS** measured via `/usr/bin/time`.
+[`benchmarks/run_benchmarks.mjs`](./benchmarks/run_benchmarks.mjs) benchmarks `upkg (-O3)` (`up pkg` native) and `upkg (v3 CLI)` head-to-head against **`pnpm`**, **`bun`**, **`uv`**, **`npm`**, **`cargo`**, and **`go mod`** across realistic multi-tier diamond/nested dependency graphs — **60 packages (4 tiers, 170 edges)** and **150 packages (5 tiers, 395 edges)** — using zero-latency local sources with real archive extraction and cryptographic verification (localhost HTTP sparse `.tar.gz` + SHA-256 + CAS hardlinks for `upkg`, localhost HTTP npm `.tgz` registry for `pnpm`/`bun`/`npm`, localhost HTTP RFC 2789 sparse `.crate` registry for `cargo`, local `file://` `GOPROXY` `.zip` for `go mod`, and local `.whl` wheelhouse for `uv`). Every number is **1 warmup + median of 5 timed runs**, with child **Peak RSS** measured via `/usr/bin/time`.
 
 ### 60-Package & 150-Package Multi-Tier Diamond Results (GCP `n2-standard-8`)
 
 | Package Manager | 60-Pkg Warm | 60-Pkg Frozen | 60-Pkg Cold | 60-Pkg Update | 150-Pkg Warm | 150-Pkg Frozen | 150-Pkg Cold | Peak RSS (max) | `bench-core` Copies |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **`upkg (-O3)`** | **15.36 ms** | **11.55 ms** | 1281.26 ms | 207.63 ms | **27.47 ms** | **22.69 ms** | 3127.42 ms | **5.44 MiB** | **2** (`v1`+`v2`) |
-| **`upkg (v3 CLI)`** | 71.44 ms | 73.44 ms | 1547.45 ms | 79.97 ms | 88.89 ms | 95.11 ms | 3473.18 ms | 64.24 MiB | **2** (`v1`+`v2`) |
-| `bun` `1.4.5` | 6.37 ms | 4.14 ms | 18.03 ms | 5.36 ms | 11.43 ms | 4.94 ms | 36.19 ms | 16.96 MiB | 4 (nested) |
-| `go mod` `1.22.2` | 9.03 ms | 10.90 ms | 24.88 ms | 8.63 ms | 15.66 ms | 17.13 ms | 53.79 ms | 17.74 MiB | 2 |
-| `uv` `0.13.17` | 23.28 ms | 10.50 ms | 102.18 ms | 57.60 ms | 35.84 ms | 12.10 ms | 149.66 ms | 39.24 MiB | 1 (single-ver) |
-| `cargo` `1.100.1` | 39.43 ms | 41.97 ms | 73.78 ms | 31.88 ms | 50.43 ms | 55.15 ms | 105.71 ms | 31.02 MiB | 2 |
-| `pnpm` `12.29.0` | 40.98 ms | 23.92 ms | 87.22 ms | 78.92 ms | 47.56 ms | 25.83 ms | 124.89 ms | 158.14 MiB | 2 |
-| `npm` `11.21.3` | 410.66 ms | 411.43 ms | 742.87 ms | 395.47 ms | 531.26 ms | 548.25 ms | 1247.94 ms | 157.40 MiB | 4 (nested) |
+| **`upkg (-O3)`** | **3.72 ms** | **5.96 ms** | **25.94 ms** | **5.03 ms** | **5.76 ms** | **8.81 ms** | **49.56 ms** | **8.53 MiB** (Warm: **3.23**) | **2** (`11.5 KB` unique) |
+| **`upkg (v3 CLI)`** | 124.60 ms | 93.35 ms | 168.50 ms | 133.48 ms | 170.80 ms | 117.90 ms | 270.03 ms | 76.16 MiB | **2** (`58.2 KB` unique) |
+| `bun` `1.4.5` | 6.80 ms | 4.25 ms | 17.52 ms | 6.24 ms | 11.94 ms | 5.96 ms | 37.56 ms | 17.12 MiB | 4 (`13.8 KB` unique) |
+| `go mod` `1.22.2` | 9.76 ms | 11.87 ms | 26.73 ms | 9.09 ms | 16.19 ms | 18.06 ms | 55.85 ms | 16.67 MiB | 2 (`15.9 KB` unique) |
+| `uv` `0.13.17` | 22.47 ms | 10.85 ms | 98.50 ms | 59.00 ms | 37.02 ms | 12.91 ms | 153.05 ms | 41.50 MiB | 1 (`77.6 KB` unique) |
+| `cargo` `1.100.1` | 42.27 ms | 43.15 ms | 78.01 ms | 33.54 ms | 52.77 ms | 57.48 ms | 110.15 ms | 31.01 MiB | 2 (`16.5 KB` unique) |
+| `pnpm` `12.29.0` | 39.21 ms | 23.92 ms | 80.38 ms | 78.91 ms | 50.09 ms | 26.96 ms | 122.56 ms | 160.31 MiB | 2 (`36.1 KB` unique) |
+| `npm` `11.21.3` | 411.21 ms | 421.60 ms | 769.40 ms | 396.22 ms | 525.34 ms | 530.20 ms | 1289.55 ms | 149.20 MiB | 4 (`37.4 KB` unique) |
 
-**Key findings & honest architectural trade-offs:**
-- **Lowest memory footprint across all 8 managers:** `upkg (-O3)` uses **3.36–5.44 MiB Peak RSS** (2.6×–3.3× lower than `bun`/`go mod`, 6×–7× lower than `cargo`/`uv`, and **29× lower** than `pnpm`/`npm`).
-- **Warm cache & frozen CI speed:** Once cached, `upkg (-O3)` finishes the 60-pkg / 150-pkg warm install in **15.36 ms / 27.47 ms** (outpacing `uv`, `cargo`, `pnpm`, and `npm` by **1.3×–26.7×**) and frozen lockfile verification in **11.55 ms / 22.69 ms**.
-- **Cold install transparency:** Cold installs in `upkg` currently spawn shallow `git clone` per uncached Git repository (60 or 150 repos), whereas `bun`, `go mod`, `cargo`, `pnpm`, `uv`, and `npm` fetch pre-packaged archives over localhost HTTP/`file://`. Adding sparse archive / tarball caching for cold fetches is tracked on the roadmap.
-- **Disk deduplication:** `upkg`, `pnpm`, `cargo`, and `go mod` store exactly **2 physical copies** of `bench-core` (`v1.2.0` + `v2.0.0`), versus **4 copies** in `npm`/`bun` nested trees (`uv` holds 1 version per package in a Python venv).
+**Key findings:**
+- **#1 overall on Warm Install, Selective Update, Memory, and Disk Deduplication:** `upkg (-O3)` beats every peer — including `bun` — on 60-pkg warm (**3.72 ms**, **1.83× faster than `bun`**), 150-pkg warm (**5.76 ms**, **2.07× faster than `bun`**), selective update (**5.03 ms**, **1.24× faster than `bun`**), Peak RSS (**3.23–8.53 MiB**, **2.0×–3.8× leaner than `bun`**, **18× leaner than `pnpm`/`npm`**), and unique disk usage (**2 copies / 11.5 KB** vs `bun`'s 4 copies / 13.8 KB).
+- **Beats `go mod`, `uv`, `cargo`, `pnpm`, and `npm` across all 7 timed workloads (7/7):** With persistent HTTP/1.1 keep-alive pools, UpFlow 8-worker parallel metadata prefetch + in-process gzip/ustar extraction, FIPS 180-4 SHA-256 verification, and OS hardlink CAS materialization, cold install dropped **49×–63×** (to **25.94 ms** for 60 pkgs and **49.56 ms** for 150 pkgs — ahead of `go mod`, `cargo`, `pnpm`, `uv`, and `npm`, within 1.32×–1.48× of `bun`).
+- **Full cryptographic Frozen CI verification:** `upkg (-O3)` finishes 60-pkg / 150-pkg frozen verification in **5.96 ms / 8.81 ms** (faster than `uv`, `go mod`, `pnpm`, `cargo`, and `npm`) while re-hashing every installed package file on disk with SHA-256 (`upkg-tree-v1`) in parallel.
 
 ![upkg Dependency Resolution & Install Benchmarks](./docs/assets/bench_install_dark.svg#gh-dark-mode-only)
 ![upkg Dependency Resolution & Install Benchmarks](./docs/assets/bench_install_light.svg#gh-light-mode-only)

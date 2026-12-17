@@ -6,18 +6,18 @@ export const BENCH_ENV = {
     "memoryGb": 31.3,
     "os": "Ubuntu 24.04.5 LTS (x86_64)",
     "zone": "us-central1-a",
-    "upVersion": "up 0.2.0",
-    "runUrl": "https://github.com/KennethanCeyer/up/actions/runs/49962543948",
-    "timestampUtc": "2026-12-17T02:53:07Z",
+    "upVersion": "up 0.3.0",
+    "runUrl": "https://github.com/KennethanCeyer/up/actions/runs/50093874425",
+    "timestampUtc": "2026-12-17T15:55:09Z",
     "warmupRuns": 1,
     "measuredRuns": 5,
     "coldRuns": 5,
-    "methodology": "All candidates resolve identical 60-package (4-tier, 170-edge) and 150-package (5-tier, 395-edge) multi-tier diamond/nested graphs against zero-latency local package sources: local Git repos for upkg (-O3) and upkg (v3 CLI), localhost HTTP npm registry for pnpm/bun/npm, localhost HTTP sparse RFC 2789 registry for cargo, local file:// GOPROXY for go mod, and local wheelhouse for uv (Python venvs hold one version per package name so uv resolves compatible intersecting ranges on the same 60- and 150-package DAGs). Warm cache installs clear project-local node_modules/.venv while preserving global stores. Warmup (>=1) + median of >=5 timed runs per scenario, plus child Peak RSS via /usr/bin/time."
+    "methodology": "All candidates resolve identical 60-package (4-tier, 170-edge) and 150-package (5-tier, 395-edge) multi-tier diamond/nested graphs against zero-latency local package registries with real archive extraction and cryptographic integrity verification: localhost HTTP sparse registry (.tar.gz + SHA-256 + CAS hardlinks) for upkg (-O3) and upkg (v3 CLI), localhost HTTP npm registry (.tgz) for pnpm/bun/npm, localhost HTTP sparse RFC 2789 registry (.crate) for cargo, local file:// GOPROXY (.zip) for go mod, and local wheelhouse (.whl) for uv (Python venvs hold one version per package name so uv resolves compatible intersecting ranges on the same 60- and 150-package DAGs). Warm cache installs preserve global stores while verifying/materializing locked packages. Warmup (>=1) + median of >=5 timed runs per scenario, plus child Peak RSS via /usr/bin/time."
 }
 
 export const BENCH_TOOLS = {
-    "upkg (-O3)": "up 0.2.0 (-O3 native)",
-    "upkg (v3 CLI)": "0.2.0 (Lockfile v3 + CAS)",
+    "upkg (-O3)": "up 0.3.0 (-O3 native)",
+    "upkg (v3 CLI)": "0.3.0 (Lockfile v3 + CAS)",
     "pnpm": "12.29.0",
     "bun": "1.4.5",
     "uv": "uv 0.13.17 (x86_64-unknown-linux-gnu)",
@@ -37,50 +37,50 @@ export const BENCH_SUITES = [
         "rows": [
             {
                 "lang": "upkg (-O3)",
-                "value": 15.36,
-                "rssMb": 4.38,
+                "value": 3.72,
+                "rssMb": 3.23,
                 "highlight": true
             },
             {
                 "lang": "upkg (v3 CLI)",
-                "value": 71.44,
-                "rssMb": 61.69,
+                "value": 124.6,
+                "rssMb": 71.3,
                 "highlight": true
             },
             {
                 "lang": "pnpm",
-                "value": 40.98,
-                "rssMb": 94,
+                "value": 39.21,
+                "rssMb": 91.75,
                 "highlight": false
             },
             {
                 "lang": "bun",
-                "value": 6.37,
-                "rssMb": 11.88,
+                "value": 6.8,
+                "rssMb": 12.37,
                 "highlight": false
             },
             {
                 "lang": "npm",
-                "value": 410.66,
-                "rssMb": 98.2,
+                "value": 411.21,
+                "rssMb": 97.03,
                 "highlight": false
             },
             {
                 "lang": "uv",
-                "value": 23.28,
-                "rssMb": 28.7,
+                "value": 22.47,
+                "rssMb": 28.82,
                 "highlight": false
             },
             {
                 "lang": "cargo",
-                "value": 39.43,
-                "rssMb": 30.82,
+                "value": 42.27,
+                "rssMb": 31.01,
                 "highlight": false
             },
             {
                 "lang": "go mod",
-                "value": 9.03,
-                "rssMb": 12.14,
+                "value": 9.76,
+                "rssMb": 12.19,
                 "highlight": false
             }
         ]
@@ -95,50 +95,50 @@ export const BENCH_SUITES = [
         "rows": [
             {
                 "lang": "upkg (-O3)",
-                "value": 11.55,
-                "rssMb": 3.36,
+                "value": 5.96,
+                "rssMb": 6.16,
                 "highlight": true
             },
             {
                 "lang": "upkg (v3 CLI)",
-                "value": 73.44,
-                "rssMb": 61.71,
+                "value": 93.35,
+                "rssMb": 68.33,
                 "highlight": true
             },
             {
                 "lang": "pnpm",
                 "value": 23.92,
-                "rssMb": 66.16,
+                "rssMb": 66.25,
                 "highlight": false
             },
             {
                 "lang": "bun",
-                "value": 4.14,
+                "value": 4.25,
                 "rssMb": 11.73,
                 "highlight": false
             },
             {
                 "lang": "npm",
-                "value": 411.43,
-                "rssMb": 98.7,
+                "value": 421.6,
+                "rssMb": 98.57,
                 "highlight": false
             },
             {
                 "lang": "uv",
-                "value": 10.5,
-                "rssMb": 22.88,
+                "value": 10.85,
+                "rssMb": 23.07,
                 "highlight": false
             },
             {
                 "lang": "cargo",
-                "value": 41.97,
-                "rssMb": 30.87,
+                "value": 43.15,
+                "rssMb": 30.89,
                 "highlight": false
             },
             {
                 "lang": "go mod",
-                "value": 10.9,
-                "rssMb": 15,
+                "value": 11.87,
+                "rssMb": 14.69,
                 "highlight": false
             }
         ]
@@ -153,50 +153,50 @@ export const BENCH_SUITES = [
         "rows": [
             {
                 "lang": "upkg (-O3)",
-                "value": 1281.26,
-                "rssMb": 5.31,
+                "value": 25.94,
+                "rssMb": 7.76,
                 "highlight": true
             },
             {
                 "lang": "upkg (v3 CLI)",
-                "value": 1547.45,
-                "rssMb": 62.04,
+                "value": 168.5,
+                "rssMb": 72.95,
                 "highlight": true
             },
             {
                 "lang": "pnpm",
-                "value": 87.22,
-                "rssMb": 133.92,
+                "value": 80.38,
+                "rssMb": 138.02,
                 "highlight": false
             },
             {
                 "lang": "bun",
-                "value": 18.03,
-                "rssMb": 16.21,
+                "value": 17.52,
+                "rssMb": 16.04,
                 "highlight": false
             },
             {
                 "lang": "npm",
-                "value": 742.87,
-                "rssMb": 121.88,
+                "value": 769.4,
+                "rssMb": 123.74,
                 "highlight": false
             },
             {
                 "lang": "uv",
-                "value": 102.18,
-                "rssMb": 37.16,
+                "value": 98.5,
+                "rssMb": 36.39,
                 "highlight": false
             },
             {
                 "lang": "cargo",
-                "value": 73.78,
-                "rssMb": 30.93,
+                "value": 78.01,
+                "rssMb": 31.01,
                 "highlight": false
             },
             {
                 "lang": "go mod",
-                "value": 24.88,
-                "rssMb": 14.87,
+                "value": 26.73,
+                "rssMb": 15.46,
                 "highlight": false
             }
         ]
@@ -211,50 +211,50 @@ export const BENCH_SUITES = [
         "rows": [
             {
                 "lang": "upkg (-O3)",
-                "value": 207.63,
-                "rssMb": 4.54,
+                "value": 5.03,
+                "rssMb": 3.6,
                 "highlight": true
             },
             {
                 "lang": "upkg (v3 CLI)",
-                "value": 79.97,
-                "rssMb": 62.38,
+                "value": 133.48,
+                "rssMb": 70.87,
                 "highlight": true
             },
             {
                 "lang": "pnpm",
-                "value": 78.92,
-                "rssMb": 158.14,
+                "value": 78.91,
+                "rssMb": 160.31,
                 "highlight": false
             },
             {
                 "lang": "bun",
-                "value": 5.36,
-                "rssMb": 13.34,
+                "value": 6.24,
+                "rssMb": 13.33,
                 "highlight": false
             },
             {
                 "lang": "npm",
-                "value": 395.47,
-                "rssMb": 96.06,
+                "value": 396.22,
+                "rssMb": 95.92,
                 "highlight": false
             },
             {
                 "lang": "uv",
-                "value": 57.6,
-                "rssMb": 29.44,
+                "value": 59,
+                "rssMb": 29.82,
                 "highlight": false
             },
             {
                 "lang": "cargo",
-                "value": 31.88,
-                "rssMb": 27.54,
+                "value": 33.54,
+                "rssMb": 27.41,
                 "highlight": false
             },
             {
                 "lang": "go mod",
-                "value": 8.63,
-                "rssMb": 12.25,
+                "value": 9.09,
+                "rssMb": 12.36,
                 "highlight": false
             }
         ]
@@ -269,50 +269,50 @@ export const BENCH_SUITES = [
         "rows": [
             {
                 "lang": "upkg (-O3)",
-                "value": 27.47,
-                "rssMb": 4.34,
+                "value": 5.76,
+                "rssMb": 3.63,
                 "highlight": true
             },
             {
                 "lang": "upkg (v3 CLI)",
-                "value": 88.89,
-                "rssMb": 63.18,
+                "value": 170.8,
+                "rssMb": 74.46,
                 "highlight": true
             },
             {
                 "lang": "pnpm",
-                "value": 47.56,
-                "rssMb": 100.62,
+                "value": 50.09,
+                "rssMb": 100.18,
                 "highlight": false
             },
             {
                 "lang": "bun",
-                "value": 11.43,
-                "rssMb": 12.55,
+                "value": 11.94,
+                "rssMb": 12.91,
                 "highlight": false
             },
             {
                 "lang": "npm",
-                "value": 531.26,
-                "rssMb": 111.8,
+                "value": 525.34,
+                "rssMb": 112.57,
                 "highlight": false
             },
             {
                 "lang": "uv",
-                "value": 35.84,
-                "rssMb": 29.98,
+                "value": 37.02,
+                "rssMb": 30.27,
                 "highlight": false
             },
             {
                 "lang": "cargo",
-                "value": 50.43,
-                "rssMb": 31.02,
+                "value": 52.77,
+                "rssMb": 30.85,
                 "highlight": false
             },
             {
                 "lang": "go mod",
-                "value": 15.66,
-                "rssMb": 13.97,
+                "value": 16.19,
+                "rssMb": 13.96,
                 "highlight": false
             }
         ]
@@ -327,50 +327,50 @@ export const BENCH_SUITES = [
         "rows": [
             {
                 "lang": "upkg (-O3)",
-                "value": 22.69,
-                "rssMb": 4.15,
+                "value": 8.81,
+                "rssMb": 6.33,
                 "highlight": true
             },
             {
                 "lang": "upkg (v3 CLI)",
-                "value": 95.11,
-                "rssMb": 64.24,
+                "value": 117.9,
+                "rssMb": 73.46,
                 "highlight": true
             },
             {
                 "lang": "pnpm",
-                "value": 25.83,
-                "rssMb": 68.74,
+                "value": 26.96,
+                "rssMb": 76.53,
                 "highlight": false
             },
             {
                 "lang": "bun",
-                "value": 4.94,
+                "value": 5.96,
                 "rssMb": 12.21,
                 "highlight": false
             },
             {
                 "lang": "npm",
-                "value": 548.25,
-                "rssMb": 111.71,
+                "value": 530.2,
+                "rssMb": 111.44,
                 "highlight": false
             },
             {
                 "lang": "uv",
-                "value": 12.1,
-                "rssMb": 23.51,
+                "value": 12.91,
+                "rssMb": 23.87,
                 "highlight": false
             },
             {
                 "lang": "cargo",
-                "value": 55.15,
-                "rssMb": 30.87,
+                "value": 57.48,
+                "rssMb": 30.91,
                 "highlight": false
             },
             {
                 "lang": "go mod",
-                "value": 17.13,
-                "rssMb": 16.12,
+                "value": 18.06,
+                "rssMb": 15.66,
                 "highlight": false
             }
         ]
@@ -385,50 +385,50 @@ export const BENCH_SUITES = [
         "rows": [
             {
                 "lang": "upkg (-O3)",
-                "value": 3127.42,
-                "rssMb": 5.44,
+                "value": 49.56,
+                "rssMb": 8.53,
                 "highlight": true
             },
             {
                 "lang": "upkg (v3 CLI)",
-                "value": 3473.18,
-                "rssMb": 63.27,
+                "value": 270.03,
+                "rssMb": 76.16,
                 "highlight": true
             },
             {
                 "lang": "pnpm",
-                "value": 124.89,
-                "rssMb": 155.83,
+                "value": 122.56,
+                "rssMb": 155.84,
                 "highlight": false
             },
             {
                 "lang": "bun",
-                "value": 36.19,
-                "rssMb": 16.96,
+                "value": 37.56,
+                "rssMb": 17.12,
                 "highlight": false
             },
             {
                 "lang": "npm",
-                "value": 1247.94,
-                "rssMb": 157.4,
+                "value": 1289.55,
+                "rssMb": 149.2,
                 "highlight": false
             },
             {
                 "lang": "uv",
-                "value": 149.66,
-                "rssMb": 39.24,
+                "value": 153.05,
+                "rssMb": 41.5,
                 "highlight": false
             },
             {
                 "lang": "cargo",
-                "value": 105.71,
-                "rssMb": 30.86,
+                "value": 110.15,
+                "rssMb": 30.87,
                 "highlight": false
             },
             {
                 "lang": "go mod",
-                "value": 53.79,
-                "rssMb": 17.74,
+                "value": 55.85,
+                "rssMb": 16.67,
                 "highlight": false
             }
         ]
@@ -443,50 +443,50 @@ export const BENCH_SUITES = [
         "rows": [
             {
                 "lang": "upkg (-O3)",
-                "value": 5.31,
-                "rssMb": 5.31,
+                "value": 7.76,
+                "rssMb": 7.76,
                 "highlight": true
             },
             {
                 "lang": "upkg (v3 CLI)",
-                "value": 62.04,
-                "rssMb": 62.04,
+                "value": 72.95,
+                "rssMb": 72.95,
                 "highlight": true
             },
             {
                 "lang": "pnpm",
-                "value": 133.92,
-                "rssMb": 133.92,
+                "value": 138.02,
+                "rssMb": 138.02,
                 "highlight": false
             },
             {
                 "lang": "bun",
-                "value": 16.21,
-                "rssMb": 16.21,
+                "value": 16.04,
+                "rssMb": 16.04,
                 "highlight": false
             },
             {
                 "lang": "npm",
-                "value": 121.88,
-                "rssMb": 121.88,
+                "value": 123.74,
+                "rssMb": 123.74,
                 "highlight": false
             },
             {
                 "lang": "uv",
-                "value": 37.16,
-                "rssMb": 37.16,
+                "value": 36.39,
+                "rssMb": 36.39,
                 "highlight": false
             },
             {
                 "lang": "cargo",
-                "value": 30.93,
-                "rssMb": 30.93,
+                "value": 31.01,
+                "rssMb": 31.01,
                 "highlight": false
             },
             {
                 "lang": "go mod",
-                "value": 14.87,
-                "rssMb": 14.87,
+                "value": 15.46,
+                "rssMb": 15.46,
                 "highlight": false
             }
         ]
@@ -497,16 +497,16 @@ export const BENCH_DISK_DEDUP = [
     {
         "tool": "upkg (-O3)",
         "copies": 2,
-        "uniqueDiskKb": 17.2,
-        "logicalDiskKb": 17.2,
-        "version": "up 0.2.0 (-O3 native)"
+        "uniqueDiskKb": 11.5,
+        "logicalDiskKb": 23.1,
+        "version": "up 0.3.0 (-O3 native)"
     },
     {
         "tool": "upkg (v3 CLI)",
         "copies": 2,
-        "uniqueDiskKb": 34.4,
-        "logicalDiskKb": 34.4,
-        "version": "0.2.0 (Lockfile v3 + CAS)"
+        "uniqueDiskKb": 58.2,
+        "logicalDiskKb": 69.7,
+        "version": "0.3.0 (Lockfile v3 + CAS)"
     },
     {
         "tool": "pnpm",
@@ -555,66 +555,66 @@ export const BENCH_DISK_DEDUP = [
 export const BENCH_PEAK_RSS = [
     {
         "tool": "upkg (-O3)",
-        "coldRssMb": 5.31,
-        "warmRssMb": 4.38,
-        "frozenRssMb": 3.36,
-        "maxRssMb": 5.44,
-        "version": "up 0.2.0 (-O3 native)"
+        "coldRssMb": 7.76,
+        "warmRssMb": 3.23,
+        "frozenRssMb": 6.16,
+        "maxRssMb": 8.53,
+        "version": "up 0.3.0 (-O3 native)"
     },
     {
         "tool": "upkg (v3 CLI)",
-        "coldRssMb": 62.04,
-        "warmRssMb": 61.69,
-        "frozenRssMb": 61.71,
-        "maxRssMb": 64.24,
-        "version": "0.2.0 (Lockfile v3 + CAS)"
+        "coldRssMb": 72.95,
+        "warmRssMb": 71.3,
+        "frozenRssMb": 68.33,
+        "maxRssMb": 76.16,
+        "version": "0.3.0 (Lockfile v3 + CAS)"
     },
     {
         "tool": "pnpm",
-        "coldRssMb": 133.92,
-        "warmRssMb": 94,
-        "frozenRssMb": 66.16,
-        "maxRssMb": 158.14,
+        "coldRssMb": 138.02,
+        "warmRssMb": 91.75,
+        "frozenRssMb": 66.25,
+        "maxRssMb": 160.31,
         "version": "12.29.0"
     },
     {
         "tool": "bun",
-        "coldRssMb": 16.21,
-        "warmRssMb": 11.88,
+        "coldRssMb": 16.04,
+        "warmRssMb": 12.37,
         "frozenRssMb": 11.73,
-        "maxRssMb": 16.96,
+        "maxRssMb": 17.12,
         "version": "1.4.5"
     },
     {
         "tool": "npm",
-        "coldRssMb": 121.88,
-        "warmRssMb": 98.2,
-        "frozenRssMb": 98.7,
-        "maxRssMb": 157.4,
+        "coldRssMb": 123.74,
+        "warmRssMb": 97.03,
+        "frozenRssMb": 98.57,
+        "maxRssMb": 149.2,
         "version": "11.21.3"
     },
     {
         "tool": "uv",
-        "coldRssMb": 37.16,
-        "warmRssMb": 28.7,
-        "frozenRssMb": 22.88,
-        "maxRssMb": 39.24,
+        "coldRssMb": 36.39,
+        "warmRssMb": 28.82,
+        "frozenRssMb": 23.07,
+        "maxRssMb": 41.5,
         "version": "uv 0.13.17 (x86_64-unknown-linux-gnu)"
     },
     {
         "tool": "cargo",
-        "coldRssMb": 30.93,
-        "warmRssMb": 30.82,
-        "frozenRssMb": 30.87,
-        "maxRssMb": 31.02,
+        "coldRssMb": 31.01,
+        "warmRssMb": 31.01,
+        "frozenRssMb": 30.89,
+        "maxRssMb": 31.01,
         "version": "cargo 1.100.1 (3acc79c0c 2026-11-05)"
     },
     {
         "tool": "go mod",
-        "coldRssMb": 14.87,
-        "warmRssMb": 12.14,
-        "frozenRssMb": 15,
-        "maxRssMb": 17.74,
+        "coldRssMb": 15.46,
+        "warmRssMb": 12.19,
+        "frozenRssMb": 14.69,
+        "maxRssMb": 16.67,
         "version": "go version go1.22.2 linux/amd64"
     }
 ]
