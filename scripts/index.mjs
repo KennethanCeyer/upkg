@@ -23,7 +23,7 @@ const defaultRootDir = path.resolve(__dirname, "..");
 export function ghHeaders(accept = "application/vnd.github+json", token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || "") {
   const h = {
     Accept: accept,
-    "User-Agent": "upkg-indexer/0.1.0 (+https://upkg.uplang.dev)",
+    "User-Agent": "upkg-indexer/0.3.0 (+https://upkg.uplang.dev)",
   };
   if (token) h.Authorization = `Bearer ${token}`;
   return h;
@@ -68,10 +68,10 @@ export function asciiCmp(a, b) {
 }
 
 /**
- * Parse minimal metadata and direct `[dependencies]` from a package's `upkg.toml`.
+ * Parse minimal metadata, `[toolchain]` pins, and direct `[dependencies]` from a package's `upkg.toml`.
  *
  * @param {string} toml - Raw `upkg.toml` contents.
- * @returns {{name: string, version: string, description: string, license: string, entry: string, dependencies: Array<{name: string, spec: string}>}}
+ * @returns {{name: string, version: string, description: string, license: string, entry: string, upVersion: string, toolchain: Record<string, string>, dependencies: Array<{name: string, spec: string}>}}
  *   Parsed manifest summary.
  */
 export function parseUpkgToml(toml) {
@@ -81,6 +81,8 @@ export function parseUpkgToml(toml) {
     description: "",
     license: "",
     entry: "",
+    upVersion: "",
+    toolchain: {},
     dependencies: [],
   };
   let section = "";
@@ -107,6 +109,10 @@ export function parseUpkgToml(toml) {
       else if (key === "description") out.description = val;
       else if (key === "license") out.license = val;
       else if (key === "entry") out.entry = val;
+      else if (key === "up_version") out.upVersion = val;
+    } else if (section === "toolchain") {
+      out.toolchain[key] = val;
+      if (key === "up" && val) out.upVersion = val;
     } else if (section === "dependencies") {
       out.dependencies.push({ name: key, spec: val });
     }
@@ -317,6 +323,9 @@ export async function indexRepo(entry, fetchImpl = globalThis.fetch) {
   const topics = Array.isArray(meta.topics) ? meta.topics : [];
   const category = inferCategory(entry.category, topics, description);
 
+  const toolchain = Object.keys(parsed.toolchain || {}).length > 0 ? parsed.toolchain : undefined;
+  const upVersion = parsed.upVersion || "";
+
   return {
     name: pkgName,
     version,
@@ -335,6 +344,8 @@ export async function indexRepo(entry, fetchImpl = globalThis.fetch) {
     stars: typeof meta.stargazer_count === "number" ? meta.stargazer_count : (meta.stargazers_count || 0),
     updatedAt: (meta.pushed_at || meta.updated_at || new Date().toISOString()).slice(0, 10),
     defaultBranch: branch,
+    ...(upVersion ? { upVersion } : {}),
+    ...(toolchain ? { toolchain } : {}),
     dependencies: parsed.dependencies,
     installCmd: `up pkg add ${pkgName}`,
     directCmd: `up pkg add ${spec}`,
@@ -410,6 +421,7 @@ export async function main(opts = {}) {
 
   const indexDoc = {
     registry: "https://upkg.uplang.dev",
+    upToolchain: "0.3.0",
     generatedAt,
     count: indexed.length,
     packages: indexed,

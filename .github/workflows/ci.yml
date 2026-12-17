@@ -10,6 +10,10 @@ on:
 permissions:
   contents: read
 
+env:
+  UP_VERSION: "0.3.0"
+  UPTRANS_VERSION: "0.2.0"
+
 jobs:
   test:
     name: Test (${{ matrix.os }})
@@ -27,19 +31,40 @@ jobs:
           cache: "npm"
           cache-dependency-path: "package-lock.json"
 
+      - name: Install up v0.3.0 toolchain
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.local"
+          ARCH="$(uname -m)"
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            ASSET="up-v${UP_VERSION}-linux-x86_64.tar.gz"
+          elif [ "$ARCH" = "arm64" ] || [ "$ARCH" = "aarch64" ]; then
+            ASSET="up-v${UP_VERSION}-darwin-arm64.tar.gz"
+          else
+            ASSET="up-v${UP_VERSION}-darwin-x86_64.tar.gz"
+          fi
+          curl -fsSL "https://github.com/KennethanCeyer/up/releases/download/v${UP_VERSION}/${ASSET}" \
+            | tar -xz -C "$HOME/.local"
+          chmod +x "$HOME/.local/bin/up"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/up" --version | grep -F "up ${UP_VERSION}"
+
       - name: Install dependencies
         run: npm ci
 
       - name: Enforce 100% docstring coverage
         run: npm run docs:check
 
-      - name: Run unit, nested scenario & catalog tests (>= 95% coverage gate)
+      - name: Run unit, nested scenario, up v0.3.0 interop & catalog tests (>= 95% coverage gate)
         run: npm run test:coverage
 
       - name: Verify static build & preview routes (Linux)
         if: runner.os == 'Linux'
         run: |
-          npm run build
+          curl -fsSL "https://github.com/KennethanCeyer/uptrans/releases/download/v${UPTRANS_VERSION}/uptrans-linux-x86_64" \
+            -o "$HOME/.local/bin/uptrans"
+          chmod +x "$HOME/.local/bin/uptrans"
+          UPTRANS_BIN="$HOME/.local/bin/uptrans" npm run build
           test -f dist/index.html
           test -f dist/docs/index.html
           test -f dist/benchmarks/index.html

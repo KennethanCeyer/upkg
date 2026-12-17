@@ -1,11 +1,21 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 
 import { ContentStore, directoryByteSize, hashBytes, hashDirectory, verifyIntegrity } from "../lib/integrity.mjs";
-import { diffLockfiles, emptyLockfile, parseLockfile, readLockfile, renderLockfile, writeLockfile } from "../lib/lockfile.mjs";
+import {
+  diffLockfiles,
+  emptyLockfile,
+  lockfilesEquivalent,
+  parseLockfile,
+  readLockfile,
+  renderLockfile,
+  writeLockfile,
+} from "../lib/lockfile.mjs";
+import { checkProject } from "../lib/operations.mjs";
 import {
   canonicalRemoteBase,
   computeManifestHash,
@@ -80,11 +90,16 @@ test("parseManifest and serializeManifest round-trip full manifests including wo
     "[package]",
     'name = "mega-app"',
     'version = "1.2.0"',
+    'edition = "2026"',
     'description = "Full-featured app"',
     'license = "Apache-2.0"',
     'homepage = "https://example.dev"',
+    'repository = "https://github.com/acme/mega-app"',
     'entry = "src/main.up"',
-    'up_version = ">=0.2.0"',
+    'up_version = ">=0.3.0"',
+    "",
+    "[toolchain]",
+    'up = "0.3.0"',
     "",
     "[workspace]",
     "members = [",
@@ -126,6 +141,9 @@ test("parseManifest and serializeManifest round-trip full manifests including wo
 
   const parsed = parseManifest(raw);
   assert.equal(parsed.package.name, "mega-app");
+  assert.equal(parsed.package.edition, "2026");
+  assert.equal(parsed.package.repository, "https://github.com/acme/mega-app");
+  assert.deepEqual(parsed.toolchain, { up: "0.3.0" });
   assert.equal(parsed.resolution.strategy, "mvs");
   assert.equal(parsed.resolution.strict_peers, true);
   assert.equal(parsed.resolution.allow_prerelease, true);
@@ -330,6 +348,108 @@ test("Lockfile v2/v3 parsing, round-trip rendering, and diffLockfiles track ever
     const reread = readLockfile(tmp);
     assert.equal(reread.exists, true);
     assert.equal(reread.packages.length, 3);
+
+    // lockfilesEquivalent covers structural equality and mismatch detection
+    assert.equal(lockfilesEquivalent(emptyLockfile(), reread), false);
+    assert.equal(lockfilesEquivalent(reread, reread), true);
+    assert.equal(lockfilesEquivalent({ ...reread, strategy: "highest" }, reread), false);
+    assert.equal(lockfilesEquivalent({ ...reread, manifestHash: "sha256:" + "f".repeat(64) }, reread), false);
+    assert.equal(lockfilesEquivalent({ ...reread, overrides: {} }, reread), false);
+    assert.equal(lockfilesEquivalent({ ...reread, root: { ...reread.root, dependencies: {} } }, reread), false);
+    assert.equal(lockfilesEquivalent({ ...reread, packages: reread.packages.slice(0, 1) }, reread), false);
+    assert.equal(
+      lockfilesEquivalent(
+        { ...reread, packages: [{ ...reread.packages[0], version: "9.9.9" }, ...reread.packages.slice(1)] },
+        reread
+      ),
+      false
+    );
+    assert.equal(
+      lockfilesEquivalent(
+        {
+          ...reread,
+          packages: [{ ...reread.packages[0], dependencies: { extra: "github.com/org/x@v1.0.0" } }, ...reread.packages.slice(1)],
+        },
+        reread
+      ),
+      false
+    );
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("up v0.3.0 [toolchain] up = '0.3.0' and Lockfile v3 interoperability", async (t) => {
+  let upVer = "";
+  try {
+    upVer = execFileSync("up", ["--version"], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+  } catch {
+    t.skip("up CLI not found on PATH");
+    return;
+  }
+  if (!upVer.includes("0.3.0")) {
+    t.skip(`expected up 0.3.0 on PATH, found '${upVer}'`);
+    return;
+  }
+
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "upkg-up030-interop-"));
+  try {
+    const libDir = path.join(tmp, "liba");
+    const appDir = path.join(tmp, "app");
+    const cacheDir = path.join(tmp, "cache");
+    fs.mkdirSync(path.join(libDir, "src"), { recursive: true });
+    fs.mkdirSync(path.join(appDir, "src"), { recursive: true });
+
+    fs.writeFileSync(
+      path.join(libDir, "upkg.toml"),
+      '[package]\nname = "liba"\nversion = "0.3.0"\n\n[toolchain]\nup = "0.3.0"\n',
+      "utf8"
+    );
+    fs.writeFileSync(path.join(libDir, "src/mod.up"), "export func answer() -> int { return 42 }\n", "utf8");
+
+    fs.writeFileSync(
+      path.join(appDir, "upkg.toml"),
+      [
+        "[package]",
+        'name = "app"',
+        'version = "0.1.0"',
+        "",
+        "[toolchain]",
+        'up = "0.3.0"',
+        "",
+        "[dependencies]",
+        'liba = "../liba"',
+        "",
+      ].join("\n"),
+      "utf8"
+    );
+
+    // 1. up 0.3.0 resolves [toolchain] up = "0.3.0" from upkg.toml
+    const envJson = JSON.parse(
+      execFileSync("up", ["env", "--json"], { cwd: appDir, encoding: "utf8", env: { ...process.env, UP_PKG_DIR: cacheDir } })
+    );
+    assert.equal(envJson.activeVersion, "0.3.0");
+    assert.equal(envJson.source, "toml:upkg.toml");
+
+    // 2. up 0.3.0 writes Lockfile v3 and verifies it frozen
+    execFileSync("up", ["pkg", "install"], { cwd: appDir, env: { ...process.env, UP_PKG_DIR: cacheDir } });
+    execFileSync("up", ["pkg", "check"], { cwd: appDir, env: { ...process.env, UP_PKG_DIR: cacheDir } });
+
+    // 3. upkg CLI computes identical manifest_hash and passes offline frozen check on up 0.3.0's up.lock
+    const upLock = readLockfile(appDir);
+    assert.equal(upLock.version, 3);
+    const parsedApp = readManifest(appDir);
+    assert.equal(parsedApp.toolchain.up, "0.3.0");
+    assert.equal(upLock.manifestHash, computeManifestHash(parsedApp));
+
+    const checkRes = await checkProject(appDir, { cacheRoot: cacheDir });
+    assert.equal(checkRes.lock.packages.length, 1);
+    assert.equal(checkRes.wroteLockfile, false);
+
+    // 4. Round-trip writeManifest preserves [toolchain] up = "0.3.0" and does not break up pkg check
+    writeManifest(appDir, parsedApp);
+    assert.match(fs.readFileSync(path.join(appDir, "upkg.toml"), "utf8"), /\[toolchain\]\nup = "0\.3\.0"/);
+    execFileSync("up", ["pkg", "check"], { cwd: appDir, env: { ...process.env, UP_PKG_DIR: cacheDir } });
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

@@ -11,7 +11,7 @@
   "repoName": "upterm",
   "homepage": "https://upterm.uplang.dev",
   "repositoryUrl": "https://github.com/KennethanCeyer/upterm",
-  "description": "Cross-platform minimalist terminal emulator with split panes, 88 themes, inline media, native IME, and a built-in local LLM assistant",
+  "description": "Minimalist cross-platform GPU terminal emulator written in up",
   "license": "Apache-2.0",
   "category": "CLI",
   "topics": [
@@ -27,6 +27,10 @@
   "stars": 0,
   "updatedAt": "2026-12-17",
   "defaultBranch": "main",
+  "upVersion": "0.3.0",
+  "toolchain": {
+    "up": "0.3.0"
+  },
   "dependencies": [
     {
       "name": "upkit",
@@ -35,5 +39,5 @@
   ],
   "installCmd": "up pkg add upterm",
   "directCmd": "up pkg add github.com/KennethanCeyer/upterm@v0.1.0",
-  "indexedAt": "2026-12-17T05:29:10.818Z"
+  "indexedAt": "2026-12-17T11:03:21.423Z"
 }

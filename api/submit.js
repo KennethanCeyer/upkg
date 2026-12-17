@@ -82,7 +82,7 @@ export default async function handler(req, res, deps = {}) {
 
   const ghHeaders = {
     Accept: "application/vnd.github+json",
-    "User-Agent": "upkg-submit/0.1.0 (+https://upkg.uplang.dev)",
+    "User-Agent": "upkg-submit/0.3.0 (+https://upkg.uplang.dev)",
   };
   if (token) {
     ghHeaders.Authorization = `Bearer ${token}`;
@@ -102,7 +102,7 @@ export default async function handler(req, res, deps = {}) {
 
   const branch = meta.default_branch || "main";
   const tomlResp = await fetchImpl(`https://raw.githubusercontent.com/${repo}/${branch}/upkg.toml`, {
-    headers: { "User-Agent": "upkg-submit/0.1.0" },
+    headers: { "User-Agent": "upkg-submit/0.3.0" },
   });
   if (!tomlResp.ok) {
     return res.status(400).json({
@@ -120,7 +120,7 @@ export default async function handler(req, res, deps = {}) {
           Accept: "application/vnd.github+json",
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
-          "User-Agent": "upkg-submit/0.1.0",
+          "User-Agent": "upkg-submit/0.3.0",
         },
         body: JSON.stringify({ ref: "main", inputs: { repo, category } }),
       }

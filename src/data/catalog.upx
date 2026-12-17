@@ -9,8 +9,8 @@ export const PACKAGES = [
         "versions": [
             "v0.1.0"
         ],
-        "tag": "player-v0.1.2",
-        "spec": "github.com/KennethanCeyer/termrec@player-v0.1.2",
+        "tag": "player-v0.1.3",
+        "spec": "github.com/KennethanCeyer/termrec@player-v0.1.3",
         "repo": "github.com/KennethanCeyer/termrec",
         "owner": "KennethanCeyer",
         "repoName": "termrec",
@@ -33,9 +33,13 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-17",
         "defaultBranch": "main",
+        "upVersion": "0.3.0",
+        "toolchain": {
+            "up": "0.3.0"
+        },
         "dependencies": [],
         "installCmd": "up pkg add termrec",
-        "directCmd": "up pkg add github.com/KennethanCeyer/termrec@player-v0.1.2"
+        "directCmd": "up pkg add github.com/KennethanCeyer/termrec@player-v0.1.3"
     },
     {
         "name": "up.audio",
@@ -261,6 +265,10 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-17",
         "defaultBranch": "main",
+        "upVersion": "0.3.0",
+        "toolchain": {
+            "up": "0.3.0"
+        },
         "dependencies": [
             {
                 "name": "uplift",
@@ -283,7 +291,7 @@ export const PACKAGES = [
         "repoName": "upkit",
         "homepage": "https://upkit.uplang.dev",
         "repositoryUrl": "https://github.com/KennethanCeyer/upkit",
-        "description": "Cross-platform native desktop GUI toolkit for Windows, Linux, and macOS written in up with reactive state and OS-native windows",
+        "description": "Cross-platform native desktop GUI toolkit for up",
         "license": "Apache-2.0",
         "category": "GUI",
         "topics": [
@@ -299,6 +307,10 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-17",
         "defaultBranch": "main",
+        "upVersion": "0.3.0",
+        "toolchain": {
+            "up": "0.3.0"
+        },
         "dependencies": [],
         "installCmd": "up pkg add upkit",
         "directCmd": "up pkg add github.com/KennethanCeyer/upkit@v0.1.0"
@@ -332,6 +344,10 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-17",
         "defaultBranch": "main",
+        "upVersion": "0.3.0",
+        "toolchain": {
+            "up": "0.3.0"
+        },
         "dependencies": [],
         "installCmd": "up pkg add uplift",
         "directCmd": "up pkg add github.com/KennethanCeyer/uplift@v0.1.0"
@@ -389,6 +405,10 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-17",
         "defaultBranch": "main",
+        "upVersion": "0.3.0",
+        "toolchain": {
+            "up": "0.3.0"
+        },
         "dependencies": [
             {
                 "name": "upcom",
@@ -415,7 +435,7 @@ export const PACKAGES = [
         "repoName": "upterm",
         "homepage": "https://upterm.uplang.dev",
         "repositoryUrl": "https://github.com/KennethanCeyer/upterm",
-        "description": "Cross-platform minimalist terminal emulator with split panes, 88 themes, inline media, native IME, and a built-in local LLM assistant",
+        "description": "Minimalist cross-platform GPU terminal emulator written in up",
         "license": "Apache-2.0",
         "category": "CLI",
         "topics": [
@@ -431,6 +451,10 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-17",
         "defaultBranch": "main",
+        "upVersion": "0.3.0",
+        "toolchain": {
+            "up": "0.3.0"
+        },
         "dependencies": [
             {
                 "name": "upkit",
@@ -442,12 +466,13 @@ export const PACKAGES = [
     },
     {
         "name": "uptrans",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "versions": [
+            "v0.2.0",
             "v0.1.0"
         ],
-        "tag": "v0.1.0",
-        "spec": "github.com/KennethanCeyer/uptrans@v0.1.0",
+        "tag": "v0.2.0",
+        "spec": "github.com/KennethanCeyer/uptrans@v0.2.0",
         "repo": "github.com/KennethanCeyer/uptrans",
         "owner": "KennethanCeyer",
         "repoName": "uptrans",
@@ -460,6 +485,10 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-17",
         "defaultBranch": "main",
+        "upVersion": "0.3.0",
+        "toolchain": {
+            "up": "0.3.0"
+        },
         "dependencies": [
             {
                 "name": "up",
@@ -471,7 +500,7 @@ export const PACKAGES = [
             }
         ],
         "installCmd": "up pkg add uptrans",
-        "directCmd": "up pkg add github.com/KennethanCeyer/uptrans@v0.1.0"
+        "directCmd": "up pkg add github.com/KennethanCeyer/uptrans@v0.2.0"
     },
     {
         "name": "upx",
@@ -491,8 +520,12 @@ export const PACKAGES = [
         "category": "Runtime",
         "topics": [],
         "stars": 0,
-        "updatedAt": "2026-12-16",
+        "updatedAt": "2026-12-17",
         "defaultBranch": "main",
+        "upVersion": "0.3.0",
+        "toolchain": {
+            "up": "0.3.0"
+        },
         "dependencies": [
             {
                 "name": "up",
@@ -504,8 +537,10 @@ export const PACKAGES = [
     },
     {
         "name": "wrapup",
-        "version": "0.2.4",
+        "version": "0.2.6",
         "versions": [
+            "v0.2.6",
+            "v0.2.5",
             "v0.2.4",
             "v0.2.3",
             "v0.2.2",
@@ -514,8 +549,8 @@ export const PACKAGES = [
             "v0.1.1",
             "v0.1.0"
         ],
-        "tag": "v0.2.4",
-        "spec": "github.com/KennethanCeyer/wrapup@v0.2.4",
+        "tag": "v0.2.6",
+        "spec": "github.com/KennethanCeyer/wrapup@v0.2.6",
         "repo": "github.com/KennethanCeyer/wrapup",
         "owner": "KennethanCeyer",
         "repoName": "wrapup",
@@ -540,9 +575,13 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-17",
         "defaultBranch": "main",
+        "upVersion": "0.3.0",
+        "toolchain": {
+            "up": "0.3.0"
+        },
         "dependencies": [],
         "installCmd": "up pkg add wrapup",
-        "directCmd": "up pkg add github.com/KennethanCeyer/wrapup@v0.2.4"
+        "directCmd": "up pkg add github.com/KennethanCeyer/wrapup@v0.2.6"
     }
 ]
 

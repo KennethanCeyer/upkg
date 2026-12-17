@@ -75,6 +75,10 @@ export func PackagePage({ name, navigate }) {
                         <span className="pkg-meta-key">Version</span>
                         <span className="pkg-meta-val tnum">{pkg.version}</span>
                     </div>
+                    {pkg.upVersion && <div className="pkg-meta-row">
+                        <span className="pkg-meta-key">Toolchain</span>
+                        <span className="pkg-meta-val tnum">up {pkg.upVersion}</span>
+                    </div>}
                     <div className="pkg-meta-row">
                         <span className="pkg-meta-key">Git Ref</span>
                         <span className="pkg-meta-val tnum">{pkg.tag}</span>

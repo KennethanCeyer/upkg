@@ -11,7 +11,7 @@
   "repoName": "upkit",
   "homepage": "https://upkit.uplang.dev",
   "repositoryUrl": "https://github.com/KennethanCeyer/upkit",
-  "description": "Cross-platform native desktop GUI toolkit for Windows, Linux, and macOS written in up with reactive state and OS-native windows",
+  "description": "Cross-platform native desktop GUI toolkit for up",
   "license": "Apache-2.0",
   "category": "GUI",
   "topics": [
@@ -27,8 +27,12 @@
   "stars": 0,
   "updatedAt": "2026-12-17",
   "defaultBranch": "main",
+  "upVersion": "0.3.0",
+  "toolchain": {
+    "up": "0.3.0"
+  },
   "dependencies": [],
   "installCmd": "up pkg add upkit",
   "directCmd": "up pkg add github.com/KennethanCeyer/upkit@v0.1.0",
-  "indexedAt": "2026-12-17T05:29:10.818Z"
+  "indexedAt": "2026-12-17T11:03:21.423Z"
 }

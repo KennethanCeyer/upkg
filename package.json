@@ -1,6 +1,6 @@
 {
   "name": "upkg-uplang-dev",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "Official upkg.uplang.dev sparse package registry and Lockfile v3 dependency manager for the up programming language.",

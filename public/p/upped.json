@@ -27,6 +27,10 @@
   "stars": 0,
   "updatedAt": "2026-12-17",
   "defaultBranch": "main",
+  "upVersion": "0.3.0",
+  "toolchain": {
+    "up": "0.3.0"
+  },
   "dependencies": [
     {
       "name": "upcom",
@@ -39,5 +43,5 @@
   ],
   "installCmd": "up pkg add upped",
   "directCmd": "up pkg add github.com/KennethanCeyer/upped@v0.1.0",
-  "indexedAt": "2026-12-17T05:29:10.818Z"
+  "indexedAt": "2026-12-17T11:03:21.423Z"
 }

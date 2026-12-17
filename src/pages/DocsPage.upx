@@ -9,45 +9,46 @@ export func DocsPage() {
         <div className="container" style={{ maxWidth: "860px" }}>
             <h1 className="section-title">CLI, Lockfile v3, and Sparse Index API</h1>
             <p className="section-lead">
-                <code>up pkg</code> (and the standalone <code>upkg</code> CLI) resolves short package names through static JSON files at <code>upkg.uplang.dev</code>, caches checkouts in a SHA-256 content-addressable store under <code>$UP_PKG_DIR</code>, and locks transitive graphs in Lockfile v3 (<code>up.lock</code>).
+                <code>up pkg</code> (built into the <code>up v0.3.0</code> toolchain) and the standalone <code>upkg</code> CLI resolve short package names through static JSON files at <code>upkg.uplang.dev</code>, preserve <code>[toolchain]</code> pins (<code>up = "0.3.0"</code>), cache checkouts in a SHA-256 content-addressable store under <code>$UP_PKG_DIR</code>, and lock transitive graphs in Lockfile v3 (<code>up.lock</code>).
             </p>
 
             <h2 style={{ fontSize: "20px", marginTop: "32px" }}>CLI Commands</h2>
             <CodeBlock
                 title="shell"
                 lang="bash"
-                code={`# Create a starter upkg.toml manifest (or workspace root)
-upkg init myapp
-upkg init --workspace
+                code={`# Create a starter upkg.toml manifest and pin the up v0.3.0 toolchain
+up pkg init myapp
+up pin --toml 0.3.0
+up pkg init --workspace
 
 # Search indexed packages from upkg.uplang.dev
-upkg search web
+up pkg search web
 
 # Add registry, Git, workspace, or local dependencies
-upkg add uplift@^0.1.0
-upkg add --dev testkit github.com/acme/testkit@^0.4.0
-upkg add --optional simd github.com/acme/simd@^1.0.0
-upkg add shared ../shared
+up pkg add uplift@^0.1.0
+up pkg add --dev testkit github.com/acme/testkit@^0.4.0
+up pkg add --optional simd github.com/acme/simd@^1.0.0
+up pkg add shared ../shared
 
 # Resolve transitive dependencies and write Lockfile v3 (up.lock)
-upkg install
-upkg install --mvs
-upkg lock --check
-upkg sync --frozen --offline
+up pkg install
+up pkg install --mvs
+up pkg lock --check
+up pkg sync --frozen --offline
 
 # Selective version updates and outdated reports
-upkg outdated --all
-upkg update uplift --patch --dry-run
-upkg update uplift --minor
-upkg update uplift --major --save
+up pkg outdated --all
+up pkg update uplift --patch --dry-run
+up pkg update uplift --minor
+up pkg update uplift --major --save
 
 # Inspect, explain, audit, and tidy the dependency graph
-upkg tree --duplicates
-upkg why common
-upkg audit --strict
-upkg check
-upkg tidy
-upkg cache verify`}
+up pkg tree --duplicates
+up pkg why common
+up pkg audit --strict
+up pkg check
+up pkg tidy
+up pkg cache verify`}
             />
 
             <h2 style={{ fontSize: "20px", marginTop: "32px" }}>Resolution and Multi-Version Isolation</h2>

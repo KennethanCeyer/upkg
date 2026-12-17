@@ -40,13 +40,17 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, "..");
 
-test("parseUpkgToml handles LF and CRLF line endings, comments, and dependencies", () => {
+test("parseUpkgToml handles LF and CRLF line endings, comments, [toolchain], and dependencies", () => {
   const toml = [
     "[package]",
     'name = "up.num" # inline comment',
     "version = '0.2.1'",
     'description = "Numerical arrays"',
     'license = "Apache-2.0"',
+    'up_version = ">=0.3.0"',
+    "",
+    "[toolchain]",
+    'up = "0.3.0"',
     "",
     "[dependencies]",
     'uplift = "github.com/KennethanCeyer/uplift@^0.1.0"',
@@ -58,6 +62,8 @@ test("parseUpkgToml handles LF and CRLF line endings, comments, and dependencies
   assert.equal(parsed.version, "0.2.1");
   assert.equal(parsed.description, "Numerical arrays");
   assert.equal(parsed.license, "Apache-2.0");
+  assert.equal(parsed.upVersion, "0.3.0");
+  assert.deepEqual(parsed.toolchain, { up: "0.3.0" });
   assert.deepEqual(parsed.dependencies, [
     { name: "uplift", spec: "github.com/KennethanCeyer/uplift@^0.1.0" },
     { name: "up.ml", spec: "github.com/KennethanCeyer/up.ml@v0.1.0" },
@@ -159,14 +165,15 @@ test("SEO helpers escape attributes and build breadcrumbs for dotted package rou
   assert.match(html, /<main>ok<\/main>/);
 });
 
-test("getDefaultDownloadUrl returns linux/x64 URL and empty string for darwin/arm64", () => {
+test("getDefaultDownloadUrl returns uptrans v0.2.0 URLs for linux/x64 and darwin/arm64, and empty string for darwin/x64", () => {
   const prev1 = process.env.UPTRANS_DOWNLOAD_URL;
   const prev2 = process.env.UPX_DOWNLOAD_URL;
   delete process.env.UPTRANS_DOWNLOAD_URL;
   delete process.env.UPX_DOWNLOAD_URL;
   try {
-    assert.match(getDefaultDownloadUrl("linux", "x64"), /uptrans-linux-x86_64$/);
-    assert.equal(getDefaultDownloadUrl("darwin", "arm64"), "");
+    assert.match(getDefaultDownloadUrl("linux", "x64"), /v0\.2\.0\/uptrans-linux-x86_64$/);
+    assert.match(getDefaultDownloadUrl("darwin", "arm64"), /v0\.2\.0\/uptrans-darwin-aarch64$/);
+    assert.equal(getDefaultDownloadUrl("darwin", "x64"), "");
   } finally {
     if (prev1 !== undefined) process.env.UPTRANS_DOWNLOAD_URL = prev1;
     if (prev2 !== undefined) process.env.UPX_DOWNLOAD_URL = prev2;
@@ -707,7 +714,7 @@ test("scripts/build.mjs resolves binaries, injects SEO for all route types, buil
     );
 
     await assert.rejects(
-      () => resolveUpxBinary({ candidates: [path.join(tmp, "missing")], platform: "darwin", arch: "arm64" }),
+      () => resolveUpxBinary({ candidates: [path.join(tmp, "missing")], platform: "darwin", arch: "x64" }),
       /not found/
     );
 

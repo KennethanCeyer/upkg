@@ -76,6 +76,9 @@ function gitInitRelease(repoDir, tag, toml, modCode) {
     execFileSync("git", ["init", "-q"], { cwd: repoDir });
     execFileSync("git", ["config", "user.email", "ci@upkg.dev"], { cwd: repoDir });
     execFileSync("git", ["config", "user.name", "upkg-ci"], { cwd: repoDir });
+    execFileSync("git", ["config", "commit.gpgsign", "false"], { cwd: repoDir });
+    execFileSync("git", ["config", "tag.gpgsign", "false"], { cwd: repoDir });
+    execFileSync("git", ["config", "tag.forceSignAnnotated", "false"], { cwd: repoDir });
   }
   fs.writeFileSync(path.join(repoDir, "upkg.toml"), toml, "utf8");
   fs.mkdirSync(path.join(repoDir, "src"), { recursive: true });

@@ -1,6 +1,6 @@
 # CLI Command Reference
 
-`up pkg` (built into the [`up`](https://github.com/KennethanCeyer/up) toolchain) and the standalone `upkg` CLI (`bin/upkg.mjs`) implement the `upkg` dependency management workflow.
+`up pkg` (built into the [`up` v0.3.0](https://github.com/KennethanCeyer/up/releases/tag/v0.3.0) toolchain) and the standalone `upkg` CLI (`bin/upkg.mjs`) implement the `upkg` Lockfile v3 dependency management workflow with identical `manifest_hash` and SHA-256 integrity verification.
 
 ## Commands
 
@@ -98,8 +98,12 @@ upkg cache prune
 [package]
 name = "myapp"
 version = "0.1.0"
+edition = "2026"
 description = "HTTP service written in up"
 license = "Apache-2.0"
+
+[toolchain]
+up = "0.3.0"
 
 [workspace]
 members = ["packages/*"]

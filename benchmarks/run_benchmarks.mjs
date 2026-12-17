@@ -193,7 +193,7 @@ function detectTools() {
     if (ver) tools["upkg (-O3)"] = { bin: upBin, version: `${ver.split("\n")[0]} (-O3 native)`, envPath: mergedPath };
   }
 
-  tools["upkg (v3 CLI)"] = { bin: process.execPath, version: "0.2.0 (Lockfile v3 + CAS)", envPath: mergedPath };
+  tools["upkg (v3 CLI)"] = { bin: process.execPath, version: "0.3.0 (Lockfile v3 + CAS)", envPath: mergedPath };
 
   const probes = [
     ["pnpm", ["pnpm", "--version"]],

@@ -30,7 +30,7 @@ import {
 const __filename = fileURLToPath(import.meta.url);
 
 /** Current CLI version matching `package.json`. */
-export const CLI_VERSION = "0.2.0";
+export const CLI_VERSION = "0.3.0";
 
 /**
  * Format usage help text for `upkg`.
