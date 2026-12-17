@@ -75,6 +75,10 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-17",
         "defaultBranch": "main",
+        "upVersion": "0.3.0",
+        "toolchain": {
+            "up": "0.3.0"
+        },
         "dependencies": [],
         "installCmd": "up pkg add up.audio",
         "directCmd": "up pkg add github.com/KennethanCeyer/up.audio@v0.1.0"
@@ -99,6 +103,10 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-17",
         "defaultBranch": "main",
+        "upVersion": "0.3.0",
+        "toolchain": {
+            "up": "0.3.0"
+        },
         "dependencies": [],
         "installCmd": "up pkg add up.data",
         "directCmd": "up pkg add github.com/KennethanCeyer/up.data@v0.1.0"
@@ -138,6 +146,10 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-17",
         "defaultBranch": "main",
+        "upVersion": "0.3.0",
+        "toolchain": {
+            "up": "0.3.0"
+        },
         "dependencies": [],
         "installCmd": "up pkg add up.image",
         "directCmd": "up pkg add github.com/KennethanCeyer/up.image@v0.1.0"
@@ -173,6 +185,10 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-17",
         "defaultBranch": "main",
+        "upVersion": "0.3.0",
+        "toolchain": {
+            "up": "0.3.0"
+        },
         "dependencies": [],
         "installCmd": "up pkg add up.ml",
         "directCmd": "up pkg add github.com/KennethanCeyer/up.ml@v0.1.0"
@@ -208,6 +224,10 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-17",
         "defaultBranch": "main",
+        "upVersion": "0.3.0",
+        "toolchain": {
+            "up": "0.3.0"
+        },
         "dependencies": [],
         "installCmd": "up pkg add up.num",
         "directCmd": "up pkg add github.com/KennethanCeyer/up.num@v0.1.0"
@@ -232,6 +252,10 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-17",
         "defaultBranch": "main",
+        "upVersion": "0.3.0",
+        "toolchain": {
+            "up": "0.3.0"
+        },
         "dependencies": [],
         "installCmd": "up pkg add up.plot",
         "directCmd": "up pkg add github.com/KennethanCeyer/up.plot@v0.1.0"
@@ -372,6 +396,10 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-17",
         "defaultBranch": "main",
+        "upVersion": "0.3.0",
+        "toolchain": {
+            "up": "0.3.0"
+        },
         "dependencies": [],
         "installCmd": "up pkg add upnote",
         "directCmd": "up pkg add github.com/KennethanCeyer/upnote@v0.1.0"
@@ -537,8 +565,9 @@ export const PACKAGES = [
     },
     {
         "name": "wrapup",
-        "version": "0.2.6",
+        "version": "0.2.7",
         "versions": [
+            "v0.2.7",
             "v0.2.6",
             "v0.2.5",
             "v0.2.4",
@@ -549,8 +578,8 @@ export const PACKAGES = [
             "v0.1.1",
             "v0.1.0"
         ],
-        "tag": "v0.2.6",
-        "spec": "github.com/KennethanCeyer/wrapup@v0.2.6",
+        "tag": "v0.2.7",
+        "spec": "github.com/KennethanCeyer/wrapup@v0.2.7",
         "repo": "github.com/KennethanCeyer/wrapup",
         "owner": "KennethanCeyer",
         "repoName": "wrapup",
@@ -581,7 +610,7 @@ export const PACKAGES = [
         },
         "dependencies": [],
         "installCmd": "up pkg add wrapup",
-        "directCmd": "up pkg add github.com/KennethanCeyer/wrapup@v0.2.6"
+        "directCmd": "up pkg add github.com/KennethanCeyer/wrapup@v0.2.7"
     }
 ]
 

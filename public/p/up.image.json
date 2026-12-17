@@ -33,8 +33,12 @@
   "stars": 0,
   "updatedAt": "2026-12-17",
   "defaultBranch": "main",
+  "upVersion": "0.3.0",
+  "toolchain": {
+    "up": "0.3.0"
+  },
   "dependencies": [],
   "installCmd": "up pkg add up.image",
   "directCmd": "up pkg add github.com/KennethanCeyer/up.image@v0.1.0",
-  "indexedAt": "2026-12-17T11:07:47.900Z"
+  "indexedAt": "2026-12-17T12:46:04.969Z"
 }
