@@ -1,10 +1,13 @@
 /**
  * @fileoverview Vercel Hobby serverless endpoint for `POST /api/submit`.
- * Validates that a submitted GitHub repository is public and contains `upkg.toml`,
- * then dispatches the GitHub Actions indexer workflow or returns a pre-filled registration issue URL.
+ * Strictly validates submitted payloads against injection, traversal, and prototype pollution,
+ * confirms the target GitHub repository is public and contains `upkg.toml`, and dispatches
+ * the GitHub Actions indexer workflow or returns a pre-filled registration issue URL.
  */
 
-const REPO_RE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+const REPO_RE = /^[A-Za-z0-9](?:[A-Za-z0-9_.-]*[A-Za-z0-9])?\/[A-Za-z0-9](?:[A-Za-z0-9_.-]*[A-Za-z0-9])?$/;
+const MAX_BODY_BYTES = 16 * 1024;
+const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 const ALLOWED_CATEGORIES = new Set([
   "",
   "Web",
@@ -39,6 +42,34 @@ export function normalizeRepo(input) {
 }
 
 /**
+ * Validate whether a parsed JSON body is a safe plain object free of prototype-pollution keys.
+ *
+ * @param {unknown} obj - Candidate request body.
+ * @returns {boolean} `true` when `obj` is a plain object with safe keys.
+ */
+export function isSafePayloadObject(obj) {
+  if (!obj || typeof obj !== "object" || Array.isArray(obj)) return false;
+  for (const key of Object.keys(obj)) {
+    if (FORBIDDEN_KEYS.has(key)) return false;
+  }
+  return true;
+}
+
+/**
+ * Validate that a normalized `owner/repo` slug contains no path traversal, control characters,
+ * or malformed dot segments.
+ *
+ * @param {string} repo - Normalized repository slug.
+ * @returns {boolean} `true` if `repo` is safe and syntactically valid.
+ */
+export function isSafeRepoSlug(repo) {
+  if (!repo || repo.length > 140) return false;
+  if (/[\x00-\x1f\x7f<>'"`\\]/.test(repo)) return false;
+  if (repo.includes("..")) return false;
+  return REPO_RE.test(repo);
+}
+
+/**
  * Handle `POST /api/submit` and `OPTIONS` preflight requests for package submission.
  *
  * @param {{method?: string, body?: string | {repo?: string, category?: string}}} req - Incoming HTTP request.
@@ -63,17 +94,29 @@ export default async function handler(req, res, deps = {}) {
 
   let body = req.body;
   if (typeof body === "string") {
+    if (Buffer.byteLength(body, "utf8") > MAX_BODY_BYTES) {
+      return res.status(413).json({ ok: false, error: "Request body too large" });
+    }
     try {
       body = JSON.parse(body);
     } catch {
       return res.status(400).json({ ok: false, error: "Invalid JSON body" });
     }
   }
+  if (!isSafePayloadObject(body)) {
+    return res.status(400).json({ ok: false, error: "Request body must be a plain JSON object" });
+  }
+  if (typeof body.repo !== "string") {
+    return res.status(400).json({
+      ok: false,
+      error: "Enter a GitHub repository in owner/repo or https://github.com/owner/repo format.",
+    });
+  }
 
-  const repo = normalizeRepo(body && body.repo);
-  const category = String((body && body.category) || "").trim();
+  const repo = normalizeRepo(body.repo);
+  const category = typeof body.category === "string" ? body.category.trim() : "";
 
-  if (!REPO_RE.test(repo)) {
+  if (!isSafeRepoSlug(repo)) {
     return res.status(400).json({
       ok: false,
       error: "Enter a GitHub repository in owner/repo or https://github.com/owner/repo format.",

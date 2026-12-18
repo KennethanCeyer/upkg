@@ -11,6 +11,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+import { verifyCatalogSync } from "./verify-catalog-sync.mjs";
 import { verifyEntities } from "./verify-entities.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -373,6 +374,14 @@ export async function main(opts = {}) {
   const distDir = path.join(rootDir, "dist");
   const ssrDir = path.join(rootDir, ".ssr");
   const execImpl = opts.execImpl || execFileSync;
+
+  if (fs.existsSync(path.join(rootDir, "registry.json")) && fs.existsSync(path.join(rootDir, "src/data/catalog.upx"))) {
+    const syncReport = verifyCatalogSync({ rootDir });
+    if (!syncReport.ok) {
+      throw new Error(`Catalog synchronization check failed:\n  - ${syncReport.errors.join("\n  - ")}`);
+    }
+  }
+
   const upxBin = opts.resolveBinImpl ? await opts.resolveBinImpl() : await resolveUpxBinary({ cacheDir: path.join(rootDir, ".cache") });
 
   fs.rmSync(distDir, { recursive: true, force: true });
