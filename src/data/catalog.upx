@@ -33,9 +33,9 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-18",
         "defaultBranch": "main",
-        "upVersion": "0.3.0",
+        "upVersion": "0.4.1",
         "toolchain": {
-            "up": "0.3.0"
+            "up": "0.4.1"
         },
         "dependencies": [],
         "installCmd": "up pkg add termrec",
@@ -75,9 +75,9 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-18",
         "defaultBranch": "main",
-        "upVersion": "0.3.0",
+        "upVersion": "0.4.1",
         "toolchain": {
-            "up": "0.3.0"
+            "up": "0.4.1"
         },
         "dependencies": [],
         "installCmd": "up pkg add up.audio",
@@ -103,9 +103,9 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-18",
         "defaultBranch": "main",
-        "upVersion": "0.3.0",
+        "upVersion": "0.4.1",
         "toolchain": {
-            "up": "0.3.0"
+            "up": "0.4.1"
         },
         "dependencies": [],
         "installCmd": "up pkg add up.data",
@@ -146,9 +146,9 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-18",
         "defaultBranch": "main",
-        "upVersion": "0.3.0",
+        "upVersion": "0.4.1",
         "toolchain": {
-            "up": "0.3.0"
+            "up": "0.4.1"
         },
         "dependencies": [],
         "installCmd": "up pkg add up.image",
@@ -185,9 +185,9 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-18",
         "defaultBranch": "main",
-        "upVersion": "0.3.0",
+        "upVersion": "0.4.1",
         "toolchain": {
-            "up": "0.3.0"
+            "up": "0.4.1"
         },
         "dependencies": [],
         "installCmd": "up pkg add up.ml",
@@ -224,9 +224,9 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-18",
         "defaultBranch": "main",
-        "upVersion": "0.3.0",
+        "upVersion": "0.4.1",
         "toolchain": {
-            "up": "0.3.0"
+            "up": "0.4.1"
         },
         "dependencies": [],
         "installCmd": "up pkg add up.num",
@@ -252,9 +252,9 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-18",
         "defaultBranch": "main",
-        "upVersion": "0.3.0",
+        "upVersion": "0.4.1",
         "toolchain": {
-            "up": "0.3.0"
+            "up": "0.4.1"
         },
         "dependencies": [],
         "installCmd": "up pkg add up.plot",
@@ -289,9 +289,9 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-18",
         "defaultBranch": "main",
-        "upVersion": "0.3.0",
+        "upVersion": "0.4.1",
         "toolchain": {
-            "up": "0.3.0"
+            "up": "0.4.1"
         },
         "dependencies": [
             {
@@ -331,9 +331,9 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-18",
         "defaultBranch": "main",
-        "upVersion": "0.3.0",
+        "upVersion": "0.4.1",
         "toolchain": {
-            "up": "0.3.0"
+            "up": "0.4.1"
         },
         "dependencies": [],
         "installCmd": "up pkg add upkit",
@@ -368,9 +368,9 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-18",
         "defaultBranch": "main",
-        "upVersion": "0.3.0",
+        "upVersion": "0.4.1",
         "toolchain": {
-            "up": "0.3.0"
+            "up": "0.4.1"
         },
         "dependencies": [],
         "installCmd": "up pkg add uplift",
@@ -396,6 +396,10 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-18",
         "defaultBranch": "main",
+        "upVersion": "0.4.1",
+        "toolchain": {
+            "up": "0.4.1"
+        },
         "dependencies": [],
         "installCmd": "up pkg add upnote",
         "directCmd": "up pkg add github.com/KennethanCeyer/upnote@v0.1.0"
@@ -429,9 +433,9 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-18",
         "defaultBranch": "main",
-        "upVersion": "0.3.0",
+        "upVersion": "0.4.1",
         "toolchain": {
-            "up": "0.3.0"
+            "up": "0.4.1"
         },
         "dependencies": [
             {
@@ -475,9 +479,9 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-18",
         "defaultBranch": "main",
-        "upVersion": "0.3.0",
+        "upVersion": "0.4.1",
         "toolchain": {
-            "up": "0.3.0"
+            "up": "0.4.1"
         },
         "dependencies": [
             {
@@ -511,9 +515,9 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-18",
         "defaultBranch": "main",
-        "upVersion": "0.3.0",
+        "upVersion": "0.4.1",
         "toolchain": {
-            "up": "0.3.0"
+            "up": "0.4.1"
         },
         "dependencies": [
             {
@@ -548,9 +552,9 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-18",
         "defaultBranch": "main",
-        "upVersion": "0.3.0",
+        "upVersion": "0.4.1",
         "toolchain": {
-            "up": "0.3.0"
+            "up": "0.4.1"
         },
         "dependencies": [
             {
@@ -607,9 +611,9 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-18",
         "defaultBranch": "main",
-        "upVersion": "0.3.0",
+        "upVersion": "0.4.1",
         "toolchain": {
-            "up": "0.3.0"
+            "up": "0.4.1"
         },
         "dependencies": [],
         "installCmd": "up pkg add wrapup",

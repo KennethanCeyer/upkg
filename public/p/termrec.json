@@ -28,12 +28,12 @@
   "stars": 0,
   "updatedAt": "2026-12-18",
   "defaultBranch": "main",
-  "upVersion": "0.3.0",
+  "upVersion": "0.4.1",
   "toolchain": {
-    "up": "0.3.0"
+    "up": "0.4.1"
   },
   "dependencies": [],
   "installCmd": "up pkg add termrec",
   "directCmd": "up pkg add github.com/KennethanCeyer/termrec@player-v0.1.3",
-  "indexedAt": "2026-12-18T04:54:05.412Z"
+  "indexedAt": "2026-12-18T05:29:05.592Z"
 }

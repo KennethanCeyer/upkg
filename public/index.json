@@ -1,7 +1,7 @@
 {
   "registry": "https://upkg.uplang.dev",
-  "upToolchain": "0.3.0",
-  "generatedAt": "2026-12-18T04:54:05.412Z",
+  "upToolchain": "0.4.1",
+  "generatedAt": "2026-12-18T05:29:05.592Z",
   "count": 16,
   "packages": [
     {
@@ -34,9 +34,9 @@
       "stars": 0,
       "updatedAt": "2026-12-18",
       "defaultBranch": "main",
-      "upVersion": "0.3.0",
+      "upVersion": "0.4.1",
       "toolchain": {
-        "up": "0.3.0"
+        "up": "0.4.1"
       },
       "dependencies": [],
       "installCmd": "up pkg add termrec",
@@ -76,9 +76,9 @@
       "stars": 0,
       "updatedAt": "2026-12-18",
       "defaultBranch": "main",
-      "upVersion": "0.3.0",
+      "upVersion": "0.4.1",
       "toolchain": {
-        "up": "0.3.0"
+        "up": "0.4.1"
       },
       "dependencies": [],
       "installCmd": "up pkg add up.audio",
@@ -104,9 +104,9 @@
       "stars": 0,
       "updatedAt": "2026-12-18",
       "defaultBranch": "main",
-      "upVersion": "0.3.0",
+      "upVersion": "0.4.1",
       "toolchain": {
-        "up": "0.3.0"
+        "up": "0.4.1"
       },
       "dependencies": [],
       "installCmd": "up pkg add up.data",
@@ -147,9 +147,9 @@
       "stars": 0,
       "updatedAt": "2026-12-18",
       "defaultBranch": "main",
-      "upVersion": "0.3.0",
+      "upVersion": "0.4.1",
       "toolchain": {
-        "up": "0.3.0"
+        "up": "0.4.1"
       },
       "dependencies": [],
       "installCmd": "up pkg add up.image",
@@ -186,9 +186,9 @@
       "stars": 0,
       "updatedAt": "2026-12-18",
       "defaultBranch": "main",
-      "upVersion": "0.3.0",
+      "upVersion": "0.4.1",
       "toolchain": {
-        "up": "0.3.0"
+        "up": "0.4.1"
       },
       "dependencies": [],
       "installCmd": "up pkg add up.ml",
@@ -225,9 +225,9 @@
       "stars": 0,
       "updatedAt": "2026-12-18",
       "defaultBranch": "main",
-      "upVersion": "0.3.0",
+      "upVersion": "0.4.1",
       "toolchain": {
-        "up": "0.3.0"
+        "up": "0.4.1"
       },
       "dependencies": [],
       "installCmd": "up pkg add up.num",
@@ -253,9 +253,9 @@
       "stars": 0,
       "updatedAt": "2026-12-18",
       "defaultBranch": "main",
-      "upVersion": "0.3.0",
+      "upVersion": "0.4.1",
       "toolchain": {
-        "up": "0.3.0"
+        "up": "0.4.1"
       },
       "dependencies": [],
       "installCmd": "up pkg add up.plot",
@@ -290,9 +290,9 @@
       "stars": 0,
       "updatedAt": "2026-12-18",
       "defaultBranch": "main",
-      "upVersion": "0.3.0",
+      "upVersion": "0.4.1",
       "toolchain": {
-        "up": "0.3.0"
+        "up": "0.4.1"
       },
       "dependencies": [
         {
@@ -332,9 +332,9 @@
       "stars": 0,
       "updatedAt": "2026-12-18",
       "defaultBranch": "main",
-      "upVersion": "0.3.0",
+      "upVersion": "0.4.1",
       "toolchain": {
-        "up": "0.3.0"
+        "up": "0.4.1"
       },
       "dependencies": [],
       "installCmd": "up pkg add upkit",
@@ -369,9 +369,9 @@
       "stars": 0,
       "updatedAt": "2026-12-18",
       "defaultBranch": "main",
-      "upVersion": "0.3.0",
+      "upVersion": "0.4.1",
       "toolchain": {
-        "up": "0.3.0"
+        "up": "0.4.1"
       },
       "dependencies": [],
       "installCmd": "up pkg add uplift",
@@ -397,6 +397,10 @@
       "stars": 0,
       "updatedAt": "2026-12-18",
       "defaultBranch": "main",
+      "upVersion": "0.4.1",
+      "toolchain": {
+        "up": "0.4.1"
+      },
       "dependencies": [],
       "installCmd": "up pkg add upnote",
       "directCmd": "up pkg add github.com/KennethanCeyer/upnote@v0.1.0"
@@ -430,9 +434,9 @@
       "stars": 0,
       "updatedAt": "2026-12-18",
       "defaultBranch": "main",
-      "upVersion": "0.3.0",
+      "upVersion": "0.4.1",
       "toolchain": {
-        "up": "0.3.0"
+        "up": "0.4.1"
       },
       "dependencies": [
         {
@@ -476,9 +480,9 @@
       "stars": 0,
       "updatedAt": "2026-12-18",
       "defaultBranch": "main",
-      "upVersion": "0.3.0",
+      "upVersion": "0.4.1",
       "toolchain": {
-        "up": "0.3.0"
+        "up": "0.4.1"
       },
       "dependencies": [
         {
@@ -512,9 +516,9 @@
       "stars": 0,
       "updatedAt": "2026-12-18",
       "defaultBranch": "main",
-      "upVersion": "0.3.0",
+      "upVersion": "0.4.1",
       "toolchain": {
-        "up": "0.3.0"
+        "up": "0.4.1"
       },
       "dependencies": [
         {
@@ -549,9 +553,9 @@
       "stars": 0,
       "updatedAt": "2026-12-18",
       "defaultBranch": "main",
-      "upVersion": "0.3.0",
+      "upVersion": "0.4.1",
       "toolchain": {
-        "up": "0.3.0"
+        "up": "0.4.1"
       },
       "dependencies": [
         {
@@ -608,9 +612,9 @@
       "stars": 0,
       "updatedAt": "2026-12-18",
       "defaultBranch": "main",
-      "upVersion": "0.3.0",
+      "upVersion": "0.4.1",
       "toolchain": {
-        "up": "0.3.0"
+        "up": "0.4.1"
       },
       "dependencies": [],
       "installCmd": "up pkg add wrapup",
