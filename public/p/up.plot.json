@@ -25,5 +25,5 @@
   "dependencies": [],
   "installCmd": "up pkg add up.plot",
   "directCmd": "up pkg add github.com/KennethanCeyer/up.plot@v0.1.0",
-  "indexedAt": "2026-12-18T05:29:05.592Z"
+  "indexedAt": "2026-12-18T12:24:32.331Z"
 }

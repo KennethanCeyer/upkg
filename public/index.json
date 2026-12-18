@@ -1,7 +1,7 @@
 {
   "registry": "https://upkg.uplang.dev",
   "upToolchain": "0.4.1",
-  "generatedAt": "2026-12-18T05:29:05.592Z",
+  "generatedAt": "2026-12-18T12:24:32.331Z",
   "count": 16,
   "packages": [
     {
@@ -10,8 +10,8 @@
       "versions": [
         "v0.1.0"
       ],
-      "tag": "player-v0.1.3",
-      "spec": "github.com/KennethanCeyer/termrec@player-v0.1.3",
+      "tag": "player-v0.1.4",
+      "spec": "github.com/KennethanCeyer/termrec@player-v0.1.4",
       "repo": "github.com/KennethanCeyer/termrec",
       "owner": "KennethanCeyer",
       "repoName": "termrec",
@@ -40,7 +40,7 @@
       },
       "dependencies": [],
       "installCmd": "up pkg add termrec",
-      "directCmd": "up pkg add github.com/KennethanCeyer/termrec@player-v0.1.3"
+      "directCmd": "up pkg add github.com/KennethanCeyer/termrec@player-v0.1.4"
     },
     {
       "name": "up.audio",
@@ -568,8 +568,9 @@
     },
     {
       "name": "wrapup",
-      "version": "0.2.12",
+      "version": "0.2.13",
       "versions": [
+        "v0.2.13",
         "v0.2.12",
         "v0.2.11",
         "v0.2.10",
@@ -586,8 +587,8 @@
         "v0.1.1",
         "v0.1.0"
       ],
-      "tag": "v0.2.12",
-      "spec": "github.com/KennethanCeyer/wrapup@v0.2.12",
+      "tag": "v0.2.13",
+      "spec": "github.com/KennethanCeyer/wrapup@v0.2.13",
       "repo": "github.com/KennethanCeyer/wrapup",
       "owner": "KennethanCeyer",
       "repoName": "wrapup",
@@ -618,7 +619,7 @@
       },
       "dependencies": [],
       "installCmd": "up pkg add wrapup",
-      "directCmd": "up pkg add github.com/KennethanCeyer/wrapup@v0.2.12"
+      "directCmd": "up pkg add github.com/KennethanCeyer/wrapup@v0.2.13"
     }
   ]
 }
