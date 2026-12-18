@@ -196,7 +196,7 @@ export function writeBenchmarksDataModule(
     memoryGb: n2.memoryGb || 32,
     os: n2.os || data.environment?.platform || "linux/x64",
     zone: n2.zone || "us-central1-a",
-    upVersion: n2.upVersion || data.tools?.["upkg (-O3)"] || "up 0.3.0",
+    upVersion: n2.upVersion || data.tools?.["upkg (-O3)"] || "up 0.4.1",
     runUrl: n2.runUrl || data.environment?.runUrl || "https://github.com/KennethanCeyer/up/actions/workflows/bench-n2-gcp.yml",
     timestampUtc: n2.timestampUtc || data.generatedAt || "",
     warmupRuns: data.warmupRuns || 1,

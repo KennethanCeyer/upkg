@@ -6,21 +6,21 @@ export const BENCH_ENV = {
     "memoryGb": 31.3,
     "os": "Ubuntu 24.04.5 LTS (x86_64)",
     "zone": "us-central1-a",
-    "upVersion": "up 0.3.0",
-    "runUrl": "https://github.com/KennethanCeyer/up/actions/runs/50093874425",
-    "timestampUtc": "2026-12-17T15:55:09Z",
+    "upVersion": "up 0.4.0",
+    "runUrl": "https://github.com/KennethanCeyer/up/actions/runs/50183536057",
+    "timestampUtc": "2026-12-17T23:35:28Z",
     "warmupRuns": 1,
     "measuredRuns": 5,
     "coldRuns": 5,
-    "methodology": "All candidates resolve identical 60 package (4 tier, 170 edge) and 150 package (5 tier, 395 edge) multi-tier diamond/nested graphs against zero-latency local package registries with real archive extraction and cryptographic integrity verification: localhost HTTP sparse registry (.tar.gz + SHA-256 + CAS hardlinks) for upkg (-O3) and upkg (v3 CLI), localhost HTTP npm registry (.tgz) for pnpm/bun/npm, localhost HTTP sparse RFC 2789 registry (.crate) for cargo, local file:// GOPROXY (.zip) for go mod, and local wheelhouse (.whl) for uv (Python venvs hold one version per package name so uv resolves compatible intersecting ranges on the same 60- and 150-package DAGs). Warm cache installs preserve global stores while verifying/materializing locked packages. Warmup (>=1) + median of >=5 timed runs per scenario, plus child Peak RSS via /usr/bin/time."
+    "methodology": "All candidates resolve identical 60-package (4-tier, 170-edge) and 150-package (5-tier, 395-edge) multi-tier diamond/nested graphs against zero-latency local package registries with real archive extraction and cryptographic integrity verification: localhost HTTP sparse registry (.tar.gz + SHA-256 + CAS hardlinks) for upkg (-O3) and upkg (v3 CLI), localhost HTTP npm registry (.tgz) for pnpm/bun/npm, localhost HTTP sparse RFC 2789 registry (.crate) for cargo, local file:// GOPROXY (.zip) for go mod, and local wheelhouse (.whl) for uv (Python venvs hold one version per package name so uv resolves compatible intersecting ranges on the same 60- and 150-package DAGs). Warm cache installs preserve global stores while verifying/materializing locked packages. Warmup (>=1) + median of >=5 timed runs per scenario, plus child Peak RSS via /usr/bin/time."
 }
 
 export const BENCH_TOOLS = {
-    "upkg (-O3)": "up 0.3.0 (-O3 native)",
+    "upkg (-O3)": "up 0.4.0 (-O3 native)",
     "upkg (v3 CLI)": "0.3.0 (Lockfile v3 + CAS)",
     "pnpm": "12.29.0",
     "bun": "1.4.5",
-    "uv": "uv 0.13.17 (x86_64-unknown-linux-gnu)",
+    "uv": "uv 0.14.0 (x86_64-unknown-linux-gnu)",
     "npm": "11.21.3",
     "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
     "go mod": "go version go1.22.2 linux/amd64"
@@ -29,7 +29,7 @@ export const BENCH_TOOLS = {
 export const BENCH_SUITES = [
     {
         "id": "diamond60_warm",
-        "label": "60 Pkg Warm",
+        "label": "60-Pkg Warm",
         "title": "Warm Cache Install (60 packages, 4 tiers, 170 edges)",
         "unit": "ms",
         "lowerIsBetter": true,
@@ -37,57 +37,57 @@ export const BENCH_SUITES = [
         "rows": [
             {
                 "lang": "upkg (-O3)",
-                "value": 3.72,
-                "rssMb": 3.23,
+                "value": 2.7,
+                "rssMb": 3.33,
                 "highlight": true
             },
             {
                 "lang": "upkg (v3 CLI)",
-                "value": 124.6,
-                "rssMb": 71.3,
+                "value": 126.02,
+                "rssMb": 71.23,
                 "highlight": true
             },
             {
                 "lang": "pnpm",
-                "value": 39.21,
-                "rssMb": 91.75,
+                "value": 37.98,
+                "rssMb": 91.91,
                 "highlight": false
             },
             {
                 "lang": "bun",
-                "value": 6.8,
-                "rssMb": 12.37,
+                "value": 6.28,
+                "rssMb": 12.39,
                 "highlight": false
             },
             {
                 "lang": "npm",
-                "value": 411.21,
-                "rssMb": 97.03,
+                "value": 414.33,
+                "rssMb": 97.75,
                 "highlight": false
             },
             {
                 "lang": "uv",
-                "value": 22.47,
-                "rssMb": 28.82,
+                "value": 21.69,
+                "rssMb": 28.33,
                 "highlight": false
             },
             {
                 "lang": "cargo",
-                "value": 42.27,
-                "rssMb": 31.01,
+                "value": 40.1,
+                "rssMb": 30.91,
                 "highlight": false
             },
             {
                 "lang": "go mod",
-                "value": 9.76,
-                "rssMb": 12.19,
+                "value": 9.84,
+                "rssMb": 11.93,
                 "highlight": false
             }
         ]
     },
     {
         "id": "diamond60_frozen",
-        "label": "60 Pkg Frozen",
+        "label": "60-Pkg Frozen",
         "title": "Frozen / Offline Lockfile Verify (60 packages)",
         "unit": "ms",
         "lowerIsBetter": true,
@@ -95,57 +95,57 @@ export const BENCH_SUITES = [
         "rows": [
             {
                 "lang": "upkg (-O3)",
-                "value": 5.96,
-                "rssMb": 6.16,
+                "value": 3.29,
+                "rssMb": 3.3,
                 "highlight": true
             },
             {
                 "lang": "upkg (v3 CLI)",
-                "value": 93.35,
-                "rssMb": 68.33,
+                "value": 96.54,
+                "rssMb": 68.3,
                 "highlight": true
             },
             {
                 "lang": "pnpm",
-                "value": 23.92,
-                "rssMb": 66.25,
+                "value": 25.12,
+                "rssMb": 68.46,
                 "highlight": false
             },
             {
                 "lang": "bun",
-                "value": 4.25,
-                "rssMb": 11.73,
+                "value": 3.88,
+                "rssMb": 11.7,
                 "highlight": false
             },
             {
                 "lang": "npm",
-                "value": 421.6,
+                "value": 419.94,
                 "rssMb": 98.57,
                 "highlight": false
             },
             {
                 "lang": "uv",
-                "value": 10.85,
-                "rssMb": 23.07,
+                "value": 10.55,
+                "rssMb": 22.66,
                 "highlight": false
             },
             {
                 "lang": "cargo",
-                "value": 43.15,
-                "rssMb": 30.89,
+                "value": 42.71,
+                "rssMb": 30.91,
                 "highlight": false
             },
             {
                 "lang": "go mod",
-                "value": 11.87,
-                "rssMb": 14.69,
+                "value": 10.43,
+                "rssMb": 14.3,
                 "highlight": false
             }
         ]
     },
     {
         "id": "diamond60_cold",
-        "label": "60 Pkg Cold",
+        "label": "60-Pkg Cold",
         "title": "Cold Install (60 packages, empty cache, no lockfile)",
         "unit": "ms",
         "lowerIsBetter": true,
@@ -153,282 +153,282 @@ export const BENCH_SUITES = [
         "rows": [
             {
                 "lang": "upkg (-O3)",
-                "value": 25.94,
-                "rssMb": 7.76,
+                "value": 16.26,
+                "rssMb": 5.58,
                 "highlight": true
             },
             {
                 "lang": "upkg (v3 CLI)",
-                "value": 168.5,
-                "rssMb": 72.95,
+                "value": 167.64,
+                "rssMb": 73.35,
                 "highlight": true
             },
             {
                 "lang": "pnpm",
-                "value": 80.38,
-                "rssMb": 138.02,
+                "value": 80.48,
+                "rssMb": 142.6,
                 "highlight": false
             },
             {
                 "lang": "bun",
-                "value": 17.52,
-                "rssMb": 16.04,
+                "value": 16.67,
+                "rssMb": 15.68,
                 "highlight": false
             },
             {
                 "lang": "npm",
-                "value": 769.4,
-                "rssMb": 123.74,
+                "value": 754.93,
+                "rssMb": 122.66,
                 "highlight": false
             },
             {
                 "lang": "uv",
-                "value": 98.5,
-                "rssMb": 36.39,
+                "value": 103.38,
+                "rssMb": 41.39,
                 "highlight": false
             },
             {
                 "lang": "cargo",
-                "value": 78.01,
-                "rssMb": 31.01,
+                "value": 76.76,
+                "rssMb": 30.92,
                 "highlight": false
             },
             {
                 "lang": "go mod",
-                "value": 26.73,
-                "rssMb": 15.46,
+                "value": 24.93,
+                "rssMb": 15.1,
                 "highlight": false
             }
         ]
     },
     {
         "id": "diamond60_update",
-        "label": "60 Pkg Update",
+        "label": "60-Pkg Update",
         "title": "Selective Update / Re-Resolution (bench-core 1.2.0 to 1.2.5)",
         "unit": "ms",
         "lowerIsBetter": true,
-        "note": "Upgrades bench-core across the 60 package diamond while preserving unrelated version pins.",
+        "note": "Upgrades bench-core across the 60-package diamond while preserving unrelated version pins.",
         "rows": [
             {
                 "lang": "upkg (-O3)",
-                "value": 5.03,
-                "rssMb": 3.6,
+                "value": 3.76,
+                "rssMb": 3.69,
                 "highlight": true
             },
             {
                 "lang": "upkg (v3 CLI)",
-                "value": 133.48,
-                "rssMb": 70.87,
+                "value": 127.22,
+                "rssMb": 71.25,
                 "highlight": true
             },
             {
                 "lang": "pnpm",
-                "value": 78.91,
-                "rssMb": 160.31,
+                "value": 83.53,
+                "rssMb": 164.26,
                 "highlight": false
             },
             {
                 "lang": "bun",
-                "value": 6.24,
-                "rssMb": 13.33,
+                "value": 5.56,
+                "rssMb": 13.36,
                 "highlight": false
             },
             {
                 "lang": "npm",
-                "value": 396.22,
-                "rssMb": 95.92,
+                "value": 397.26,
+                "rssMb": 96.21,
                 "highlight": false
             },
             {
                 "lang": "uv",
-                "value": 59,
-                "rssMb": 29.82,
+                "value": 58.16,
+                "rssMb": 29.09,
                 "highlight": false
             },
             {
                 "lang": "cargo",
-                "value": 33.54,
-                "rssMb": 27.41,
+                "value": 32.75,
+                "rssMb": 27.48,
                 "highlight": false
             },
             {
                 "lang": "go mod",
-                "value": 9.09,
-                "rssMb": 12.36,
+                "value": 8.09,
+                "rssMb": 11.81,
                 "highlight": false
             }
         ]
     },
     {
         "id": "nested150_warm",
-        "label": "150 Pkg Warm",
-        "title": "150 Package Nested Graph Warm Install (5 tiers, 395 edges)",
+        "label": "150-Pkg Warm",
+        "title": "150-Package Nested Graph Warm Install (5 tiers, 395 edges)",
         "unit": "ms",
         "lowerIsBetter": true,
-        "note": "Scale-up 150 package 5 tier deep diamond with warm global store and lockfile.",
+        "note": "Scale-up 150-package 5-tier deep diamond with warm global store and lockfile.",
         "rows": [
             {
                 "lang": "upkg (-O3)",
-                "value": 5.76,
-                "rssMb": 3.63,
+                "value": 3.89,
+                "rssMb": 3.36,
                 "highlight": true
             },
             {
                 "lang": "upkg (v3 CLI)",
-                "value": 170.8,
-                "rssMb": 74.46,
+                "value": 175.59,
+                "rssMb": 74.58,
                 "highlight": true
             },
             {
                 "lang": "pnpm",
-                "value": 50.09,
-                "rssMb": 100.18,
+                "value": 50.84,
+                "rssMb": 100.3,
                 "highlight": false
             },
             {
                 "lang": "bun",
-                "value": 11.94,
-                "rssMb": 12.91,
+                "value": 11.62,
+                "rssMb": 12.96,
                 "highlight": false
             },
             {
                 "lang": "npm",
-                "value": 525.34,
-                "rssMb": 112.57,
+                "value": 523.36,
+                "rssMb": 112.21,
                 "highlight": false
             },
             {
                 "lang": "uv",
-                "value": 37.02,
+                "value": 35.96,
                 "rssMb": 30.27,
                 "highlight": false
             },
             {
                 "lang": "cargo",
-                "value": 52.77,
+                "value": 50.73,
                 "rssMb": 30.85,
                 "highlight": false
             },
             {
                 "lang": "go mod",
-                "value": 16.19,
-                "rssMb": 13.96,
+                "value": 15.44,
+                "rssMb": 13.83,
                 "highlight": false
             }
         ]
     },
     {
         "id": "nested150_frozen",
-        "label": "150 Pkg Frozen",
-        "title": "150 Package Nested Graph Frozen Verify (395 edges)",
+        "label": "150-Pkg Frozen",
+        "title": "150-Package Nested Graph Frozen Verify (395 edges)",
         "unit": "ms",
         "lowerIsBetter": true,
         "note": "Offline lockfile verification across all 150 packages and 395 dependency edges.",
         "rows": [
             {
                 "lang": "upkg (-O3)",
-                "value": 8.81,
-                "rssMb": 6.33,
+                "value": 5.28,
+                "rssMb": 4.81,
                 "highlight": true
             },
             {
                 "lang": "upkg (v3 CLI)",
-                "value": 117.9,
-                "rssMb": 73.46,
+                "value": 117.15,
+                "rssMb": 73.52,
                 "highlight": true
             },
             {
                 "lang": "pnpm",
-                "value": 26.96,
-                "rssMb": 76.53,
+                "value": 27.39,
+                "rssMb": 68.48,
                 "highlight": false
             },
             {
                 "lang": "bun",
-                "value": 5.96,
-                "rssMb": 12.21,
+                "value": 5.29,
+                "rssMb": 12.2,
                 "highlight": false
             },
             {
                 "lang": "npm",
-                "value": 530.2,
-                "rssMb": 111.44,
+                "value": 540.1,
+                "rssMb": 111.4,
                 "highlight": false
             },
             {
                 "lang": "uv",
-                "value": 12.91,
-                "rssMb": 23.87,
+                "value": 12.68,
+                "rssMb": 23.61,
                 "highlight": false
             },
             {
                 "lang": "cargo",
-                "value": 57.48,
+                "value": 56.06,
                 "rssMb": 30.91,
                 "highlight": false
             },
             {
                 "lang": "go mod",
-                "value": 18.06,
-                "rssMb": 15.66,
+                "value": 17.87,
+                "rssMb": 15.95,
                 "highlight": false
             }
         ]
     },
     {
         "id": "nested150_cold",
-        "label": "150 Pkg Cold",
-        "title": "150 Package Nested Graph Cold Install (395 edges)",
+        "label": "150-Pkg Cold",
+        "title": "150-Package Nested Graph Cold Install (395 edges)",
         "unit": "ms",
         "lowerIsBetter": true,
         "note": "Cold full resolution and installation of all 150 packages from empty caches.",
         "rows": [
             {
                 "lang": "upkg (-O3)",
-                "value": 49.56,
-                "rssMb": 8.53,
+                "value": 32.48,
+                "rssMb": 8.85,
                 "highlight": true
             },
             {
                 "lang": "upkg (v3 CLI)",
-                "value": 270.03,
-                "rssMb": 76.16,
+                "value": 261.64,
+                "rssMb": 76.6,
                 "highlight": true
             },
             {
                 "lang": "pnpm",
-                "value": 122.56,
-                "rssMb": 155.84,
+                "value": 119.33,
+                "rssMb": 151.06,
                 "highlight": false
             },
             {
                 "lang": "bun",
-                "value": 37.56,
-                "rssMb": 17.12,
+                "value": 35.01,
+                "rssMb": 17.21,
                 "highlight": false
             },
             {
                 "lang": "npm",
-                "value": 1289.55,
-                "rssMb": 149.2,
+                "value": 1261.84,
+                "rssMb": 151.48,
                 "highlight": false
             },
             {
                 "lang": "uv",
-                "value": 153.05,
-                "rssMb": 41.5,
+                "value": 153.01,
+                "rssMb": 42.48,
                 "highlight": false
             },
             {
                 "lang": "cargo",
-                "value": 110.15,
-                "rssMb": 30.87,
+                "value": 117.14,
+                "rssMb": 30.85,
                 "highlight": false
             },
             {
                 "lang": "go mod",
-                "value": 55.85,
-                "rssMb": 16.67,
+                "value": 53.04,
+                "rssMb": 16.86,
                 "highlight": false
             }
         ]
@@ -436,57 +436,57 @@ export const BENCH_SUITES = [
     {
         "id": "peak_rss",
         "label": "Peak RSS",
-        "title": "Peak RSS Memory Footprint (60 package cold install)",
+        "title": "Peak RSS Memory Footprint (60-package cold install)",
         "unit": "MiB",
         "lowerIsBetter": true,
         "note": "Measured directly via /usr/bin/time child ru_maxrss (lower is better).",
         "rows": [
             {
                 "lang": "upkg (-O3)",
-                "value": 7.76,
-                "rssMb": 7.76,
+                "value": 5.58,
+                "rssMb": 5.58,
                 "highlight": true
             },
             {
                 "lang": "upkg (v3 CLI)",
-                "value": 72.95,
-                "rssMb": 72.95,
+                "value": 73.35,
+                "rssMb": 73.35,
                 "highlight": true
             },
             {
                 "lang": "pnpm",
-                "value": 138.02,
-                "rssMb": 138.02,
+                "value": 142.6,
+                "rssMb": 142.6,
                 "highlight": false
             },
             {
                 "lang": "bun",
-                "value": 16.04,
-                "rssMb": 16.04,
+                "value": 15.68,
+                "rssMb": 15.68,
                 "highlight": false
             },
             {
                 "lang": "npm",
-                "value": 123.74,
-                "rssMb": 123.74,
+                "value": 122.66,
+                "rssMb": 122.66,
                 "highlight": false
             },
             {
                 "lang": "uv",
-                "value": 36.39,
-                "rssMb": 36.39,
+                "value": 41.39,
+                "rssMb": 41.39,
                 "highlight": false
             },
             {
                 "lang": "cargo",
-                "value": 31.01,
-                "rssMb": 31.01,
+                "value": 30.92,
+                "rssMb": 30.92,
                 "highlight": false
             },
             {
                 "lang": "go mod",
-                "value": 15.46,
-                "rssMb": 15.46,
+                "value": 15.1,
+                "rssMb": 15.1,
                 "highlight": false
             }
         ]
@@ -499,7 +499,7 @@ export const BENCH_DISK_DEDUP = [
         "copies": 2,
         "uniqueDiskKb": 11.5,
         "logicalDiskKb": 23.1,
-        "version": "up 0.3.0 (-O3 native)"
+        "version": "up 0.4.0 (-O3 native)"
     },
     {
         "tool": "upkg (v3 CLI)",
@@ -532,9 +532,9 @@ export const BENCH_DISK_DEDUP = [
     {
         "tool": "uv",
         "copies": 1,
-        "uniqueDiskKb": 77.6,
-        "logicalDiskKb": 77.6,
-        "version": "uv 0.13.17 (x86_64-unknown-linux-gnu)"
+        "uniqueDiskKb": 73.9,
+        "logicalDiskKb": 73.9,
+        "version": "uv 0.14.0 (x86_64-unknown-linux-gnu)"
     },
     {
         "tool": "cargo",
@@ -555,66 +555,66 @@ export const BENCH_DISK_DEDUP = [
 export const BENCH_PEAK_RSS = [
     {
         "tool": "upkg (-O3)",
-        "coldRssMb": 7.76,
-        "warmRssMb": 3.23,
-        "frozenRssMb": 6.16,
-        "maxRssMb": 8.53,
-        "version": "up 0.3.0 (-O3 native)"
+        "coldRssMb": 5.58,
+        "warmRssMb": 3.33,
+        "frozenRssMb": 3.3,
+        "maxRssMb": 8.85,
+        "version": "up 0.4.0 (-O3 native)"
     },
     {
         "tool": "upkg (v3 CLI)",
-        "coldRssMb": 72.95,
-        "warmRssMb": 71.3,
-        "frozenRssMb": 68.33,
-        "maxRssMb": 76.16,
+        "coldRssMb": 73.35,
+        "warmRssMb": 71.23,
+        "frozenRssMb": 68.3,
+        "maxRssMb": 76.6,
         "version": "0.3.0 (Lockfile v3 + CAS)"
     },
     {
         "tool": "pnpm",
-        "coldRssMb": 138.02,
-        "warmRssMb": 91.75,
-        "frozenRssMb": 66.25,
-        "maxRssMb": 160.31,
+        "coldRssMb": 142.6,
+        "warmRssMb": 91.91,
+        "frozenRssMb": 68.46,
+        "maxRssMb": 164.26,
         "version": "12.29.0"
     },
     {
         "tool": "bun",
-        "coldRssMb": 16.04,
-        "warmRssMb": 12.37,
-        "frozenRssMb": 11.73,
-        "maxRssMb": 17.12,
+        "coldRssMb": 15.68,
+        "warmRssMb": 12.39,
+        "frozenRssMb": 11.7,
+        "maxRssMb": 17.21,
         "version": "1.4.5"
     },
     {
         "tool": "npm",
-        "coldRssMb": 123.74,
-        "warmRssMb": 97.03,
+        "coldRssMb": 122.66,
+        "warmRssMb": 97.75,
         "frozenRssMb": 98.57,
-        "maxRssMb": 149.2,
+        "maxRssMb": 151.48,
         "version": "11.21.3"
     },
     {
         "tool": "uv",
-        "coldRssMb": 36.39,
-        "warmRssMb": 28.82,
-        "frozenRssMb": 23.07,
-        "maxRssMb": 41.5,
-        "version": "uv 0.13.17 (x86_64-unknown-linux-gnu)"
+        "coldRssMb": 41.39,
+        "warmRssMb": 28.33,
+        "frozenRssMb": 22.66,
+        "maxRssMb": 42.48,
+        "version": "uv 0.14.0 (x86_64-unknown-linux-gnu)"
     },
     {
         "tool": "cargo",
-        "coldRssMb": 31.01,
-        "warmRssMb": 31.01,
-        "frozenRssMb": 30.89,
-        "maxRssMb": 31.01,
+        "coldRssMb": 30.92,
+        "warmRssMb": 30.91,
+        "frozenRssMb": 30.91,
+        "maxRssMb": 30.92,
         "version": "cargo 1.100.1 (3acc79c0c 2026-11-05)"
     },
     {
         "tool": "go mod",
-        "coldRssMb": 15.46,
-        "warmRssMb": 12.19,
-        "frozenRssMb": 14.69,
-        "maxRssMb": 16.67,
+        "coldRssMb": 15.1,
+        "warmRssMb": 11.93,
+        "frozenRssMb": 14.3,
+        "maxRssMb": 16.86,
         "version": "go version go1.22.2 linux/amd64"
     }
 ]

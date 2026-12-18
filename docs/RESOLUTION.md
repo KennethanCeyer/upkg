@@ -53,7 +53,7 @@ When two branches require incompatible versions (such as `api` needing `common@^
 
 ## Lockfile v3 (`up.lock`)
 
-Lockfile v3 is shared between `up v0.3.0` (`up pkg`) and the standalone `upkg` CLI (with identical `manifest_hash` and SHA-256 content tree digests) and stays backwards-compatible with Lockfile v2 readers. Pinning `[toolchain] up = "0.3.0"` via `up pin --toml 0.3.0` is preserved cleanly across manifest edits without invalidating `manifest_hash`:
+Lockfile v3 is shared between `up v0.4.1` (`up pkg`) and the standalone `upkg` CLI (with identical `manifest_hash` and SHA-256 content tree digests) and stays backwards-compatible with Lockfile v2 readers. Pinning `[toolchain] up = "0.4.1"` via `up pin --toml 0.4.1` is preserved cleanly across manifest edits without invalidating `manifest_hash`:
 
 ```toml
 # Managed by upkg. Do not edit manually.
@@ -89,10 +89,10 @@ Running `upkg check` or `upkg audit` re-hashes every package tree on disk and fl
 
 ## Benchmarks
 
-See [benchmarks/run_benchmarks.mjs](../benchmarks/run_benchmarks.mjs), [benchmarks/results.json](../benchmarks/results.json), and the interactive report at [upkg.uplang.dev/benchmarks](https://upkg.uplang.dev/benchmarks) for the reproducible GCP `n2-standard-8` benchmark suite ([Run #50093874425](https://github.com/KennethanCeyer/up/actions/runs/50093874425)) comparing `upkg (-O3)` and `upkg (v3 CLI)` against `pnpm`, `bun`, `uv`, `npm`, `cargo`, and `go mod` across realistic multi-tier graphs (1 warmup + median of 5 timed runs + Peak RSS via `/usr/bin/time`):
+See [benchmarks/run_benchmarks.mjs](../benchmarks/run_benchmarks.mjs), [benchmarks/results.json](../benchmarks/results.json), and the interactive report at [upkg.uplang.dev/benchmarks](https://upkg.uplang.dev/benchmarks) for the reproducible GCP `n2-standard-8` benchmark suite ([Run #50183536057](https://github.com/KennethanCeyer/up/actions/runs/50183536057), `up 0.4.0`) comparing `upkg (-O3)` and `upkg (v3 CLI)` against `pnpm`, `bun`, `uv`, `npm`, `cargo`, and `go mod` across realistic multi-tier graphs (1 warmup + median of 5 timed runs + Peak RSS via `/usr/bin/time`):
 
-1. **60-package multi-tier diamond (4 tiers, 170 edges)**: Cold install (**25.94 ms**), warm cache install (**3.72 ms**, #1 overall), frozen/offline lockfile verify with full SHA-256 (**5.96 ms**), and selective update (**5.03 ms**, #1 overall)
-2. **150-package nested diamond (5 tiers, 395 edges)**: Cold install (**49.56 ms**), warm cache install (**5.76 ms**, #1 overall), and frozen/offline lockfile verify with full SHA-256 (**8.81 ms**)
-3. **Peak RSS memory footprint** (**3.23–8.53 MiB** for `upkg -O3` vs `12–160 MiB` across peers) and **physical disk deduplication** (`bench-core`: 2 copies / **11.5 KB** unique vs 4 copies in `bun`/`npm`)
+1. **60-package multi-tier diamond (4 tiers, 170 edges)**: Cold install (**16.26 ms**, #1 overall), warm cache install (**2.70 ms**, #1 overall), frozen/offline lockfile verify with full SHA-256 (**3.29 ms**, #1 overall), and selective update (**3.76 ms**, #1 overall)
+2. **150-package nested diamond (5 tiers, 395 edges)**: Cold install (**32.48 ms**, #1 overall), warm cache install (**3.89 ms**, #1 overall), and frozen/offline lockfile verify with full SHA-256 (**5.28 ms**, #1 overall)
+3. **Peak RSS memory footprint** (**3.30–8.85 MiB** for `upkg -O3`, #1 overall vs `11.7–164.3 MiB` across peers) and **physical disk deduplication** (`bench-core`: 2 copies / **11.5 KB** unique vs 4 copies in `bun`/`npm`)
 
 See also [docs/COMPARISON.md](./COMPARISON.md) for the full cross-ecosystem feature matrix.

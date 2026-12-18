@@ -30,7 +30,7 @@
   <a href="./docs/API.md">Sparse API</a>
 </p>
 
-`upkg` is built into the [`up` v0.3.0](https://uplang.dev) toolchain as `up pkg` (and ships as a standalone Lockfile v3 CLI in this repository). It maps short package names to public GitHub repositories and SemVer tags through static JSON endpoints at [upkg.uplang.dev](https://upkg.uplang.dev), resolves transitive graphs into deterministic Lockfile v3 (`up.lock`) with SHA-256 content integrity hashes, preserves `[toolchain]` compiler version pins (`up = "0.3.0"`), and caches checkouts in a content-addressable store under `$UP_PKG_DIR`.
+`upkg` is built into the [`up` v0.4.1](https://uplang.dev) toolchain as `up pkg` (and ships as a standalone Lockfile v3 CLI in this repository). It maps short package names to public GitHub repositories and SemVer tags through static JSON endpoints at [upkg.uplang.dev](https://upkg.uplang.dev), resolves transitive graphs into deterministic Lockfile v3 (`up.lock`) with SHA-256 content integrity hashes, preserves `[toolchain]` compiler version pins (`up = "0.4.1"`), and caches checkouts in a content-addressable store under `$UP_PKG_DIR`.
 
 Because source code stays on GitHub and metadata is served as static JSON from CDN edge caches, package authors do not need to upload tarballs or manage registry tokens, and consumers can also pull any public or private Git repository, workspace member, or local directory directly.
 
@@ -45,7 +45,7 @@ Initialize a manifest, add dependencies, lock with SHA-256 integrity hashes, ins
 
 ```bash
 up pkg init myapp
-up pin --toml 0.3.0
+up pin --toml 0.4.1
 up pkg search web
 up pkg add uplift@^0.1.0
 up pkg add --dev testkit github.com/acme/testkit@^0.4.0
@@ -53,7 +53,7 @@ up pkg install
 up pkg tree
 up pkg check
 
-# Selective version management, graph inspection, and auditing (up v0.3.0 `up pkg` & Lockfile v3 CLI)
+# Selective version management, graph inspection, and auditing (up v0.4.1 `up pkg` & Lockfile v3 CLI)
 up pkg outdated --all
 up pkg update uplift --minor --dry-run
 up pkg update uplift --patch
@@ -62,7 +62,7 @@ up pkg audit --strict
 up pkg tidy
 ```
 
-Running `up pkg add` and `up pin --toml 0.3.0` writes the toolchain pin and dependency mapping into `upkg.toml` so remote URLs stay out of `.up` source files:
+Running `up pkg add` and `up pin --toml 0.4.1` writes the toolchain pin and dependency mapping into `upkg.toml` so remote URLs stay out of `.up` source files:
 
 ```toml
 [package]
@@ -70,7 +70,7 @@ name = "myapp"
 version = "0.1.0"
 
 [toolchain]
-up = "0.3.0"
+up = "0.4.1"
 
 [workspace]
 members = ["packages/*"]
@@ -122,28 +122,29 @@ See [docs/COMMANDS.md](./docs/COMMANDS.md) for every flag, exit code, and enviro
 ## Performance
 
 > [!NOTE]
-> Verified on an isolated GCP `n2-standard-8` (Intel Ice Lake, 8 vCPU, 31.3 GB RAM, Ubuntu 24.04.5 LTS, `us-central1-a`), [Run #50093874425](https://github.com/KennethanCeyer/up/actions/runs/50093874425).
+> Verified on an isolated GCP `n2-standard-8` (Intel Ice Lake, 8 vCPU, 31.3 GB RAM, Ubuntu 24.04.5 LTS, `us-central1-a`) with `up 0.4.0`, [Run #50183536057](https://github.com/KennethanCeyer/up/actions/runs/50183536057).
 > Interactive charts and raw tables are also published at [upkg.uplang.dev/benchmarks](https://upkg.uplang.dev/benchmarks) and committed in [`benchmarks/results.json`](./benchmarks/results.json).
 
 [`benchmarks/run_benchmarks.mjs`](./benchmarks/run_benchmarks.mjs) benchmarks `upkg (-O3)` (`up pkg`) and `upkg (v3 CLI)` against **`pnpm`**, **`bun`**, **`uv`**, **`npm`**, **`cargo`**, and **`go mod`** across two nested diamond dependency graphs: 60 packages (4 tiers, 170 edges) and 150 packages (5 tiers, 395 edges). All runners use local registries with real archive extraction and checksum verification. Every number is 1 warmup plus the median of 5 timed runs, with child Peak RSS measured via `/usr/bin/time`.
 
-### 60 Package and 150 Package Diamond Results (GCP `n2-standard-8`)
+### 60-Package and 150-Package Diamond Results (GCP `n2-standard-8`)
 
-| Package Manager | 60 Pkg Warm | 60 Pkg Frozen | 60 Pkg Cold | 60 Pkg Update | 150 Pkg Warm | 150 Pkg Frozen | 150 Pkg Cold | Peak RSS (max) | `bench-core` Copies |
+| Package Manager | 60-Pkg Warm | 60-Pkg Frozen | 60-Pkg Cold | 60-Pkg Update | 150-Pkg Warm | 150-Pkg Frozen | 150-Pkg Cold | Peak RSS (Cold / Max) | `bench-core` Copies |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **`upkg (-O3)`** | **3.72 ms** | **5.96 ms** | **25.94 ms** | **5.03 ms** | **5.76 ms** | **8.81 ms** | **49.56 ms** | **8.53 MiB** (Warm: **3.23**) | **2** (`11.5 KB` unique) |
-| **`upkg (v3 CLI)`** | 124.60 ms | 93.35 ms | 168.50 ms | 133.48 ms | 170.80 ms | 117.90 ms | 270.03 ms | 76.16 MiB | **2** (`58.2 KB` unique) |
-| `bun` `1.4.5` | 6.80 ms | 4.25 ms | 17.52 ms | 6.24 ms | 11.94 ms | 5.96 ms | 37.56 ms | 17.12 MiB | 4 (`13.8 KB` unique) |
-| `go mod` `1.22.2` | 9.76 ms | 11.87 ms | 26.73 ms | 9.09 ms | 16.19 ms | 18.06 ms | 55.85 ms | 16.67 MiB | 2 (`15.9 KB` unique) |
-| `uv` `0.13.17` | 22.47 ms | 10.85 ms | 98.50 ms | 59.00 ms | 37.02 ms | 12.91 ms | 153.05 ms | 41.50 MiB | 1 (`77.6 KB` unique) |
-| `cargo` `1.100.1` | 42.27 ms | 43.15 ms | 78.01 ms | 33.54 ms | 52.77 ms | 57.48 ms | 110.15 ms | 31.01 MiB | 2 (`16.5 KB` unique) |
-| `pnpm` `12.29.0` | 39.21 ms | 23.92 ms | 80.38 ms | 78.91 ms | 50.09 ms | 26.96 ms | 122.56 ms | 160.31 MiB | 2 (`36.1 KB` unique) |
-| `npm` `11.21.3` | 411.21 ms | 421.60 ms | 769.40 ms | 396.22 ms | 525.34 ms | 530.20 ms | 1289.55 ms | 149.20 MiB | 4 (`37.4 KB` unique) |
+| **`upkg (-O3)`** | **2.70 ms** | **3.29 ms** | **16.26 ms** | **3.76 ms** | **3.89 ms** | **5.28 ms** | **32.48 ms** | **5.58 / 8.85 MiB** (Warm: **3.33**) | **2** (`11.5 KB` unique) |
+| **`upkg (v3 CLI)`** | 126.02 ms | 96.54 ms | 167.64 ms | 127.22 ms | 175.59 ms | 117.15 ms | 261.64 ms | 73.35 / 76.60 MiB | **2** (`58.2 KB` unique) |
+| `bun` `1.4.5` | 6.28 ms | 3.88 ms | 16.67 ms | 5.56 ms | 11.62 ms | 5.29 ms | 35.01 ms | 15.68 / 17.21 MiB | 4 (`13.8 KB` unique) |
+| `go mod` `1.22.2` | 9.84 ms | 10.43 ms | 24.93 ms | 8.09 ms | 15.44 ms | 17.87 ms | 53.04 ms | 15.10 / 16.86 MiB | 2 (`15.9 KB` unique) |
+| `uv` `0.14.0` | 21.69 ms | 10.55 ms | 103.38 ms | 58.16 ms | 35.96 ms | 12.68 ms | 153.01 ms | 41.39 / 42.48 MiB | 1 (`73.9 KB` unique) |
+| `cargo` `1.100.1` | 40.10 ms | 42.71 ms | 76.76 ms | 32.75 ms | 50.73 ms | 56.06 ms | 117.14 ms | 30.92 / 30.92 MiB | 2 (`16.5 KB` unique) |
+| `pnpm` `12.29.0` | 37.98 ms | 25.12 ms | 80.48 ms | 83.53 ms | 50.84 ms | 27.39 ms | 119.33 ms | 142.60 / 164.26 MiB | 2 (`36.1 KB` unique) |
+| `npm` `11.21.3` | 414.33 ms | 419.94 ms | 754.93 ms | 397.26 ms | 523.36 ms | 540.10 ms | 1261.84 ms | 122.66 / 151.48 MiB | 4 (`37.4 KB` unique) |
 
 Summary:
-- `upkg (-O3)` leads on warm install, selective update, peak memory, and deduplicated disk footprint across both graph sizes.
-- Persistent HTTP/1.1 keep-alive pools, 8 worker parallel metadata prefetch, in-process gzip/ustar extraction, SHA-256 verification, and hardlink CAS materialization keep cold installs ahead of `go mod`, `cargo`, `pnpm`, `uv`, and `npm`.
-- Frozen CI verification re-hashes every installed package file on disk with SHA-256 in parallel while staying faster than `uv`, `go mod`, `pnpm`, `cargo`, and `npm`.
+- `upkg (-O3)` places first across all 8 measured workloads (7 timing scenarios plus Peak RSS), along with the smallest deduplicated disk footprint (`2` copies / `11.5 KB` unique).
+- Warm installs finish in `2.70 ms` (60 packages) and `3.89 ms` (150 packages), 2.3x to 3.0x faster than `bun` and 3.6x to 4.0x faster than `go mod`, while selective updates complete in `3.76 ms`.
+- Persistent HTTP/1.1 keep-alive pools, 8-worker parallel metadata prefetch, in-process gzip/ustar extraction, native SHA-256 verification, and hardlink CAS materialization bring cold installs to `16.26 ms` (60 packages) and `32.48 ms` (150 packages) and parallel frozen SHA-256 verification to `3.29 ms` and `5.28 ms`.
+- Memory usage stays between `3.30 MiB` and `8.85 MiB` Peak RSS across every scenario, 2.7x lower than `go mod` and `bun` on cold install and more than 18x lower than `pnpm` and `npm`.
 
 ![upkg Dependency Resolution & Install Benchmarks](./docs/assets/bench_install_dark.svg#gh-dark-mode-only)
 ![upkg Dependency Resolution & Install Benchmarks](./docs/assets/bench_install_light.svg#gh-light-mode-only)

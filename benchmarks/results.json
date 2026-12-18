@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T15:55:11.468Z",
+  "generatedAt": "2026-12-17T23:35:30.382Z",
   "iterations": 5,
   "coldIterations": 5,
   "warmupRuns": 1,
@@ -19,7 +19,7 @@
     "machine": "GCP n2-standard-8 (Intel Ice Lake, 8 vCPU)",
     "platform": "linux/x64",
     "vcpus": 8,
-    "runUrl": "https://github.com/KennethanCeyer/up/actions/runs/50093874425",
+    "runUrl": "https://github.com/KennethanCeyer/up/actions/runs/50183536057",
     "n2": {
       "machineType": "n2-standard-8",
       "cpuPlatform": "Intel Ice Lake",
@@ -29,20 +29,20 @@
       "memoryGb": 31.3,
       "kernel": "7.0.0-1021-gcp",
       "os": "Ubuntu 24.04.5 LTS (x86_64)",
-      "upVersion": "up 0.3.0",
-      "upCommit": "ab5ddf4",
-      "runId": "50093874425",
-      "runUrl": "https://github.com/KennethanCeyer/up/actions/runs/50093874425",
-      "timestampUtc": "2026-12-17T15:55:09Z",
+      "upVersion": "up 0.4.0",
+      "upCommit": "8ff52ea",
+      "runId": "50183536057",
+      "runUrl": "https://github.com/KennethanCeyer/up/actions/runs/50183536057",
+      "timestampUtc": "2026-12-17T23:35:28Z",
       "methodology": "Isolated ephemeral GCP n2-standard-8 (Intel Ice Lake) VM, OS page caches dropped before timing, auto-deleted upon completion."
     }
   },
   "tools": {
-    "upkg (-O3)": "up 0.3.0 (-O3 native)",
+    "upkg (-O3)": "up 0.4.0 (-O3 native)",
     "upkg (v3 CLI)": "0.3.0 (Lockfile v3 + CAS)",
     "pnpm": "12.29.0",
     "bun": "1.4.5",
-    "uv": "uv 0.13.17 (x86_64-unknown-linux-gnu)",
+    "uv": "uv 0.14.0 (x86_64-unknown-linux-gnu)",
     "npm": "11.21.3",
     "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
     "go mod": "go version go1.22.2 linux/amd64"
@@ -51,744 +51,744 @@
   "scenarios": {
     "diamond60_cold": {
       "upkg (-O3)": {
-        "medianMs": 25.94,
-        "p95Ms": 30.19,
-        "minMs": 23.65,
+        "medianMs": 16.26,
+        "p95Ms": 18.45,
+        "minMs": 14.67,
         "samples": [
-          23.65,
-          25.49,
-          25.94,
-          26.25,
-          30.19
+          14.67,
+          16.17,
+          16.26,
+          16.78,
+          18.45
         ],
-        "peakRssMb": 7.76
+        "peakRssMb": 5.58
       },
       "upkg (v3 CLI)": {
-        "medianMs": 168.5,
-        "p95Ms": 174.69,
-        "minMs": 160.92,
+        "medianMs": 167.64,
+        "p95Ms": 171.47,
+        "minMs": 163.44,
         "samples": [
-          160.92,
-          163.91,
-          168.5,
-          168.58,
-          174.69
+          163.44,
+          165.96,
+          167.64,
+          171.37,
+          171.47
         ],
-        "peakRssMb": 72.95
+        "peakRssMb": 73.35
       },
       "pnpm": {
-        "medianMs": 80.38,
-        "p95Ms": 84.53,
-        "minMs": 77.58,
+        "medianMs": 80.48,
+        "p95Ms": 87.7,
+        "minMs": 75.11,
         "samples": [
-          77.58,
-          79.32,
-          80.38,
-          83.39,
-          84.53
+          75.11,
+          79.65,
+          80.48,
+          81.42,
+          87.7
         ],
-        "peakRssMb": 138.02
+        "peakRssMb": 142.6
       },
       "bun": {
-        "medianMs": 17.52,
-        "p95Ms": 18.11,
-        "minMs": 16.41,
+        "medianMs": 16.67,
+        "p95Ms": 18.04,
+        "minMs": 15.87,
         "samples": [
-          16.41,
-          16.68,
-          17.52,
-          18.05,
-          18.11
+          15.87,
+          16.35,
+          16.67,
+          17.28,
+          18.04
         ],
-        "peakRssMb": 16.04
+        "peakRssMb": 15.68
       },
       "npm": {
-        "medianMs": 769.4,
-        "p95Ms": 781.25,
-        "minMs": 761.22,
+        "medianMs": 754.93,
+        "p95Ms": 761.15,
+        "minMs": 745.39,
         "samples": [
-          761.22,
-          761.59,
-          769.4,
-          778.84,
-          781.25
+          745.39,
+          753.09,
+          754.93,
+          758.63,
+          761.15
         ],
-        "peakRssMb": 123.74
+        "peakRssMb": 122.66
       },
       "uv": {
-        "medianMs": 98.5,
-        "p95Ms": 107.91,
-        "minMs": 98.25,
+        "medianMs": 103.38,
+        "p95Ms": 108.92,
+        "minMs": 99.76,
         "samples": [
-          98.25,
-          98.45,
-          98.5,
-          99.63,
-          107.91
+          99.76,
+          103.23,
+          103.38,
+          106.23,
+          108.92
         ],
-        "peakRssMb": 36.39
+        "peakRssMb": 41.39
       },
       "cargo": {
-        "medianMs": 78.01,
-        "p95Ms": 84.78,
-        "minMs": 74.87,
+        "medianMs": 76.76,
+        "p95Ms": 78.71,
+        "minMs": 75.69,
         "samples": [
-          74.87,
-          76.22,
-          78.01,
-          79.67,
-          84.78
+          75.69,
+          76.7,
+          76.76,
+          77.93,
+          78.71
         ],
-        "peakRssMb": 31.01
+        "peakRssMb": 30.92
       },
       "go mod": {
-        "medianMs": 26.73,
-        "p95Ms": 27.56,
-        "minMs": 25.32,
+        "medianMs": 24.93,
+        "p95Ms": 27.93,
+        "minMs": 24.4,
         "samples": [
-          25.32,
-          26.09,
-          26.73,
-          26.95,
-          27.56
+          24.4,
+          24.59,
+          24.93,
+          24.93,
+          27.93
         ],
-        "peakRssMb": 15.46
+        "peakRssMb": 15.1
       }
     },
     "diamond60_warm": {
       "upkg (-O3)": {
-        "medianMs": 3.72,
-        "p95Ms": 3.93,
-        "minMs": 3.56,
+        "medianMs": 2.7,
+        "p95Ms": 2.92,
+        "minMs": 2.57,
         "samples": [
-          3.56,
-          3.57,
-          3.72,
-          3.86,
-          3.93
+          2.57,
+          2.66,
+          2.7,
+          2.76,
+          2.92
         ],
-        "peakRssMb": 3.23
+        "peakRssMb": 3.33
       },
       "upkg (v3 CLI)": {
-        "medianMs": 124.6,
-        "p95Ms": 128.5,
-        "minMs": 121.25,
+        "medianMs": 126.02,
+        "p95Ms": 127.98,
+        "minMs": 123.82,
         "samples": [
-          121.25,
-          123.62,
-          124.6,
-          128.05,
-          128.5
+          123.82,
+          123.85,
+          126.02,
+          126.97,
+          127.98
         ],
-        "peakRssMb": 71.3
+        "peakRssMb": 71.23
       },
       "pnpm": {
-        "medianMs": 39.21,
-        "p95Ms": 39.9,
-        "minMs": 38.33,
+        "medianMs": 37.98,
+        "p95Ms": 39.94,
+        "minMs": 37.93,
         "samples": [
-          38.33,
-          38.97,
-          39.21,
-          39.5,
-          39.9
+          37.93,
+          37.97,
+          37.98,
+          38.17,
+          39.94
         ],
-        "peakRssMb": 91.75
+        "peakRssMb": 91.91
       },
       "bun": {
-        "medianMs": 6.8,
-        "p95Ms": 7.35,
-        "minMs": 6.71,
+        "medianMs": 6.28,
+        "p95Ms": 6.45,
+        "minMs": 6.14,
         "samples": [
-          6.71,
-          6.78,
-          6.8,
-          6.87,
-          7.35
+          6.14,
+          6.21,
+          6.28,
+          6.3,
+          6.45
         ],
-        "peakRssMb": 12.37
+        "peakRssMb": 12.39
       },
       "npm": {
-        "medianMs": 411.21,
-        "p95Ms": 422.49,
-        "minMs": 402.77,
+        "medianMs": 414.33,
+        "p95Ms": 418.77,
+        "minMs": 401.96,
         "samples": [
-          402.77,
-          410.14,
-          411.21,
-          417.44,
-          422.49
+          401.96,
+          410.12,
+          414.33,
+          416.56,
+          418.77
         ],
-        "peakRssMb": 97.03
+        "peakRssMb": 97.75
       },
       "uv": {
-        "medianMs": 22.47,
-        "p95Ms": 23.59,
-        "minMs": 21.86,
+        "medianMs": 21.69,
+        "p95Ms": 23.93,
+        "minMs": 21.5,
         "samples": [
-          21.86,
-          22.19,
-          22.47,
-          22.72,
-          23.59
+          21.5,
+          21.63,
+          21.69,
+          22.29,
+          23.93
         ],
-        "peakRssMb": 28.82
+        "peakRssMb": 28.33
       },
       "cargo": {
-        "medianMs": 42.27,
-        "p95Ms": 42.69,
-        "minMs": 41.92,
+        "medianMs": 40.1,
+        "p95Ms": 40.95,
+        "minMs": 39.98,
         "samples": [
-          41.92,
-          42.07,
-          42.27,
-          42.42,
-          42.69
-        ],
-        "peakRssMb": 31.01
-      },
-      "go mod": {
-        "medianMs": 9.76,
-        "p95Ms": 10.55,
-        "minMs": 9.63,
-        "samples": [
-          9.63,
-          9.67,
-          9.76,
-          9.95,
-          10.55
-        ],
-        "peakRssMb": 12.19
-      }
-    },
-    "diamond60_frozen": {
-      "upkg (-O3)": {
-        "medianMs": 5.96,
-        "p95Ms": 6.07,
-        "minMs": 5.72,
-        "samples": [
-          5.72,
-          5.84,
-          5.96,
-          5.97,
-          6.07
-        ],
-        "peakRssMb": 6.16
-      },
-      "upkg (v3 CLI)": {
-        "medianMs": 93.35,
-        "p95Ms": 96.28,
-        "minMs": 89.81,
-        "samples": [
-          89.81,
-          92.37,
-          93.35,
-          93.76,
-          96.28
-        ],
-        "peakRssMb": 68.33
-      },
-      "pnpm": {
-        "medianMs": 23.92,
-        "p95Ms": 25.11,
-        "minMs": 23.11,
-        "samples": [
-          23.11,
-          23.55,
-          23.92,
-          24.73,
-          25.11
-        ],
-        "peakRssMb": 66.25
-      },
-      "bun": {
-        "medianMs": 4.25,
-        "p95Ms": 4.69,
-        "minMs": 4.15,
-        "samples": [
-          4.15,
-          4.16,
-          4.25,
-          4.28,
-          4.69
-        ],
-        "peakRssMb": 11.73
-      },
-      "npm": {
-        "medianMs": 421.6,
-        "p95Ms": 422.95,
-        "minMs": 415.24,
-        "samples": [
-          415.24,
-          415.38,
-          421.6,
-          421.76,
-          422.95
-        ],
-        "peakRssMb": 98.57
-      },
-      "uv": {
-        "medianMs": 10.85,
-        "p95Ms": 11.05,
-        "minMs": 10.81,
-        "samples": [
-          10.81,
-          10.85,
-          10.85,
-          10.96,
-          11.05
-        ],
-        "peakRssMb": 23.07
-      },
-      "cargo": {
-        "medianMs": 43.15,
-        "p95Ms": 43.53,
-        "minMs": 42.73,
-        "samples": [
-          42.73,
-          42.98,
-          43.15,
-          43.46,
-          43.53
-        ],
-        "peakRssMb": 30.89
-      },
-      "go mod": {
-        "medianMs": 11.87,
-        "p95Ms": 12.79,
-        "minMs": 10.79,
-        "samples": [
-          10.79,
-          10.89,
-          11.87,
-          12.25,
-          12.79
-        ],
-        "peakRssMb": 14.69
-      }
-    },
-    "diamond60_update": {
-      "upkg (-O3)": {
-        "medianMs": 5.03,
-        "p95Ms": 5.47,
-        "minMs": 4.82,
-        "samples": [
-          4.82,
-          4.92,
-          5.03,
-          5.12,
-          5.47
-        ],
-        "peakRssMb": 3.6
-      },
-      "upkg (v3 CLI)": {
-        "medianMs": 133.48,
-        "p95Ms": 139.6,
-        "minMs": 128.67,
-        "samples": [
-          128.67,
-          131.7,
-          133.48,
-          136.24,
-          139.6
-        ],
-        "peakRssMb": 70.87
-      },
-      "pnpm": {
-        "medianMs": 78.91,
-        "p95Ms": 79.12,
-        "minMs": 75.88,
-        "samples": [
-          75.88,
-          78.77,
-          78.91,
-          78.92,
-          79.12
-        ],
-        "peakRssMb": 160.31
-      },
-      "bun": {
-        "medianMs": 6.24,
-        "p95Ms": 6.32,
-        "minMs": 6.05,
-        "samples": [
-          6.05,
-          6.16,
-          6.24,
-          6.24,
-          6.32
-        ],
-        "peakRssMb": 13.33
-      },
-      "npm": {
-        "medianMs": 396.22,
-        "p95Ms": 405.73,
-        "minMs": 394.08,
-        "samples": [
-          394.08,
-          396.19,
-          396.22,
-          403.4,
-          405.73
-        ],
-        "peakRssMb": 95.92
-      },
-      "uv": {
-        "medianMs": 59,
-        "p95Ms": 60.12,
-        "minMs": 57.86,
-        "samples": [
-          57.86,
-          58.8,
-          59,
-          59.18,
-          60.12
-        ],
-        "peakRssMb": 29.82
-      },
-      "cargo": {
-        "medianMs": 33.54,
-        "p95Ms": 34.77,
-        "minMs": 32.99,
-        "samples": [
-          32.99,
-          33.2,
-          33.54,
-          33.68,
-          34.77
-        ],
-        "peakRssMb": 27.41
-      },
-      "go mod": {
-        "medianMs": 9.09,
-        "p95Ms": 9.37,
-        "minMs": 8.33,
-        "samples": [
-          8.33,
-          8.55,
-          9.09,
-          9.17,
-          9.37
-        ],
-        "peakRssMb": 12.36
-      }
-    },
-    "nested150_cold": {
-      "upkg (-O3)": {
-        "medianMs": 49.56,
-        "p95Ms": 52.15,
-        "minMs": 48.56,
-        "samples": [
-          48.56,
-          49.49,
-          49.56,
-          49.92,
-          52.15
-        ],
-        "peakRssMb": 8.53
-      },
-      "upkg (v3 CLI)": {
-        "medianMs": 270.03,
-        "p95Ms": 275.01,
-        "minMs": 262.77,
-        "samples": [
-          262.77,
-          268.73,
-          270.03,
-          273.66,
-          275.01
-        ],
-        "peakRssMb": 76.16
-      },
-      "pnpm": {
-        "medianMs": 122.56,
-        "p95Ms": 127.38,
-        "minMs": 114.96,
-        "samples": [
-          114.96,
-          115.76,
-          122.56,
-          124.55,
-          127.38
-        ],
-        "peakRssMb": 155.84
-      },
-      "bun": {
-        "medianMs": 37.56,
-        "p95Ms": 37.86,
-        "minMs": 36.21,
-        "samples": [
-          36.21,
-          36.42,
-          37.56,
-          37.63,
-          37.86
-        ],
-        "peakRssMb": 17.12
-      },
-      "npm": {
-        "medianMs": 1289.55,
-        "p95Ms": 1311.28,
-        "minMs": 1265.5,
-        "samples": [
-          1265.5,
-          1282.51,
-          1289.55,
-          1292.14,
-          1311.28
-        ],
-        "peakRssMb": 149.2
-      },
-      "uv": {
-        "medianMs": 153.05,
-        "p95Ms": 155.63,
-        "minMs": 147.67,
-        "samples": [
-          147.67,
-          150.78,
-          153.05,
-          154.43,
-          155.63
-        ],
-        "peakRssMb": 41.5
-      },
-      "cargo": {
-        "medianMs": 110.15,
-        "p95Ms": 111.71,
-        "minMs": 107.86,
-        "samples": [
-          107.86,
-          107.89,
-          110.15,
-          110.65,
-          111.71
-        ],
-        "peakRssMb": 30.87
-      },
-      "go mod": {
-        "medianMs": 55.85,
-        "p95Ms": 57.2,
-        "minMs": 53.95,
-        "samples": [
-          53.95,
-          55.42,
-          55.85,
-          55.86,
-          57.2
-        ],
-        "peakRssMb": 16.67
-      }
-    },
-    "nested150_warm": {
-      "upkg (-O3)": {
-        "medianMs": 5.76,
-        "p95Ms": 6.03,
-        "minMs": 5.72,
-        "samples": [
-          5.72,
-          5.74,
-          5.76,
-          5.91,
-          6.03
-        ],
-        "peakRssMb": 3.63
-      },
-      "upkg (v3 CLI)": {
-        "medianMs": 170.8,
-        "p95Ms": 179.86,
-        "minMs": 169.98,
-        "samples": [
-          169.98,
-          170.51,
-          170.8,
-          175.88,
-          179.86
-        ],
-        "peakRssMb": 74.46
-      },
-      "pnpm": {
-        "medianMs": 50.09,
-        "p95Ms": 51.96,
-        "minMs": 48.76,
-        "samples": [
-          48.76,
-          49.51,
-          50.09,
-          51.84,
-          51.96
-        ],
-        "peakRssMb": 100.18
-      },
-      "bun": {
-        "medianMs": 11.94,
-        "p95Ms": 12.41,
-        "minMs": 11.7,
-        "samples": [
-          11.7,
-          11.92,
-          11.94,
-          12.32,
-          12.41
-        ],
-        "peakRssMb": 12.91
-      },
-      "npm": {
-        "medianMs": 525.34,
-        "p95Ms": 550.34,
-        "minMs": 517.9,
-        "samples": [
-          517.9,
-          518.6,
-          525.34,
-          527.43,
-          550.34
-        ],
-        "peakRssMb": 112.57
-      },
-      "uv": {
-        "medianMs": 37.02,
-        "p95Ms": 37.34,
-        "minMs": 36.29,
-        "samples": [
-          36.29,
-          36.97,
-          37.02,
-          37.07,
-          37.34
-        ],
-        "peakRssMb": 30.27
-      },
-      "cargo": {
-        "medianMs": 52.77,
-        "p95Ms": 53.4,
-        "minMs": 52.1,
-        "samples": [
-          52.1,
-          52.3,
-          52.77,
-          53.11,
-          53.4
-        ],
-        "peakRssMb": 30.85
-      },
-      "go mod": {
-        "medianMs": 16.19,
-        "p95Ms": 17.05,
-        "minMs": 15.89,
-        "samples": [
-          15.89,
-          15.98,
-          16.19,
-          16.22,
-          17.05
-        ],
-        "peakRssMb": 13.96
-      }
-    },
-    "nested150_frozen": {
-      "upkg (-O3)": {
-        "medianMs": 8.81,
-        "p95Ms": 8.91,
-        "minMs": 8.66,
-        "samples": [
-          8.66,
-          8.74,
-          8.81,
-          8.88,
-          8.91
-        ],
-        "peakRssMb": 6.33
-      },
-      "upkg (v3 CLI)": {
-        "medianMs": 117.9,
-        "p95Ms": 122.64,
-        "minMs": 114.55,
-        "samples": [
-          114.55,
-          115.32,
-          117.9,
-          122.2,
-          122.64
-        ],
-        "peakRssMb": 73.46
-      },
-      "pnpm": {
-        "medianMs": 26.96,
-        "p95Ms": 28.17,
-        "minMs": 25.15,
-        "samples": [
-          25.15,
-          26.29,
-          26.96,
-          27.44,
-          28.17
-        ],
-        "peakRssMb": 76.53
-      },
-      "bun": {
-        "medianMs": 5.96,
-        "p95Ms": 6.07,
-        "minMs": 5.7,
-        "samples": [
-          5.7,
-          5.82,
-          5.96,
-          6.07,
-          6.07
-        ],
-        "peakRssMb": 12.21
-      },
-      "npm": {
-        "medianMs": 530.2,
-        "p95Ms": 545.84,
-        "minMs": 515.11,
-        "samples": [
-          515.11,
-          524.29,
-          530.2,
-          537.5,
-          545.84
-        ],
-        "peakRssMb": 111.44
-      },
-      "uv": {
-        "medianMs": 12.91,
-        "p95Ms": 13.22,
-        "minMs": 12.76,
-        "samples": [
-          12.76,
-          12.78,
-          12.91,
-          13.04,
-          13.22
-        ],
-        "peakRssMb": 23.87
-      },
-      "cargo": {
-        "medianMs": 57.48,
-        "p95Ms": 57.81,
-        "minMs": 57.07,
-        "samples": [
-          57.07,
-          57.2,
-          57.48,
-          57.59,
-          57.81
+          39.98,
+          40.1,
+          40.1,
+          40.86,
+          40.95
         ],
         "peakRssMb": 30.91
       },
       "go mod": {
-        "medianMs": 18.06,
-        "p95Ms": 19.85,
-        "minMs": 17.2,
+        "medianMs": 9.84,
+        "p95Ms": 10.61,
+        "minMs": 9.56,
         "samples": [
-          17.2,
-          17.49,
-          18.06,
-          19.49,
-          19.85
+          9.56,
+          9.64,
+          9.84,
+          10.34,
+          10.61
         ],
-        "peakRssMb": 15.66
+        "peakRssMb": 11.93
+      }
+    },
+    "diamond60_frozen": {
+      "upkg (-O3)": {
+        "medianMs": 3.29,
+        "p95Ms": 3.5,
+        "minMs": 3.25,
+        "samples": [
+          3.25,
+          3.26,
+          3.29,
+          3.46,
+          3.5
+        ],
+        "peakRssMb": 3.3
+      },
+      "upkg (v3 CLI)": {
+        "medianMs": 96.54,
+        "p95Ms": 99.33,
+        "minMs": 90.67,
+        "samples": [
+          90.67,
+          91.49,
+          96.54,
+          98.92,
+          99.33
+        ],
+        "peakRssMb": 68.3
+      },
+      "pnpm": {
+        "medianMs": 25.12,
+        "p95Ms": 26.44,
+        "minMs": 24.93,
+        "samples": [
+          24.93,
+          25.02,
+          25.12,
+          25.27,
+          26.44
+        ],
+        "peakRssMb": 68.46
+      },
+      "bun": {
+        "medianMs": 3.88,
+        "p95Ms": 3.98,
+        "minMs": 3.82,
+        "samples": [
+          3.82,
+          3.83,
+          3.88,
+          3.91,
+          3.98
+        ],
+        "peakRssMb": 11.7
+      },
+      "npm": {
+        "medianMs": 419.94,
+        "p95Ms": 421.03,
+        "minMs": 410.77,
+        "samples": [
+          410.77,
+          415.66,
+          419.94,
+          420.56,
+          421.03
+        ],
+        "peakRssMb": 98.57
+      },
+      "uv": {
+        "medianMs": 10.55,
+        "p95Ms": 11.14,
+        "minMs": 10.38,
+        "samples": [
+          10.38,
+          10.55,
+          10.55,
+          10.62,
+          11.14
+        ],
+        "peakRssMb": 22.66
+      },
+      "cargo": {
+        "medianMs": 42.71,
+        "p95Ms": 43.26,
+        "minMs": 42.31,
+        "samples": [
+          42.31,
+          42.63,
+          42.71,
+          43.21,
+          43.26
+        ],
+        "peakRssMb": 30.91
+      },
+      "go mod": {
+        "medianMs": 10.43,
+        "p95Ms": 10.57,
+        "minMs": 9.79,
+        "samples": [
+          9.79,
+          9.97,
+          10.43,
+          10.51,
+          10.57
+        ],
+        "peakRssMb": 14.3
+      }
+    },
+    "diamond60_update": {
+      "upkg (-O3)": {
+        "medianMs": 3.76,
+        "p95Ms": 3.98,
+        "minMs": 3.71,
+        "samples": [
+          3.71,
+          3.74,
+          3.76,
+          3.85,
+          3.98
+        ],
+        "peakRssMb": 3.69
+      },
+      "upkg (v3 CLI)": {
+        "medianMs": 127.22,
+        "p95Ms": 130.46,
+        "minMs": 123.74,
+        "samples": [
+          123.74,
+          124.35,
+          127.22,
+          129.12,
+          130.46
+        ],
+        "peakRssMb": 71.25
+      },
+      "pnpm": {
+        "medianMs": 83.53,
+        "p95Ms": 92.28,
+        "minMs": 76.08,
+        "samples": [
+          76.08,
+          82.29,
+          83.53,
+          84.18,
+          92.28
+        ],
+        "peakRssMb": 164.26
+      },
+      "bun": {
+        "medianMs": 5.56,
+        "p95Ms": 5.75,
+        "minMs": 5.41,
+        "samples": [
+          5.41,
+          5.52,
+          5.56,
+          5.74,
+          5.75
+        ],
+        "peakRssMb": 13.36
+      },
+      "npm": {
+        "medianMs": 397.26,
+        "p95Ms": 418.38,
+        "minMs": 395.97,
+        "samples": [
+          395.97,
+          397.13,
+          397.26,
+          402,
+          418.38
+        ],
+        "peakRssMb": 96.21
+      },
+      "uv": {
+        "medianMs": 58.16,
+        "p95Ms": 58.92,
+        "minMs": 56.84,
+        "samples": [
+          56.84,
+          56.88,
+          58.16,
+          58.23,
+          58.92
+        ],
+        "peakRssMb": 29.09
+      },
+      "cargo": {
+        "medianMs": 32.75,
+        "p95Ms": 33.24,
+        "minMs": 32.41,
+        "samples": [
+          32.41,
+          32.63,
+          32.75,
+          32.86,
+          33.24
+        ],
+        "peakRssMb": 27.48
+      },
+      "go mod": {
+        "medianMs": 8.09,
+        "p95Ms": 8.57,
+        "minMs": 7.6,
+        "samples": [
+          7.6,
+          8.05,
+          8.09,
+          8.41,
+          8.57
+        ],
+        "peakRssMb": 11.81
+      }
+    },
+    "nested150_cold": {
+      "upkg (-O3)": {
+        "medianMs": 32.48,
+        "p95Ms": 33.08,
+        "minMs": 31.84,
+        "samples": [
+          31.84,
+          32.33,
+          32.48,
+          32.65,
+          33.08
+        ],
+        "peakRssMb": 8.85
+      },
+      "upkg (v3 CLI)": {
+        "medianMs": 261.64,
+        "p95Ms": 274.56,
+        "minMs": 259.65,
+        "samples": [
+          259.65,
+          260.71,
+          261.64,
+          264.1,
+          274.56
+        ],
+        "peakRssMb": 76.6
+      },
+      "pnpm": {
+        "medianMs": 119.33,
+        "p95Ms": 126.76,
+        "minMs": 112.47,
+        "samples": [
+          112.47,
+          118.38,
+          119.33,
+          122.91,
+          126.76
+        ],
+        "peakRssMb": 151.06
+      },
+      "bun": {
+        "medianMs": 35.01,
+        "p95Ms": 41.21,
+        "minMs": 33.61,
+        "samples": [
+          33.61,
+          34.31,
+          35.01,
+          36.37,
+          41.21
+        ],
+        "peakRssMb": 17.21
+      },
+      "npm": {
+        "medianMs": 1261.84,
+        "p95Ms": 1269.51,
+        "minMs": 1247.65,
+        "samples": [
+          1247.65,
+          1259.5,
+          1261.84,
+          1262.39,
+          1269.51
+        ],
+        "peakRssMb": 151.48
+      },
+      "uv": {
+        "medianMs": 153.01,
+        "p95Ms": 159.75,
+        "minMs": 147.95,
+        "samples": [
+          147.95,
+          152.69,
+          153.01,
+          156.1,
+          159.75
+        ],
+        "peakRssMb": 42.48
+      },
+      "cargo": {
+        "medianMs": 117.14,
+        "p95Ms": 127.6,
+        "minMs": 108.96,
+        "samples": [
+          108.96,
+          111.37,
+          117.14,
+          122.83,
+          127.6
+        ],
+        "peakRssMb": 30.85
+      },
+      "go mod": {
+        "medianMs": 53.04,
+        "p95Ms": 54.65,
+        "minMs": 50.99,
+        "samples": [
+          50.99,
+          52.87,
+          53.04,
+          53.17,
+          54.65
+        ],
+        "peakRssMb": 16.86
+      }
+    },
+    "nested150_warm": {
+      "upkg (-O3)": {
+        "medianMs": 3.89,
+        "p95Ms": 4.39,
+        "minMs": 3.8,
+        "samples": [
+          3.8,
+          3.87,
+          3.89,
+          3.92,
+          4.39
+        ],
+        "peakRssMb": 3.36
+      },
+      "upkg (v3 CLI)": {
+        "medianMs": 175.59,
+        "p95Ms": 179.29,
+        "minMs": 172.93,
+        "samples": [
+          172.93,
+          173.05,
+          175.59,
+          176.21,
+          179.29
+        ],
+        "peakRssMb": 74.58
+      },
+      "pnpm": {
+        "medianMs": 50.84,
+        "p95Ms": 53.56,
+        "minMs": 47.45,
+        "samples": [
+          47.45,
+          48.83,
+          50.84,
+          51.28,
+          53.56
+        ],
+        "peakRssMb": 100.3
+      },
+      "bun": {
+        "medianMs": 11.62,
+        "p95Ms": 11.95,
+        "minMs": 11.19,
+        "samples": [
+          11.19,
+          11.21,
+          11.62,
+          11.73,
+          11.95
+        ],
+        "peakRssMb": 12.96
+      },
+      "npm": {
+        "medianMs": 523.36,
+        "p95Ms": 542.38,
+        "minMs": 511.39,
+        "samples": [
+          511.39,
+          521.93,
+          523.36,
+          526.6,
+          542.38
+        ],
+        "peakRssMb": 112.21
+      },
+      "uv": {
+        "medianMs": 35.96,
+        "p95Ms": 36.38,
+        "minMs": 35.49,
+        "samples": [
+          35.49,
+          35.8,
+          35.96,
+          36.01,
+          36.38
+        ],
+        "peakRssMb": 30.27
+      },
+      "cargo": {
+        "medianMs": 50.73,
+        "p95Ms": 51.17,
+        "minMs": 50.33,
+        "samples": [
+          50.33,
+          50.36,
+          50.73,
+          51.11,
+          51.17
+        ],
+        "peakRssMb": 30.85
+      },
+      "go mod": {
+        "medianMs": 15.44,
+        "p95Ms": 15.87,
+        "minMs": 15.23,
+        "samples": [
+          15.23,
+          15.31,
+          15.44,
+          15.55,
+          15.87
+        ],
+        "peakRssMb": 13.83
+      }
+    },
+    "nested150_frozen": {
+      "upkg (-O3)": {
+        "medianMs": 5.28,
+        "p95Ms": 5.36,
+        "minMs": 5.13,
+        "samples": [
+          5.13,
+          5.15,
+          5.28,
+          5.3,
+          5.36
+        ],
+        "peakRssMb": 4.81
+      },
+      "upkg (v3 CLI)": {
+        "medianMs": 117.15,
+        "p95Ms": 118.15,
+        "minMs": 115.21,
+        "samples": [
+          115.21,
+          116.03,
+          117.15,
+          117.68,
+          118.15
+        ],
+        "peakRssMb": 73.52
+      },
+      "pnpm": {
+        "medianMs": 27.39,
+        "p95Ms": 28.18,
+        "minMs": 26.11,
+        "samples": [
+          26.11,
+          26.79,
+          27.39,
+          27.78,
+          28.18
+        ],
+        "peakRssMb": 68.48
+      },
+      "bun": {
+        "medianMs": 5.29,
+        "p95Ms": 5.53,
+        "minMs": 5.11,
+        "samples": [
+          5.11,
+          5.16,
+          5.29,
+          5.47,
+          5.53
+        ],
+        "peakRssMb": 12.2
+      },
+      "npm": {
+        "medianMs": 540.1,
+        "p95Ms": 545.46,
+        "minMs": 528.69,
+        "samples": [
+          528.69,
+          532.86,
+          540.1,
+          543.93,
+          545.46
+        ],
+        "peakRssMb": 111.4
+      },
+      "uv": {
+        "medianMs": 12.68,
+        "p95Ms": 13.49,
+        "minMs": 12.17,
+        "samples": [
+          12.17,
+          12.41,
+          12.68,
+          12.78,
+          13.49
+        ],
+        "peakRssMb": 23.61
+      },
+      "cargo": {
+        "medianMs": 56.06,
+        "p95Ms": 57.11,
+        "minMs": 54.17,
+        "samples": [
+          54.17,
+          54.38,
+          56.06,
+          56.57,
+          57.11
+        ],
+        "peakRssMb": 30.91
+      },
+      "go mod": {
+        "medianMs": 17.87,
+        "p95Ms": 19.18,
+        "minMs": 16.41,
+        "samples": [
+          16.41,
+          16.75,
+          17.87,
+          17.95,
+          19.18
+        ],
+        "peakRssMb": 15.95
       }
     }
   },
@@ -820,8 +820,8 @@
     },
     "uv": {
       "copies": 1,
-      "uniqueDiskKb": 77.6,
-      "logicalDiskKb": 77.6
+      "uniqueDiskKb": 73.9,
+      "logicalDiskKb": 73.9
     },
     "cargo": {
       "copies": 2,
@@ -846,52 +846,52 @@
   },
   "peakRss": {
     "upkg (-O3)": {
-      "coldRssMb": 7.76,
-      "warmRssMb": 3.23,
-      "frozenRssMb": 6.16,
-      "maxRssMb": 8.53
+      "coldRssMb": 5.58,
+      "warmRssMb": 3.33,
+      "frozenRssMb": 3.3,
+      "maxRssMb": 8.85
     },
     "upkg (v3 CLI)": {
-      "coldRssMb": 72.95,
-      "warmRssMb": 71.3,
-      "frozenRssMb": 68.33,
-      "maxRssMb": 76.16
+      "coldRssMb": 73.35,
+      "warmRssMb": 71.23,
+      "frozenRssMb": 68.3,
+      "maxRssMb": 76.6
     },
     "pnpm": {
-      "coldRssMb": 138.02,
-      "warmRssMb": 91.75,
-      "frozenRssMb": 66.25,
-      "maxRssMb": 160.31
+      "coldRssMb": 142.6,
+      "warmRssMb": 91.91,
+      "frozenRssMb": 68.46,
+      "maxRssMb": 164.26
     },
     "bun": {
-      "coldRssMb": 16.04,
-      "warmRssMb": 12.37,
-      "frozenRssMb": 11.73,
-      "maxRssMb": 17.12
+      "coldRssMb": 15.68,
+      "warmRssMb": 12.39,
+      "frozenRssMb": 11.7,
+      "maxRssMb": 17.21
     },
     "npm": {
-      "coldRssMb": 123.74,
-      "warmRssMb": 97.03,
+      "coldRssMb": 122.66,
+      "warmRssMb": 97.75,
       "frozenRssMb": 98.57,
-      "maxRssMb": 149.2
+      "maxRssMb": 151.48
     },
     "uv": {
-      "coldRssMb": 36.39,
-      "warmRssMb": 28.82,
-      "frozenRssMb": 23.07,
-      "maxRssMb": 41.5
+      "coldRssMb": 41.39,
+      "warmRssMb": 28.33,
+      "frozenRssMb": 22.66,
+      "maxRssMb": 42.48
     },
     "cargo": {
-      "coldRssMb": 31.01,
-      "warmRssMb": 31.01,
-      "frozenRssMb": 30.89,
-      "maxRssMb": 31.01
+      "coldRssMb": 30.92,
+      "warmRssMb": 30.91,
+      "frozenRssMb": 30.91,
+      "maxRssMb": 30.92
     },
     "go mod": {
-      "coldRssMb": 15.46,
-      "warmRssMb": 12.19,
-      "frozenRssMb": 14.69,
-      "maxRssMb": 16.67
+      "coldRssMb": 15.1,
+      "warmRssMb": 11.93,
+      "frozenRssMb": 14.3,
+      "maxRssMb": 16.86
     }
   }
 }

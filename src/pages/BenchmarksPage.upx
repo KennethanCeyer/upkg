@@ -13,6 +13,19 @@ func fmtCell(val, unit) {
     return String(Math.round(val)) + " ms"
 }
 
+func fmtRatio(nativeVal, peerVal, unit) {
+    if nativeVal == null || peerVal == null || nativeVal <= 0 { return "-" }
+    const factor = peerVal / nativeVal
+    const verb = unit === "MiB" ? "lower" : "faster"
+    if factor >= 1.005 {
+        return factor.toFixed(2) + "x " + verb
+    }
+    if factor >= 0.995 {
+        return "1.00x (" + verb + ")"
+    }
+    return (nativeVal / peerVal).toFixed(2) + "x slower"
+}
+
 export func BenchmarksPage() {
     const editUrl = "https://github.com/KennethanCeyer/upkg/edit/main/src/pages/BenchmarksPage.upx"
     const runUrl = BENCH_ENV.runUrl || "https://github.com/KennethanCeyer/up/actions/workflows/bench-n2-gcp.yml"
@@ -21,10 +34,10 @@ export func BenchmarksPage() {
         <div className="container" style={{ maxWidth: "980px" }}>
             <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: "16px", marginBottom: "24px" }}>
                 <div style={{ maxWidth: "700px" }}>
-                    <p className="section-eyebrow">{BENCH_ENV.machineType}</p>
+                    <p className="section-eyebrow">{BENCH_ENV.machineType + " | " + BENCH_ENV.upVersion}</p>
                     <h1 className="section-title">Package Manager Benchmarks</h1>
                     <p className="section-lead" style={{ marginBottom: 0 }}>
-                        Reproducible head-to-head benchmarks comparing <code>upkg (-O3)</code> and the Lockfile v3 CLI against <code>pnpm</code>, <code>bun</code>, <code>uv</code>, <code>npm</code>, <code>cargo</code>, and <code>go mod</code> on 60 package (4-tier, 170-edge) and 150-package (5-tier, 395-edge) multi-version diamond graphs.
+                        Reproducible head-to-head benchmarks comparing <code>upkg (-O3)</code> and the Lockfile v3 CLI against <code>pnpm</code>, <code>bun</code>, <code>uv</code>, <code>npm</code>, <code>cargo</code>, and <code>go mod</code> on 60-package (4-tier, 170-edge) and 150-package (5-tier, 395-edge) multi-version diamond graphs.
                     </p>
                 </div>
                 <a href={runUrl} target="_blank" rel="noopener noreferrer" className="btn-secondary">
@@ -36,6 +49,9 @@ export func BenchmarksPage() {
             <BenchmarkChart />
 
             <h2 style={{ fontSize: "20px", marginTop: "36px" }}>All Measured Scenarios (Median)</h2>
+            <p style={{ color: "var(--text-secondary)", marginTop: "6px" }}>
+                Each run executes full dependency resolution, archive extraction, and integrity verification against zero-latency local registries ({String(BENCH_ENV.warmupRuns)} warmup + median of {String(BENCH_ENV.measuredRuns)} timed runs).
+            </p>
             <div className="table-wrap" style={{ marginTop: "12px" }}>
                 <table className="docs-table">
                     <thead>
@@ -45,6 +61,7 @@ export func BenchmarksPage() {
                             <th>upkg (v3 CLI)</th>
                             <th>Fastest Peer</th>
                             <th>Peer Tool</th>
+                            <th>vs Fastest Peer</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -68,15 +85,16 @@ export func BenchmarksPage() {
                                 <td>{v3Row ? fmtCell(v3Row.value, s.unit) : "-"}</td>
                                 <td>{bestPeer ? fmtCell(bestPeer.value, s.unit) : "-"}</td>
                                 <td><code>{bestPeer ? bestPeer.lang : "-"}</code></td>
+                                <td><strong>{nativeRow && bestPeer ? fmtRatio(nativeRow.value, bestPeer.value, s.unit) : "-"}</strong></td>
                             </tr>
                         })}
                     </tbody>
                 </table>
             </div>
 
-            <h2 style={{ fontSize: "20px", marginTop: "36px" }}>Peak RSS Memory {"&"} Disk Deduplication (60 Package Multi-Version Diamond)</h2>
+            <h2 style={{ fontSize: "20px", marginTop: "36px" }}>Peak RSS Memory {"&"} Disk Deduplication (60-Package Multi-Version Diamond)</h2>
             <p style={{ color: "var(--text-secondary)", marginTop: "6px" }}>
-                Measured via <code>/usr/bin/time</code> child <code>ru_maxrss</code> (Peak RSS) and physical directory / unique-inode scan on the 60 package diamond where 12 leaf packages share <code>bench-core@^1.0.0</code> and 3 leaf packages isolate <code>bench-core@^2.0.0</code>.
+                Measured via <code>/usr/bin/time</code> child <code>ru_maxrss</code> (Peak RSS) and physical directory / unique-inode scan on the 60-package diamond where 12 leaf packages share <code>bench-core@^1.0.0</code> and 3 leaf packages isolate <code>bench-core@^2.0.0</code>.
             </p>
             <div className="table-wrap" style={{ marginTop: "12px" }}>
                 <table className="docs-table">
