@@ -37,5 +37,5 @@
   "installCmd": "up pkg add termrec",
   "directCmd": "up pkg add github.com/KennethanCeyer/termrec@player-v0.1.4",
   "example": "import termrec\n\nfunc main() {\n    // Add termrec with: up pkg add termrec\n    println(\"termrec ready\")\n}",
-  "indexedAt": "2026-12-18T14:38:42.818Z"
+  "indexedAt": "2026-12-18T14:55:21.711Z"
 }

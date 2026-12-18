@@ -585,9 +585,9 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-18",
         "defaultBranch": "main",
-        "upVersion": "0.4.1",
+        "upVersion": "0.4.2",
         "toolchain": {
-            "up": "0.4.1"
+            "up": "0.4.2"
         },
         "dependencies": [
             {
