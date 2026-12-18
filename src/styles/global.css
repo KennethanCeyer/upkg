@@ -1026,6 +1026,10 @@ pre {
 }
 
 @media (max-width: 768px) {
+  .header-inner {
+    padding: 0 16px;
+    gap: 8px;
+  }
   .nav-links {
     display: none;
   }
@@ -1165,6 +1169,7 @@ pre {
 .pkg-cmd-pill {
   display: inline-flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-2);
   padding: 7px 10px 7px 12px;
   border-radius: var(--radius-sm);
@@ -1173,6 +1178,16 @@ pre {
   font-family: var(--font-mono);
   font-size: 12px;
   white-space: nowrap;
+}
+
+.pkg-cmd-pill code {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.pkg-cmd-pill code::-webkit-scrollbar {
+  display: none;
 }
 
 .pkg-detail-grid {
@@ -1201,12 +1216,15 @@ pre {
 
 .pkg-meta-key {
   color: var(--text-tertiary);
+  flex-shrink: 0;
 }
 
 .pkg-meta-val {
   font-family: var(--font-mono);
   color: var(--text-primary);
   text-align: right;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .form-field {
@@ -2416,7 +2434,9 @@ pre {
   background: var(--bg-subtle);
   border: 1px solid var(--border-subtle);
   color: var(--text-primary);
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .accordion-title .inline-code {
@@ -2471,5 +2491,22 @@ pre {
   .chart-row > :nth-child(2) {
     grid-column: 1 / -1;
     order: 3;
+  }
+}
+
+@media (max-width: 400px) {
+  .header-inner {
+    padding: 0 12px;
+    gap: 8px;
+  }
+  .header-actions {
+    gap: 2px;
+  }
+  .icon-btn,
+  .search-trigger {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    font-size: 17px;
   }
 }
