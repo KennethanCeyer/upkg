@@ -25,7 +25,7 @@
     "uplang"
   ],
   "stars": 0,
-  "updatedAt": "2026-12-17",
+  "updatedAt": "2026-12-18",
   "defaultBranch": "main",
   "upVersion": "0.3.0",
   "toolchain": {
@@ -43,5 +43,5 @@
   ],
   "installCmd": "up pkg add upped",
   "directCmd": "up pkg add github.com/KennethanCeyer/upped@v0.1.0",
-  "indexedAt": "2026-12-17T21:56:40.915Z"
+  "indexedAt": "2026-12-18T04:54:05.412Z"
 }

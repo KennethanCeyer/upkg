@@ -16,10 +16,10 @@
   "category": "Tooling",
   "topics": [],
   "stars": 0,
-  "updatedAt": "2026-12-17",
+  "updatedAt": "2026-12-18",
   "defaultBranch": "main",
   "dependencies": [],
   "installCmd": "up pkg add upnote",
   "directCmd": "up pkg add github.com/KennethanCeyer/upnote@v0.1.0",
-  "indexedAt": "2026-12-17T21:56:40.915Z"
+  "indexedAt": "2026-12-18T04:54:05.412Z"
 }
