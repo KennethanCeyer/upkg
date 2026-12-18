@@ -16,6 +16,7 @@
     { "repo": "KennethanCeyer/up.graphics", "category": "Graphics" },
     { "repo": "KennethanCeyer/up.game", "category": "Game" },
     { "repo": "KennethanCeyer/up.data", "category": "Data" },
+    { "repo": "KennethanCeyer/up.orm", "category": "Database" },
     { "repo": "KennethanCeyer/up.plot", "category": "Visualization" },
     { "repo": "KennethanCeyer/upnote", "category": "Tooling" }
   ]
