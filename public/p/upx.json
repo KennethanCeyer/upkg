@@ -30,5 +30,5 @@
   ],
   "installCmd": "up pkg add upx",
   "directCmd": "up pkg add github.com/KennethanCeyer/upx@vm-v0.1.0",
-  "indexedAt": "2026-12-18T12:24:32.331Z"
+  "indexedAt": "2026-12-18T13:32:09.703Z"
 }

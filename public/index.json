@@ -1,8 +1,8 @@
 {
   "registry": "https://upkg.uplang.dev",
   "upToolchain": "0.4.1",
-  "generatedAt": "2026-12-18T12:24:32.331Z",
-  "count": 16,
+  "generatedAt": "2026-12-18T13:32:09.703Z",
+  "count": 17,
   "packages": [
     {
       "name": "termrec",
@@ -232,6 +232,47 @@
       "dependencies": [],
       "installCmd": "up pkg add up.num",
       "directCmd": "up pkg add github.com/KennethanCeyer/up.num@v0.1.0"
+    },
+    {
+      "name": "up.orm",
+      "version": "0.1.0",
+      "versions": [],
+      "tag": "main",
+      "spec": "github.com/KennethanCeyer/up.orm",
+      "repo": "github.com/KennethanCeyer/up.orm",
+      "owner": "KennethanCeyer",
+      "repoName": "up.orm",
+      "homepage": "https://orm.uplang.dev",
+      "repositoryUrl": "https://github.com/KennethanCeyer/up.orm",
+      "description": "Official zero-GC, type-safe database ORM, schema migrations, upquery SQL pushdown, and multi-DB driver suite for up",
+      "license": "Apache-2.0",
+      "category": "Database",
+      "topics": [
+        "database",
+        "llvm",
+        "migrations",
+        "mysql",
+        "orm",
+        "postgresql",
+        "sql",
+        "sqlite",
+        "up",
+        "up-lang",
+        "upkg",
+        "uplang",
+        "upquery",
+        "zero-gc"
+      ],
+      "stars": 0,
+      "updatedAt": "2026-12-18",
+      "defaultBranch": "main",
+      "upVersion": "0.4.2",
+      "toolchain": {
+        "up": "0.4.2"
+      },
+      "dependencies": [],
+      "installCmd": "up pkg add up.orm",
+      "directCmd": "up pkg add github.com/KennethanCeyer/up.orm"
     },
     {
       "name": "up.plot",
