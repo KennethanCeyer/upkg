@@ -4,8 +4,8 @@
   "versions": [
     "v0.1.0"
   ],
-  "tag": "player-v0.1.4",
-  "spec": "github.com/KennethanCeyer/termrec@player-v0.1.4",
+  "tag": "player-v0.1.6",
+  "spec": "github.com/KennethanCeyer/termrec@player-v0.1.6",
   "repo": "github.com/KennethanCeyer/termrec",
   "owner": "KennethanCeyer",
   "repoName": "termrec",
@@ -29,13 +29,13 @@
   "stars": 0,
   "updatedAt": "2026-12-18",
   "defaultBranch": "main",
-  "upVersion": "0.4.1",
+  "upVersion": "0.4.2",
   "toolchain": {
-    "up": "0.4.1"
+    "up": "0.4.2"
   },
   "dependencies": [],
   "installCmd": "up pkg add termrec",
-  "directCmd": "up pkg add github.com/KennethanCeyer/termrec@player-v0.1.4",
+  "directCmd": "up pkg add github.com/KennethanCeyer/termrec@player-v0.1.6",
   "example": "import termrec\n\nfunc main() {\n    // Add termrec with: up pkg add termrec\n    println(\"termrec ready\")\n}",
-  "indexedAt": "2026-12-18T14:55:21.711Z"
+  "indexedAt": "2026-12-18T21:48:44.365Z"
 }
