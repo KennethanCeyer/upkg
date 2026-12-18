@@ -12,7 +12,7 @@ export const BENCH_ENV = {
     "warmupRuns": 1,
     "measuredRuns": 5,
     "coldRuns": 5,
-    "methodology": "All candidates resolve identical 60-package (4-tier, 170-edge) and 150-package (5-tier, 395-edge) multi-tier diamond/nested graphs against zero-latency local package registries with real archive extraction and cryptographic integrity verification: localhost HTTP sparse registry (.tar.gz + SHA-256 + CAS hardlinks) for upkg (-O3) and upkg (v3 CLI), localhost HTTP npm registry (.tgz) for pnpm/bun/npm, localhost HTTP sparse RFC 2789 registry (.crate) for cargo, local file:// GOPROXY (.zip) for go mod, and local wheelhouse (.whl) for uv (Python venvs hold one version per package name so uv resolves compatible intersecting ranges on the same 60- and 150-package DAGs). Warm cache installs preserve global stores while verifying/materializing locked packages. Warmup (>=1) + median of >=5 timed runs per scenario, plus child Peak RSS via /usr/bin/time."
+    "methodology": "All candidates resolve identical 60 package (4 tier, 170 edge) and 150 package (5 tier, 395 edge) multi-tier diamond/nested graphs against zero-latency local package registries with real archive extraction and cryptographic integrity verification: localhost HTTP sparse registry (.tar.gz + SHA-256 + CAS hardlinks) for upkg (-O3) and upkg (v3 CLI), localhost HTTP npm registry (.tgz) for pnpm/bun/npm, localhost HTTP sparse RFC 2789 registry (.crate) for cargo, local file:// GOPROXY (.zip) for go mod, and local wheelhouse (.whl) for uv (Python venvs hold one version per package name so uv resolves compatible intersecting ranges on the same 60- and 150-package DAGs). Warm cache installs preserve global stores while verifying/materializing locked packages. Warmup (>=1) + median of >=5 timed runs per scenario, plus child Peak RSS via /usr/bin/time."
 }
 
 export const BENCH_TOOLS = {
@@ -29,7 +29,7 @@ export const BENCH_TOOLS = {
 export const BENCH_SUITES = [
     {
         "id": "diamond60_warm",
-        "label": "60-Pkg Warm",
+        "label": "60 Pkg Warm",
         "title": "Warm Cache Install (60 packages, 4 tiers, 170 edges)",
         "unit": "ms",
         "lowerIsBetter": true,
@@ -87,7 +87,7 @@ export const BENCH_SUITES = [
     },
     {
         "id": "diamond60_frozen",
-        "label": "60-Pkg Frozen",
+        "label": "60 Pkg Frozen",
         "title": "Frozen / Offline Lockfile Verify (60 packages)",
         "unit": "ms",
         "lowerIsBetter": true,
@@ -145,7 +145,7 @@ export const BENCH_SUITES = [
     },
     {
         "id": "diamond60_cold",
-        "label": "60-Pkg Cold",
+        "label": "60 Pkg Cold",
         "title": "Cold Install (60 packages, empty cache, no lockfile)",
         "unit": "ms",
         "lowerIsBetter": true,
@@ -203,11 +203,11 @@ export const BENCH_SUITES = [
     },
     {
         "id": "diamond60_update",
-        "label": "60-Pkg Update",
+        "label": "60 Pkg Update",
         "title": "Selective Update / Re-Resolution (bench-core 1.2.0 to 1.2.5)",
         "unit": "ms",
         "lowerIsBetter": true,
-        "note": "Upgrades bench-core across the 60-package diamond while preserving unrelated version pins.",
+        "note": "Upgrades bench-core across the 60 package diamond while preserving unrelated version pins.",
         "rows": [
             {
                 "lang": "upkg (-O3)",
@@ -261,11 +261,11 @@ export const BENCH_SUITES = [
     },
     {
         "id": "nested150_warm",
-        "label": "150-Pkg Warm",
-        "title": "150-Package Nested Graph Warm Install (5 tiers, 395 edges)",
+        "label": "150 Pkg Warm",
+        "title": "150 Package Nested Graph Warm Install (5 tiers, 395 edges)",
         "unit": "ms",
         "lowerIsBetter": true,
-        "note": "Scale-up 150-package 5-tier deep diamond with warm global store and lockfile.",
+        "note": "Scale-up 150 package 5 tier deep diamond with warm global store and lockfile.",
         "rows": [
             {
                 "lang": "upkg (-O3)",
@@ -319,8 +319,8 @@ export const BENCH_SUITES = [
     },
     {
         "id": "nested150_frozen",
-        "label": "150-Pkg Frozen",
-        "title": "150-Package Nested Graph Frozen Verify (395 edges)",
+        "label": "150 Pkg Frozen",
+        "title": "150 Package Nested Graph Frozen Verify (395 edges)",
         "unit": "ms",
         "lowerIsBetter": true,
         "note": "Offline lockfile verification across all 150 packages and 395 dependency edges.",
@@ -377,8 +377,8 @@ export const BENCH_SUITES = [
     },
     {
         "id": "nested150_cold",
-        "label": "150-Pkg Cold",
-        "title": "150-Package Nested Graph Cold Install (395 edges)",
+        "label": "150 Pkg Cold",
+        "title": "150 Package Nested Graph Cold Install (395 edges)",
         "unit": "ms",
         "lowerIsBetter": true,
         "note": "Cold full resolution and installation of all 150 packages from empty caches.",
@@ -436,7 +436,7 @@ export const BENCH_SUITES = [
     {
         "id": "peak_rss",
         "label": "Peak RSS",
-        "title": "Peak RSS Memory Footprint (60-package cold install)",
+        "title": "Peak RSS Memory Footprint (60 package cold install)",
         "unit": "MiB",
         "lowerIsBetter": true,
         "note": "Measured directly via /usr/bin/time child ru_maxrss (lower is better).",

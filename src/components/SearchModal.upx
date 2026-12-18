@@ -34,7 +34,7 @@ func buildIndex() {
             kind: "package",
             icon: "ri-box-3-line",
             title: p.name + " v" + p.version,
-            crumb: p.category + " · " + p.owner,
+            crumb: p.category + ", " + p.owner,
             excerpt: p.description || p.installCmd,
             searchText: (p.name + " " + p.description + " " + p.category + " " + p.owner + " " + topics + " " + p.installCmd).toLowerCase(),
             path: pkgHref(p.name)

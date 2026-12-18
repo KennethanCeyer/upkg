@@ -24,7 +24,7 @@ export func BenchmarksPage() {
                     <p className="section-eyebrow">{BENCH_ENV.machineType}</p>
                     <h1 className="section-title">Package Manager Benchmarks</h1>
                     <p className="section-lead" style={{ marginBottom: 0 }}>
-                        Reproducible head-to-head benchmarks comparing <code>upkg (-O3)</code> and the Lockfile v3 CLI against <code>pnpm</code>, <code>bun</code>, <code>uv</code>, <code>npm</code>, <code>cargo</code>, and <code>go mod</code> on 60-package (4-tier, 170-edge) and 150-package (5-tier, 395-edge) multi-version diamond graphs.
+                        Reproducible head-to-head benchmarks comparing <code>upkg (-O3)</code> and the Lockfile v3 CLI against <code>pnpm</code>, <code>bun</code>, <code>uv</code>, <code>npm</code>, <code>cargo</code>, and <code>go mod</code> on 60 package (4-tier, 170-edge) and 150-package (5-tier, 395-edge) multi-version diamond graphs.
                     </p>
                 </div>
                 <a href={runUrl} target="_blank" rel="noopener noreferrer" className="btn-secondary">
@@ -74,9 +74,9 @@ export func BenchmarksPage() {
                 </table>
             </div>
 
-            <h2 style={{ fontSize: "20px", marginTop: "36px" }}>Peak RSS Memory {"&"} Disk Deduplication (60-Package Multi-Version Diamond)</h2>
+            <h2 style={{ fontSize: "20px", marginTop: "36px" }}>Peak RSS Memory {"&"} Disk Deduplication (60 Package Multi-Version Diamond)</h2>
             <p style={{ color: "var(--text-secondary)", marginTop: "6px" }}>
-                Measured via <code>/usr/bin/time</code> child <code>ru_maxrss</code> (Peak RSS) and physical directory / unique-inode scan on the 60-package diamond where 12 leaf packages share <code>bench-core@^1.0.0</code> and 3 leaf packages isolate <code>bench-core@^2.0.0</code>.
+                Measured via <code>/usr/bin/time</code> child <code>ru_maxrss</code> (Peak RSS) and physical directory / unique-inode scan on the 60 package diamond where 12 leaf packages share <code>bench-core@^1.0.0</code> and 3 leaf packages isolate <code>bench-core@^2.0.0</code>.
             </p>
             <div className="table-wrap" style={{ marginTop: "12px" }}>
                 <table className="docs-table">
