@@ -136,7 +136,7 @@ export func App({ initialPath }) {
 
     return <div>
         <Header route={route} navigate={navigate} theme={theme} toggleTheme={toggleTheme} onOpenSearch={() => setSearchOpen(true)} />
-        <main>{page}</main>
+        <main id="main-content" tabIndex={-1}>{page}</main>
         <Footer navigate={navigate} />
         <ScrollToTop />
         <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} navigate={navigate} />

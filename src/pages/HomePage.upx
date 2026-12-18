@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { CATALOG_UPDATED_AT, PACKAGES } from '../data/catalog.upx'
 import { Accordion } from '../components/Accordion.upx'
 import { pkgHref } from '../utils/routes.upx'
+import { filterAndRankPackages, getAvailableCategories, getPopularPackages, isOfficialPackage } from '../utils/search.upx'
 
 const UPKG_FAQ = [
     {
@@ -33,29 +34,27 @@ export func HomePage({ navigate }) {
     const [sortBy, setSortBy] = useState("name")
     const [copiedName, setCopiedName] = useState("")
 
-    const categories = ["All", "Web", "Runtime", "CLI", "GUI", "Networking", "Tooling", "Math", "Graphics", "Game", "Audio", "AI/ML"]
+    useEffect(() => {
+        if typeof window === "undefined" { return }
+        try {
+            const params = new URLSearchParams(window.location.search)
+            const qParam = params.get("q")
+            if qParam { setQuery(qParam) }
+        } catch (e) {}
+    }, [])
 
-    const q = query.trim().toLowerCase()
-    const filtered = PACKAGES.filter((p) => {
-        if category !== "All" && p.category !== category { return false }
-        if q === "" { return true }
-        if p.name.toLowerCase().indexOf(q) >= 0 { return true }
-        if p.description.toLowerCase().indexOf(q) >= 0 { return true }
-        if p.owner.toLowerCase().indexOf(q) >= 0 { return true }
-        if p.category.toLowerCase().indexOf(q) >= 0 { return true }
-        return false
-    }).slice().sort((a, b) => {
-        if sortBy === "stars" { return (b.stars - a.stars) || a.name.localeCompare(b.name) }
-        if sortBy === "updated" { return b.updatedAt.localeCompare(a.updatedAt) }
-        return a.name.localeCompare(b.name)
-    })
+    const categories = useMemo(() => getAvailableCategories(PACKAGES), [])
+    const popular = useMemo(() => getPopularPackages(PACKAGES, 5), [])
+    const filtered = useMemo(() => filterAndRankPackages(PACKAGES, query, category, sortBy), [query, category, sortBy])
 
     const copyCmd = (name, cmd) => {
         if typeof navigator !== "undefined" && navigator.clipboard {
             navigator.clipboard.writeText(cmd).catch(() => {})
         }
         setCopiedName(name)
-        setTimeout(() => setCopiedName(""), 1500)
+        setTimeout(() => {
+            setCopiedName((prev) => prev === name ? "" : prev)
+        }, 1600)
     }
 
     const go = (e, path) => {
@@ -76,11 +75,19 @@ export func HomePage({ navigate }) {
                     <input
                         type="search"
                         className="pkg-search-input"
-                        placeholder="Search packages by name, description, or owner..."
+                        placeholder="Search packages by name, category, topic, or description..."
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         aria-label="Search upkg packages"
                     />
+                    {query !== "" && <button
+                        type="button"
+                        className="search-clear-btn"
+                        onClick={() => setQuery("")}
+                        aria-label="Clear search query"
+                    >
+                        <i className="ri-close-line" aria-hidden="true" />
+                    </button>}
                 </div>
             </div>
         </section>
@@ -129,49 +136,76 @@ export func HomePage({ navigate }) {
                     </div>
                 </div>
 
-                {filtered.length === 0 ? <p style={{ color: "var(--text-secondary)", padding: "32px 0" }}>
-                    No packages matched your search.
-                </p> : <div className="pkg-list">
-                    {filtered.map((pkg) => <div key={pkg.name} className="pkg-row">
-                        <div>
-                            <div className="pkg-row-head">
-                                <a href={pkgHref(pkg.name)} className="pkg-name" onClick={(e) => go(e, pkgHref(pkg.name))}>
-                                    {pkg.name}
-                                </a>
-                                <span className="pkg-ver tnum">v{pkg.version}</span>
-                                <span className="pkg-tag">{pkg.category}</span>
-                            </div>
-                            <p className="pkg-desc">{pkg.description || "up package on GitHub."}</p>
-                            <div className="pkg-meta tnum">
-                                <span>{pkg.owner}/{pkg.repoName}</span>
-                                <span>{pkg.license}</span>
-                                <span><i className="ri-star-line" aria-hidden="true" /> {pkg.stars}</span>
-                                <span>updated {pkg.updatedAt}</span>
-                                {pkg.homepage && pkg.homepage !== pkg.repositoryUrl && <a
-                                    href={pkg.homepage}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="inline-link"
-                                    style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}
-                                >
-                                    <i className="ri-global-line" aria-hidden="true" />
-                                    <span>{pkg.homepage.replace(/^https?:\/\//, "").replace(/\.uplang\.dev\/?$/, "").replace(/^uplang\.dev\/?$/, "up")}</span>
-                                </a>}
-                            </div>
-                        </div>
+                <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+                    {String(filtered.length) + (filtered.length === 1 ? " package shown" : " packages shown")}
+                </div>
 
-                        <div className="pkg-cmd-pill">
-                            <code>{pkg.installCmd}</code>
-                            <button
-                                type="button"
-                                className="code-action-btn"
-                                onClick={() => copyCmd(pkg.name, pkg.installCmd)}
-                                aria-label={"Copy install command for " + pkg.name}
-                            >
-                                <i className={copiedName === pkg.name ? "ri-check-line" : "ri-file-copy-line"} aria-hidden="true" />
-                            </button>
+                {filtered.length === 0 ? <div className="pkg-empty-state">
+                    <i className="ri-file-search-line" aria-hidden="true" />
+                    <p className="pkg-empty-title">No packages matched your filter.</p>
+                    <p className="pkg-empty-hint">Clear the query or explore popular packages in the index:</p>
+                    <div className="pkg-empty-actions">
+                        <button type="button" className="btn-secondary" onClick={() => { setQuery(""); setCategory("All") }}>
+                            Reset filters
+                        </button>
+                        {popular.map((p) => <a
+                            key={p.name}
+                            href={pkgHref(p.name)}
+                            className="pkg-empty-chip"
+                            onClick={(e) => go(e, pkgHref(p.name))}
+                        >
+                            <span>{p.name}</span>
+                            <span className="pkg-tag">{p.category}</span>
+                        </a>)}
+                    </div>
+                </div> : <div className="pkg-list">
+                    {filtered.map((pkg) => {
+                        const official = isOfficialPackage(pkg)
+                        return <div key={pkg.name} className="pkg-row">
+                            <div>
+                                <div className="pkg-row-head">
+                                    <a href={pkgHref(pkg.name)} className="pkg-name" onClick={(e) => go(e, pkgHref(pkg.name))}>
+                                        {pkg.name}
+                                    </a>
+                                    <span className="pkg-ver tnum">v{pkg.version}</span>
+                                    <span className="pkg-tag">{pkg.category}</span>
+                                    <span className={official ? "pkg-trust-badge is-official" : "pkg-trust-badge is-community"}>
+                                        {official ? "Official" : "Community"}
+                                    </span>
+                                </div>
+                                <p className="pkg-desc">{pkg.description || "up package on GitHub."}</p>
+                                <div className="pkg-meta tnum">
+                                    <span>{pkg.owner}/{pkg.repoName}</span>
+                                    <span>{pkg.license}</span>
+                                    <span><i className="ri-star-line" aria-hidden="true" /> {pkg.stars}</span>
+                                    <span>updated {pkg.updatedAt}</span>
+                                    {pkg.homepage && pkg.homepage !== pkg.repositoryUrl && <a
+                                        href={pkg.homepage}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-link"
+                                        style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}
+                                    >
+                                        <i className="ri-global-line" aria-hidden="true" />
+                                        <span>{pkg.homepage.replace(/^https?:\/\//, "").replace(/\.uplang\.dev\/?$/, "").replace(/^uplang\.dev\/?$/, "up")}</span>
+                                    </a>}
+                                </div>
+                            </div>
+
+                            <div className="pkg-cmd-pill">
+                                <code>{pkg.installCmd}</code>
+                                <button
+                                    type="button"
+                                    className={copiedName === pkg.name ? "pkg-pill-copy is-copied" : "pkg-pill-copy"}
+                                    onClick={() => copyCmd(pkg.name, pkg.installCmd)}
+                                    aria-label={"Copy install command for " + pkg.name}
+                                >
+                                    <i className={copiedName === pkg.name ? "ri-check-line" : "ri-file-copy-line"} aria-hidden="true" />
+                                    <span className="sr-only">{copiedName === pkg.name ? "Copied" : "Copy"}</span>
+                                </button>
+                            </div>
                         </div>
-                    </div>)}
+                    })}
                 </div>}
             </div>
         </section>

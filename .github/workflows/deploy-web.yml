@@ -20,7 +20,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  UP_VERSION: "0.4.1"
+  UP_VERSION: "0.4.2"
   UPTRANS_VERSION: "0.2.2"
 
 jobs:
@@ -41,7 +41,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Install up v0.4.1 & uptrans v0.2.2 toolchain
+      - name: Install up v0.4.2 & uptrans v0.2.2 toolchain
         run: |
           mkdir -p "$HOME/.local/bin"
           curl -fsSL "https://github.com/KennethanCeyer/up/releases/download/v${UP_VERSION}/up-v${UP_VERSION}-linux-x86_64.tar.gz" \
@@ -58,9 +58,11 @@ jobs:
 
       - name: Build static site
         run: |
+          npm run verify:catalog
           npm run build
           npm run verify:entities
           test -f dist/index.html
+          test -f dist/p/up.orm/index.html
           npm test
 
       - name: Authenticate to Google Cloud

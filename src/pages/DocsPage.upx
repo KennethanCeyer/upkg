@@ -14,16 +14,16 @@ export func DocsPage() {
         <div className="container" style={{ maxWidth: "860px" }}>
             <h1 className="section-title">CLI, Lockfile v3, and Sparse Index API</h1>
             <p className="section-lead">
-                <code>up pkg</code> (built into the <code>up v0.3.0</code> toolchain) and the standalone <code>upkg</code> CLI resolve short package names through static JSON files at <code>upkg.uplang.dev</code>, preserve <code>[toolchain]</code> pins (<code>up = "0.3.0"</code>), cache checkouts in a SHA-256 content-addressable store under <code>$UP_PKG_DIR</code>, and lock transitive graphs in Lockfile v3 (<code>up.lock</code>).
+                <code>up pkg</code> (built into the <code>up v0.4.2</code> toolchain) and the standalone <code>upkg</code> CLI resolve short package names through static JSON files at <code>upkg.uplang.dev</code>, preserve <code>[toolchain]</code> pins (<code>up = "0.4.2"</code>), cache checkouts in a SHA-256 content-addressable store under <code>$UP_PKG_DIR</code>, and lock transitive graphs in Lockfile v3 (<code>up.lock</code>).
             </p>
 
             <div style={{ marginTop: "32px" }}><HeadingAnchor id="cli-commands" as="h2">CLI Commands</HeadingAnchor></div>
             <CodeBlock
                 title="shell"
                 lang="bash"
-                code={`# Create a starter upkg.toml manifest and pin the up v0.3.0 toolchain
+                code={`# Create a starter upkg.toml manifest and pin the up v0.4.2 toolchain
 up pkg init myapp
-up pin --toml 0.3.0
+up pin --toml 0.4.2
 up pkg init --workspace
 
 # Search indexed packages from upkg.uplang.dev

@@ -39,7 +39,7 @@ export func PublishPage() {
             <CodeBlock
                 title="upkg.toml"
                 lang="bash"
-                code={`[package]\nname = "my-lib"\nversion = "0.1.0"\nedition = "2026"\ndescription = "Short summary of what your package does"\nlicense = "Apache-2.0"\n\n[toolchain]\nup = "0.3.0"\n\n[dependencies]`}
+                code={`[package]\nname = "my-lib"\nversion = "0.1.0"\nedition = "2026"\ndescription = "Short summary of what your package does"\nlicense = "Apache-2.0"\n\n[toolchain]\nup = "0.4.2"\n\n[dependencies]`}
             />
 
             <h2 style={{ fontSize: "20px", marginTop: "32px" }}>2. Tag a Release & Add GitHub Topic</h2>
@@ -75,15 +75,19 @@ export func PublishPage() {
                         onChange={(e) => setCategory(e.target.value)}
                     >
                         <option value="Web">Web</option>
-                        <option value="Runtime">Runtime</option>
-                        <option value="CLI">CLI</option>
-                        <option value="GUI">GUI</option>
-                        <option value="Networking">Networking</option>
-                        <option value="Tooling">Tooling</option>
+                        <option value="Database">Database</option>
+                        <option value="Data">Data</option>
+                        <option value="AI/ML">AI/ML</option>
                         <option value="Math">Math</option>
                         <option value="Graphics">Graphics</option>
+                        <option value="Visualization">Visualization</option>
                         <option value="Audio">Audio</option>
-                        <option value="AI/ML">AI/ML</option>
+                        <option value="CLI">CLI</option>
+                        <option value="GUI">GUI</option>
+                        <option value="Runtime">Runtime</option>
+                        <option value="Networking">Networking</option>
+                        <option value="Game">Game</option>
+                        <option value="Tooling">Tooling</option>
                     </select>
                 </div>
                 <button type="submit" className="btn-primary" disabled={submitting}>
@@ -92,7 +96,7 @@ export func PublishPage() {
                 </button>
             </form>
 
-            {status && <div className="form-status">
+            {status && <div className="form-status" role="status" aria-live="polite">
                 {status.ok ? <div>
                     <strong>Verified:</strong> {status.message}
                     {status.issueUrl && <div style={{ marginTop: "10px" }}>

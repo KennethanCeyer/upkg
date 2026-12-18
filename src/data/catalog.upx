@@ -14,6 +14,7 @@ export const PACKAGES = [
         "repo": "github.com/KennethanCeyer/termrec",
         "owner": "KennethanCeyer",
         "repoName": "termrec",
+        "official": true,
         "homepage": "https://termrec.uplang.dev",
         "repositoryUrl": "https://github.com/KennethanCeyer/termrec",
         "description": "TUI-native terminal recorder exporting animated SVG, GIF89a, and WebP with automatic terminal theme and font detection",
@@ -39,7 +40,8 @@ export const PACKAGES = [
         },
         "dependencies": [],
         "installCmd": "up pkg add termrec",
-        "directCmd": "up pkg add github.com/KennethanCeyer/termrec@player-v0.1.4"
+        "directCmd": "up pkg add github.com/KennethanCeyer/termrec@player-v0.1.4",
+        "example": "import termrec\n\nfunc main() {\n    // Add termrec with: up pkg add termrec\n    println(\"termrec ready\")\n}"
     },
     {
         "name": "up.audio",
@@ -52,6 +54,7 @@ export const PACKAGES = [
         "repo": "github.com/KennethanCeyer/up.audio",
         "owner": "KennethanCeyer",
         "repoName": "up.audio",
+        "official": true,
         "homepage": "https://audio.uplang.dev",
         "repositoryUrl": "https://github.com/KennethanCeyer/up.audio",
         "description": "Official audio DSP, synthesis, Biquad/FIR filtering, FFT/STFT/MFCC spectral analysis, studio effects, and WAV/AU codec library for up",
@@ -81,7 +84,8 @@ export const PACKAGES = [
         },
         "dependencies": [],
         "installCmd": "up pkg add up.audio",
-        "directCmd": "up pkg add github.com/KennethanCeyer/up.audio@v0.1.0"
+        "directCmd": "up pkg add github.com/KennethanCeyer/up.audio@v0.1.0",
+        "example": "import up.audio\n\nfunc main() {\n    // Add up.audio with: up pkg add up.audio\n    println(\"up.audio ready\")\n}"
     },
     {
         "name": "up.data",
@@ -94,6 +98,7 @@ export const PACKAGES = [
         "repo": "github.com/KennethanCeyer/up.data",
         "owner": "KennethanCeyer",
         "repoName": "up.data",
+        "official": true,
         "homepage": "https://data.uplang.dev",
         "repositoryUrl": "https://github.com/KennethanCeyer/up.data",
         "description": "Official tabular DataFrame, typed Series, GroupBy, hash joins, rolling windows, and CSV/JSON/JSONL/binary I/O library for up",
@@ -109,7 +114,8 @@ export const PACKAGES = [
         },
         "dependencies": [],
         "installCmd": "up pkg add up.data",
-        "directCmd": "up pkg add github.com/KennethanCeyer/up.data@v0.1.0"
+        "directCmd": "up pkg add github.com/KennethanCeyer/up.data@v0.1.0",
+        "example": "import up.data\n\nfunc main() {\n    // Add up.data with: up pkg add up.data\n    println(\"up.data ready\")\n}"
     },
     {
         "name": "up.image",
@@ -122,6 +128,7 @@ export const PACKAGES = [
         "repo": "github.com/KennethanCeyer/up.image",
         "owner": "KennethanCeyer",
         "repoName": "up.image",
+        "official": true,
         "homepage": "https://image.uplang.dev",
         "repositoryUrl": "https://github.com/KennethanCeyer/up.image",
         "description": "Official 2D vector and raster graphics library for up with RGBA8 buffers, spatial filters, SDF canvas rendering, and PNG, QOI, BMP, TGA, PPM, PGM, and SVG codecs",
@@ -152,7 +159,8 @@ export const PACKAGES = [
         },
         "dependencies": [],
         "installCmd": "up pkg add up.image",
-        "directCmd": "up pkg add github.com/KennethanCeyer/up.image@v0.1.0"
+        "directCmd": "up pkg add github.com/KennethanCeyer/up.image@v0.1.0",
+        "example": "import up.image\n\nfunc main() {\n    // Add up.image with: up pkg add up.image\n    println(\"up.image ready\")\n}"
     },
     {
         "name": "up.ml",
@@ -165,6 +173,7 @@ export const PACKAGES = [
         "repo": "github.com/KennethanCeyer/up.ml",
         "owner": "KennethanCeyer",
         "repoName": "up.ml",
+        "official": true,
         "homepage": "https://ml.uplang.dev",
         "repositoryUrl": "https://github.com/KennethanCeyer/up.ml",
         "description": "Official machine learning, deep learning, reverse-mode autograd, LLM inference (Llama/Qwen/Gemma), RL, distributed training, and edge serving library for up",
@@ -191,7 +200,8 @@ export const PACKAGES = [
         },
         "dependencies": [],
         "installCmd": "up pkg add up.ml",
-        "directCmd": "up pkg add github.com/KennethanCeyer/up.ml@v0.1.0"
+        "directCmd": "up pkg add github.com/KennethanCeyer/up.ml@v0.1.0",
+        "example": "import up.ml\n\nfunc main() {\n    // Add up.ml with: up pkg add up.ml\n    println(\"up.ml ready\")\n}"
     },
     {
         "name": "up.num",
@@ -204,6 +214,7 @@ export const PACKAGES = [
         "repo": "github.com/KennethanCeyer/up.num",
         "owner": "KennethanCeyer",
         "repoName": "up.num",
+        "official": true,
         "homepage": "https://num.uplang.dev",
         "repositoryUrl": "https://github.com/KennethanCeyer/up.num",
         "description": "Official N-dimensional numerical computing, linear algebra, FFT, statistics, calculus, ODE, and sparse matrix library for up",
@@ -230,7 +241,8 @@ export const PACKAGES = [
         },
         "dependencies": [],
         "installCmd": "up pkg add up.num",
-        "directCmd": "up pkg add github.com/KennethanCeyer/up.num@v0.1.0"
+        "directCmd": "up pkg add github.com/KennethanCeyer/up.num@v0.1.0",
+        "example": "import up.num\n\nfunc main() {\n    // Add up.num with: up pkg add up.num\n    println(\"up.num ready\")\n}"
     },
     {
         "name": "up.orm",
@@ -241,6 +253,7 @@ export const PACKAGES = [
         "repo": "github.com/KennethanCeyer/up.orm",
         "owner": "KennethanCeyer",
         "repoName": "up.orm",
+        "official": true,
         "homepage": "https://orm.uplang.dev",
         "repositoryUrl": "https://github.com/KennethanCeyer/up.orm",
         "description": "Official zero-GC, type-safe database ORM, schema migrations, upquery SQL pushdown, and multi-DB driver suite for up",
@@ -271,7 +284,8 @@ export const PACKAGES = [
         },
         "dependencies": [],
         "installCmd": "up pkg add up.orm",
-        "directCmd": "up pkg add github.com/KennethanCeyer/up.orm"
+        "directCmd": "up pkg add github.com/KennethanCeyer/up.orm",
+        "example": "import { dbMemory, schemaFromTypeInfo, sqlStr, sqlInt } from up.orm\n\n@table(\"users\")\nclass User {\n    @id(auto = true) id: int\n    @unique email: str\n    active: bool\n}\n\nlet db = dbMemory()\ndb.migrate([schemaFromTypeInfo(reflect.typeInfo(User))])\ndb.insert(\"users\", { email: sqlStr(\"ada@uplang.dev\"), active: sqlInt(1) })"
     },
     {
         "name": "up.plot",
@@ -284,6 +298,7 @@ export const PACKAGES = [
         "repo": "github.com/KennethanCeyer/up.plot",
         "owner": "KennethanCeyer",
         "repoName": "up.plot",
+        "official": true,
         "homepage": "https://plot.uplang.dev",
         "repositoryUrl": "https://github.com/KennethanCeyer/up.plot",
         "description": "Official native data visualization library for up with SVG, PNG, interactive HTML, and upterm inline terminal rendering",
@@ -299,7 +314,8 @@ export const PACKAGES = [
         },
         "dependencies": [],
         "installCmd": "up pkg add up.plot",
-        "directCmd": "up pkg add github.com/KennethanCeyer/up.plot@v0.1.0"
+        "directCmd": "up pkg add github.com/KennethanCeyer/up.plot@v0.1.0",
+        "example": "import up.plot\n\nfunc main() {\n    // Add up.plot with: up pkg add up.plot\n    println(\"up.plot ready\")\n}"
     },
     {
         "name": "upcom",
@@ -312,6 +328,7 @@ export const PACKAGES = [
         "repo": "github.com/KennethanCeyer/upcom",
         "owner": "KennethanCeyer",
         "repoName": "upcom",
+        "official": true,
         "homepage": "https://upcom.uplang.dev",
         "repositoryUrl": "https://github.com/KennethanCeyer/upcom",
         "description": "Lightweight E2EE peer-to-peer messaging, file byte transfer, clipboard sync, and MCP agent communication tool written in up",
@@ -341,7 +358,8 @@ export const PACKAGES = [
             }
         ],
         "installCmd": "up pkg add upcom",
-        "directCmd": "up pkg add github.com/KennethanCeyer/upcom@v0.1.0"
+        "directCmd": "up pkg add github.com/KennethanCeyer/upcom@v0.1.0",
+        "example": "import upcom\n\nfunc main() {\n    // Add upcom with: up pkg add upcom\n    println(\"upcom ready\")\n}"
     },
     {
         "name": "upkit",
@@ -354,6 +372,7 @@ export const PACKAGES = [
         "repo": "github.com/KennethanCeyer/upkit",
         "owner": "KennethanCeyer",
         "repoName": "upkit",
+        "official": true,
         "homepage": "https://upkit.uplang.dev",
         "repositoryUrl": "https://github.com/KennethanCeyer/upkit",
         "description": "Cross-platform native desktop GUI toolkit for up",
@@ -378,7 +397,8 @@ export const PACKAGES = [
         },
         "dependencies": [],
         "installCmd": "up pkg add upkit",
-        "directCmd": "up pkg add github.com/KennethanCeyer/upkit@v0.1.0"
+        "directCmd": "up pkg add github.com/KennethanCeyer/upkit@v0.1.0",
+        "example": "import upkit\n\nfunc main() {\n    // Add upkit with: up pkg add upkit\n    println(\"upkit ready\")\n}"
     },
     {
         "name": "uplift",
@@ -391,6 +411,7 @@ export const PACKAGES = [
         "repo": "github.com/KennethanCeyer/uplift",
         "owner": "KennethanCeyer",
         "repoName": "uplift",
+        "official": true,
         "homepage": "https://uplift.uplang.dev",
         "repositoryUrl": "https://github.com/KennethanCeyer/uplift",
         "description": "Zero-copy, async multi-worker web server framework written in up",
@@ -415,7 +436,8 @@ export const PACKAGES = [
         },
         "dependencies": [],
         "installCmd": "up pkg add uplift",
-        "directCmd": "up pkg add github.com/KennethanCeyer/uplift@v0.1.0"
+        "directCmd": "up pkg add github.com/KennethanCeyer/uplift@v0.1.0",
+        "example": "import uplift\n\nfunc main() {\n    // Add uplift with: up pkg add uplift\n    println(\"uplift ready\")\n}"
     },
     {
         "name": "upnote",
@@ -428,6 +450,7 @@ export const PACKAGES = [
         "repo": "github.com/KennethanCeyer/upnote",
         "owner": "KennethanCeyer",
         "repoName": "upnote",
+        "official": true,
         "homepage": "https://note.uplang.dev",
         "repositoryUrl": "https://github.com/KennethanCeyer/upnote",
         "description": "Interactive reactive notebook environment for up with rich charts, tables, media, interactive controls, and upterm integration",
@@ -443,7 +466,8 @@ export const PACKAGES = [
         },
         "dependencies": [],
         "installCmd": "up pkg add upnote",
-        "directCmd": "up pkg add github.com/KennethanCeyer/upnote@v0.1.0"
+        "directCmd": "up pkg add github.com/KennethanCeyer/upnote@v0.1.0",
+        "example": "import upnote\n\nfunc main() {\n    // Add upnote with: up pkg add upnote\n    println(\"upnote ready\")\n}"
     },
     {
         "name": "upped",
@@ -456,6 +480,7 @@ export const PACKAGES = [
         "repo": "github.com/KennethanCeyer/upped",
         "owner": "KennethanCeyer",
         "repoName": "upped",
+        "official": true,
         "homepage": "https://upped.uplang.dev",
         "repositoryUrl": "https://github.com/KennethanCeyer/upped",
         "description": "AI dev extension kit: unified skills, local MCP, prompt memory, built-in upcom agent communication, GitHub sync, usage tracking, doctor, and tune",
@@ -489,7 +514,8 @@ export const PACKAGES = [
             }
         ],
         "installCmd": "up pkg add upped",
-        "directCmd": "up pkg add github.com/KennethanCeyer/upped@v0.1.0"
+        "directCmd": "up pkg add github.com/KennethanCeyer/upped@v0.1.0",
+        "example": "import upped\n\nfunc main() {\n    // Add upped with: up pkg add upped\n    println(\"upped ready\")\n}"
     },
     {
         "name": "upterm",
@@ -502,6 +528,7 @@ export const PACKAGES = [
         "repo": "github.com/KennethanCeyer/upterm",
         "owner": "KennethanCeyer",
         "repoName": "upterm",
+        "official": true,
         "homepage": "https://upterm.uplang.dev",
         "repositoryUrl": "https://github.com/KennethanCeyer/upterm",
         "description": "Minimalist cross-platform GPU terminal emulator written in up",
@@ -531,7 +558,8 @@ export const PACKAGES = [
             }
         ],
         "installCmd": "up pkg add upterm",
-        "directCmd": "up pkg add github.com/KennethanCeyer/upterm@v0.1.0"
+        "directCmd": "up pkg add github.com/KennethanCeyer/upterm@v0.1.0",
+        "example": "import upterm\n\nfunc main() {\n    // Add upterm with: up pkg add upterm\n    println(\"upterm ready\")\n}"
     },
     {
         "name": "uptrans",
@@ -547,6 +575,7 @@ export const PACKAGES = [
         "repo": "github.com/KennethanCeyer/uptrans",
         "owner": "KennethanCeyer",
         "repoName": "uptrans",
+        "official": true,
         "homepage": "https://uptrans.uplang.dev",
         "repositoryUrl": "https://github.com/KennethanCeyer/uptrans",
         "description": "ES2022 transpiler, .upx JSX compiler, and zero-dependency web bundler for up",
@@ -571,7 +600,8 @@ export const PACKAGES = [
             }
         ],
         "installCmd": "up pkg add uptrans",
-        "directCmd": "up pkg add github.com/KennethanCeyer/uptrans@v0.2.2"
+        "directCmd": "up pkg add github.com/KennethanCeyer/uptrans@v0.2.2",
+        "example": "import uptrans\n\nfunc main() {\n    // Add uptrans with: up pkg add uptrans\n    println(\"uptrans ready\")\n}"
     },
     {
         "name": "upx",
@@ -584,6 +614,7 @@ export const PACKAGES = [
         "repo": "github.com/KennethanCeyer/upx",
         "owner": "KennethanCeyer",
         "repoName": "upx",
+        "official": true,
         "homepage": "https://upx.uplang.dev",
         "repositoryUrl": "https://github.com/KennethanCeyer/upx",
         "description": "Lightweight cross-platform Bytecode VM and capability-sandboxed interpreter engine for up",
@@ -604,12 +635,14 @@ export const PACKAGES = [
             }
         ],
         "installCmd": "up pkg add upx",
-        "directCmd": "up pkg add github.com/KennethanCeyer/upx@vm-v0.1.0"
+        "directCmd": "up pkg add github.com/KennethanCeyer/upx@vm-v0.1.0",
+        "example": "import upx\n\nfunc main() {\n    // Add upx with: up pkg add upx\n    println(\"upx ready\")\n}"
     },
     {
         "name": "wrapup",
-        "version": "0.2.13",
+        "version": "0.2.14",
         "versions": [
+            "v0.2.14",
             "v0.2.13",
             "v0.2.12",
             "v0.2.11",
@@ -627,11 +660,12 @@ export const PACKAGES = [
             "v0.1.1",
             "v0.1.0"
         ],
-        "tag": "v0.2.13",
-        "spec": "github.com/KennethanCeyer/wrapup@v0.2.13",
+        "tag": "v0.2.14",
+        "spec": "github.com/KennethanCeyer/wrapup@v0.2.14",
         "repo": "github.com/KennethanCeyer/wrapup",
         "owner": "KennethanCeyer",
         "repoName": "wrapup",
+        "official": true,
         "homepage": "https://wrapup.uplang.dev",
         "repositoryUrl": "https://github.com/KennethanCeyer/wrapup",
         "description": "Flat monochrome UI component framework for .upx and uptrans web applications.",
@@ -653,13 +687,14 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-18",
         "defaultBranch": "main",
-        "upVersion": "0.4.1",
+        "upVersion": "0.4.2",
         "toolchain": {
-            "up": "0.4.1"
+            "up": "0.4.2"
         },
         "dependencies": [],
         "installCmd": "up pkg add wrapup",
-        "directCmd": "up pkg add github.com/KennethanCeyer/wrapup@v0.2.13"
+        "directCmd": "up pkg add github.com/KennethanCeyer/wrapup@v0.2.14",
+        "example": "import wrapup\n\nfunc main() {\n    // Add wrapup with: up pkg add wrapup\n    println(\"wrapup ready\")\n}"
     }
 ]
 

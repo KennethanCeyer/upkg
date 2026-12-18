@@ -9,6 +9,7 @@
   "repo": "github.com/KennethanCeyer/upkit",
   "owner": "KennethanCeyer",
   "repoName": "upkit",
+  "official": true,
   "homepage": "https://upkit.uplang.dev",
   "repositoryUrl": "https://github.com/KennethanCeyer/upkit",
   "description": "Cross-platform native desktop GUI toolkit for up",
@@ -34,5 +35,6 @@
   "dependencies": [],
   "installCmd": "up pkg add upkit",
   "directCmd": "up pkg add github.com/KennethanCeyer/upkit@v0.1.0",
-  "indexedAt": "2026-12-18T13:32:09.703Z"
+  "example": "import upkit\n\nfunc main() {\n    // Add upkit with: up pkg add upkit\n    println(\"upkit ready\")\n}",
+  "indexedAt": "2026-12-18T14:38:42.818Z"
 }

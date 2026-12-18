@@ -1,0 +1,153 @@
+export const CATEGORY_ORDER = [
+    "Web",
+    "Database",
+    "Data",
+    "AI/ML",
+    "Math",
+    "Graphics",
+    "Visualization",
+    "Audio",
+    "CLI",
+    "GUI",
+    "Runtime",
+    "Networking",
+    "Game",
+    "Tooling"
+]
+
+export const FEATURED_PACKAGES = [
+    "uplift",
+    "up.orm",
+    "up.num",
+    "up.ml",
+    "up.data",
+    "wrapup",
+    "upkit",
+    "upterm"
+]
+
+export func isOfficialPackage(pkg) {
+    if !pkg { return false }
+    if typeof pkg.official === "boolean" { return pkg.official }
+    return String(pkg.owner || "").toLowerCase() === "kennethanceyer"
+}
+
+export func getAvailableCategories(packages) {
+    const present = {}
+    for (let i = 0; i < packages.length; i = i + 1) {
+        const cat = packages[i] && packages[i].category
+        if cat { present[cat] = true }
+    }
+    const ordered = ["All"]
+    for (let i = 0; i < CATEGORY_ORDER.length; i = i + 1) {
+        const c = CATEGORY_ORDER[i]
+        if present[c] {
+            ordered.push(c)
+            delete present[c]
+        }
+    }
+    const extras = Object.keys(present).sort()
+    for (let i = 0; i < extras.length; i = i + 1) {
+        ordered.push(extras[i])
+    }
+    return ordered
+}
+
+export func scorePackageMatch(pkg, rawQuery) {
+    const q = String(rawQuery || "").trim().toLowerCase()
+    if q === "" { return 1 }
+
+    const tokens = q.split(/\s+/).filter((t) => t.length > 0)
+    const name = String(pkg.name || "").toLowerCase()
+    const category = String(pkg.category || "").toLowerCase()
+    const owner = String(pkg.owner || "").toLowerCase()
+    const desc = String(pkg.description || "").toLowerCase()
+    const installCmd = String(pkg.installCmd || "").toLowerCase()
+    const topics = Array.isArray(pkg.topics) ? pkg.topics.map((t) => String(t).toLowerCase()) : []
+    const topicHay = topics.join(" ")
+    const fullHay = name + " " + category + " " + owner + " " + topicHay + " " + desc + " " + installCmd
+
+    for (let i = 0; i < tokens.length; i = i + 1) {
+        if fullHay.indexOf(tokens[i]) < 0 { return 0 }
+    }
+
+    let score = 0
+    if name === q {
+        score = score + 160
+    } else if name.startsWith(q) {
+        score = score + 110
+    } else if name.indexOf(q) >= 0 {
+        score = score + 75
+    }
+
+    for (let i = 0; i < tokens.length; i = i + 1) {
+        const tok = tokens[i]
+        if name === tok {
+            score = score + 80
+        } else if name.startsWith(tok) {
+            score = score + 50
+        } else if name.indexOf(tok) >= 0 {
+            score = score + 35
+        }
+
+        if category === tok || topics.indexOf(tok) >= 0 {
+            score = score + 40
+        } else if category.indexOf(tok) >= 0 || topicHay.indexOf(tok) >= 0 {
+            score = score + 22
+        }
+
+        if owner.indexOf(tok) >= 0 { score = score + 14 }
+        if desc.indexOf(tok) >= 0 { score = score + 12 }
+    }
+
+    if isOfficialPackage(pkg) { score = score + 4 }
+    return score
+}
+
+export func filterAndRankPackages(packages, query, category, sortBy) {
+    const q = String(query || "").trim()
+    const cat = category || "All"
+    const mode = sortBy || (q !== "" ? "relevance" : "name")
+
+    const scored = []
+    for (let i = 0; i < packages.length; i = i + 1) {
+        const p = packages[i]
+        if cat !== "All" && p.category !== cat { continue }
+        const s = scorePackageMatch(p, q)
+        if s <= 0 { continue }
+        scored.push({ pkg: p, score: s })
+    }
+
+    scored.sort((a, b) => {
+        if q !== "" && (mode === "relevance" || mode === "name") {
+            if b.score !== a.score { return b.score - a.score }
+        }
+        if mode === "stars" {
+            const diff = (Number(b.pkg.stars) || 0) - (Number(a.pkg.stars) || 0)
+            if diff !== 0 { return diff }
+        }
+        if mode === "updated" {
+            const cmp = String(b.pkg.updatedAt || "").localeCompare(String(a.pkg.updatedAt || ""))
+            if cmp !== 0 { return cmp }
+        }
+        return String(a.pkg.name || "").localeCompare(String(b.pkg.name || ""))
+    })
+
+    return scored.map((entry) => entry.pkg)
+}
+
+export func getPopularPackages(packages, limit) {
+    const maxItems = limit || 5
+    const list = packages.slice()
+    list.sort((a, b) => {
+        const starDiff = (Number(b.stars) || 0) - (Number(a.stars) || 0)
+        if starDiff !== 0 { return starDiff }
+        const ia = FEATURED_PACKAGES.indexOf(String(a.name || ""))
+        const ib = FEATURED_PACKAGES.indexOf(String(b.name || ""))
+        const ra = ia >= 0 ? ia : 999
+        const rb = ib >= 0 ? ib : 999
+        if ra !== rb { return ra - rb }
+        return String(a.name || "").localeCompare(String(b.name || ""))
+    })
+    return list.slice(0, maxItems)
+}

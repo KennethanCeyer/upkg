@@ -9,6 +9,7 @@
   "repo": "github.com/KennethanCeyer/uplift",
   "owner": "KennethanCeyer",
   "repoName": "uplift",
+  "official": true,
   "homepage": "https://uplift.uplang.dev",
   "repositoryUrl": "https://github.com/KennethanCeyer/uplift",
   "description": "Zero-copy, async multi-worker web server framework written in up",
@@ -34,5 +35,6 @@
   "dependencies": [],
   "installCmd": "up pkg add uplift",
   "directCmd": "up pkg add github.com/KennethanCeyer/uplift@v0.1.0",
-  "indexedAt": "2026-12-18T13:32:09.703Z"
+  "example": "import uplift\n\nfunc main() {\n    // Add uplift with: up pkg add uplift\n    println(\"uplift ready\")\n}",
+  "indexedAt": "2026-12-18T14:38:42.818Z"
 }

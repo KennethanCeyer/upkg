@@ -7,6 +7,7 @@
   "repo": "github.com/KennethanCeyer/up.orm",
   "owner": "KennethanCeyer",
   "repoName": "up.orm",
+  "official": true,
   "homepage": "https://orm.uplang.dev",
   "repositoryUrl": "https://github.com/KennethanCeyer/up.orm",
   "description": "Official zero-GC, type-safe database ORM, schema migrations, upquery SQL pushdown, and multi-DB driver suite for up",
@@ -38,5 +39,6 @@
   "dependencies": [],
   "installCmd": "up pkg add up.orm",
   "directCmd": "up pkg add github.com/KennethanCeyer/up.orm",
-  "indexedAt": "2026-12-18T13:32:09.703Z"
+  "example": "import { dbMemory, schemaFromTypeInfo, sqlStr, sqlInt } from up.orm\n\n@table(\"users\")\nclass User {\n    @id(auto = true) id: int\n    @unique email: str\n    active: bool\n}\n\nlet db = dbMemory()\ndb.migrate([schemaFromTypeInfo(reflect.typeInfo(User))])\ndb.insert(\"users\", { email: sqlStr(\"ada@uplang.dev\"), active: sqlInt(1) })",
+  "indexedAt": "2026-12-18T14:38:42.818Z"
 }

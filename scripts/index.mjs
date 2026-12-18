@@ -187,6 +187,9 @@ export function inferCategory(explicit, topics, desc) {
   const hay = `${(topics || []).join(" ")} ${desc || ""}`.toLowerCase();
   if (/(?:machine-learning|deep-learning|autograd|\bllm\b|neural)/.test(hay)) return "AI/ML";
   if (/(?:audio|\bdsp\b|synth|biquad|spectrogram)/.test(hay)) return "Audio";
+  if (/(?:\borm\b|database|postgresql|sqlite|mysql|migrations|\bsql\b)/.test(hay)) return "Database";
+  if (/(?:dataframe|tabular|parquet|csv\/json|jsonl)/.test(hay)) return "Data";
+  if (/(?:visualization|chart|plot|plotting)/.test(hay)) return "Visualization";
   if (/(?:game-engine|\becs\b|pathfinding|tilemap|replay)/.test(hay)) return "Game";
   if (/(?:graphics|2d-rendering|raster|image|canvas)/.test(hay)) return "Graphics";
   if (/(?:ndarray|linear-algebra|numerical|\bmath\b|calculus)/.test(hay)) return "Math";
@@ -196,6 +199,20 @@ export function inferCategory(explicit, topics, desc) {
   if (/(?:\bp2p\b|network|\btcp\b|crypto)/.test(hay)) return "Networking";
   if (/(?:\bcli\b|terminal|\btui\b)/.test(hay)) return "CLI";
   return "Tooling";
+}
+
+/**
+ * Build a concise quick-start `.up` usage snippet for an indexed package.
+ *
+ * @param {string} pkgName - Canonical lowercase package name.
+ * @param {{example?: string}} [entry={}] - Optional registry entry with custom example override.
+ * @returns {string} Valid `.up` starter snippet.
+ */
+export function buildPackageExample(pkgName, entry = {}) {
+  if (entry && typeof entry.example === "string" && entry.example.trim()) {
+    return entry.example.trim();
+  }
+  return `import ${pkgName}\n\nfunc main() {\n    // Add ${pkgName} with: up pkg add ${pkgName}\n    println("${pkgName} ready")\n}`;
 }
 
 /**
@@ -325,6 +342,8 @@ export async function indexRepo(entry, fetchImpl = globalThis.fetch) {
 
   const toolchain = Object.keys(parsed.toolchain || {}).length > 0 ? parsed.toolchain : undefined;
   const upVersion = parsed.upVersion || "";
+  const official = owner.toLowerCase() === "kennethanceyer";
+  const example = buildPackageExample(pkgName, entry);
 
   return {
     name: pkgName,
@@ -335,6 +354,7 @@ export async function indexRepo(entry, fetchImpl = globalThis.fetch) {
     repo: repoHostPath,
     owner,
     repoName,
+    official,
     homepage: meta.homepage || `https://github.com/${owner}/${repoName}`,
     repositoryUrl: `https://github.com/${owner}/${repoName}`,
     description,
@@ -349,6 +369,7 @@ export async function indexRepo(entry, fetchImpl = globalThis.fetch) {
     dependencies: parsed.dependencies,
     installCmd: `up pkg add ${pkgName}`,
     directCmd: `up pkg add ${spec}`,
+    example,
   };
 }
 
@@ -421,7 +442,7 @@ export async function main(opts = {}) {
 
   const indexDoc = {
     registry: "https://upkg.uplang.dev",
-    upToolchain: "0.4.1",
+    upToolchain: "0.4.2",
     generatedAt,
     count: indexed.length,
     packages: indexed,

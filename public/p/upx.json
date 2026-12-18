@@ -9,6 +9,7 @@
   "repo": "github.com/KennethanCeyer/upx",
   "owner": "KennethanCeyer",
   "repoName": "upx",
+  "official": true,
   "homepage": "https://upx.uplang.dev",
   "repositoryUrl": "https://github.com/KennethanCeyer/upx",
   "description": "Lightweight cross-platform Bytecode VM and capability-sandboxed interpreter engine for up",
@@ -30,5 +31,6 @@
   ],
   "installCmd": "up pkg add upx",
   "directCmd": "up pkg add github.com/KennethanCeyer/upx@vm-v0.1.0",
-  "indexedAt": "2026-12-18T13:32:09.703Z"
+  "example": "import upx\n\nfunc main() {\n    // Add upx with: up pkg add upx\n    println(\"upx ready\")\n}",
+  "indexedAt": "2026-12-18T14:38:42.818Z"
 }

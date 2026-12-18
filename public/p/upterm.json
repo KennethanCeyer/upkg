@@ -9,6 +9,7 @@
   "repo": "github.com/KennethanCeyer/upterm",
   "owner": "KennethanCeyer",
   "repoName": "upterm",
+  "official": true,
   "homepage": "https://upterm.uplang.dev",
   "repositoryUrl": "https://github.com/KennethanCeyer/upterm",
   "description": "Minimalist cross-platform GPU terminal emulator written in up",
@@ -39,5 +40,6 @@
   ],
   "installCmd": "up pkg add upterm",
   "directCmd": "up pkg add github.com/KennethanCeyer/upterm@v0.1.0",
-  "indexedAt": "2026-12-18T13:32:09.703Z"
+  "example": "import upterm\n\nfunc main() {\n    // Add upterm with: up pkg add upterm\n    println(\"upterm ready\")\n}",
+  "indexedAt": "2026-12-18T14:38:42.818Z"
 }

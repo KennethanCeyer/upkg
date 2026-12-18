@@ -18,6 +18,9 @@ const ALLOWED_CATEGORIES = new Set([
   "Audio",
   "Game",
   "AI/ML",
+  "Data",
+  "Database",
+  "Visualization",
 ]);
 
 /**

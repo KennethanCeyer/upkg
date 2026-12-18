@@ -9,6 +9,7 @@
   "repo": "github.com/KennethanCeyer/up.plot",
   "owner": "KennethanCeyer",
   "repoName": "up.plot",
+  "official": true,
   "homepage": "https://plot.uplang.dev",
   "repositoryUrl": "https://github.com/KennethanCeyer/up.plot",
   "description": "Official native data visualization library for up with SVG, PNG, interactive HTML, and upterm inline terminal rendering",
@@ -25,5 +26,6 @@
   "dependencies": [],
   "installCmd": "up pkg add up.plot",
   "directCmd": "up pkg add github.com/KennethanCeyer/up.plot@v0.1.0",
-  "indexedAt": "2026-12-18T13:32:09.703Z"
+  "example": "import up.plot\n\nfunc main() {\n    // Add up.plot with: up pkg add up.plot\n    println(\"up.plot ready\")\n}",
+  "indexedAt": "2026-12-18T14:38:42.818Z"
 }

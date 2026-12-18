@@ -15,7 +15,7 @@ on:
         required: false
         default: ""
       category:
-        description: "Optional category (Web, CLI, Runtime, GUI, Networking, Tooling, Math, Graphics, Audio, AI/ML)"
+        description: "Optional category (Web, CLI, Runtime, GUI, Networking, Tooling, Math, Graphics, Game, Audio, AI/ML, Data, Database, Visualization)"
         required: false
         default: ""
 
@@ -55,7 +55,9 @@ jobs:
       - name: Run GitHub package indexer
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node scripts/index.mjs
+        run: |
+          node scripts/index.mjs
+          node scripts/verify-catalog-sync.mjs
 
       - name: Commit updated index
         run: |

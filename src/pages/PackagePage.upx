@@ -1,12 +1,26 @@
+import { useState } from 'react'
 import { findPackage } from '../data/catalog.upx'
 import { CodeBlock } from '../components/CodeBlock.upx'
+import { pkgHref } from '../utils/routes.upx'
+import { isOfficialPackage } from '../utils/search.upx'
 
 export func PackagePage({ name, navigate }) {
     const pkg = findPackage(name)
+    const [copiedKey, setCopiedKey] = useState("")
 
     const go = (e, path) => {
         e.preventDefault()
         navigate(path)
+    }
+
+    const copyText = (key, value) => {
+        if typeof navigator !== "undefined" && navigator.clipboard {
+            navigator.clipboard.writeText(value).catch(() => {})
+        }
+        setCopiedKey(key)
+        setTimeout(() => {
+            setCopiedKey((prev) => prev === key ? "" : prev)
+        }, 1800)
     }
 
     if !pkg {
@@ -25,55 +39,155 @@ export func PackagePage({ name, navigate }) {
         </div>
     }
 
-    const tomlSnippet = `[dependencies]\n${pkg.name} = "${pkg.spec}"`
+    const official = isOfficialPackage(pkg)
+    const tomlKey = pkg.name.indexOf(".") >= 0 ? '"' + pkg.name + '"' : pkg.name
+    const tomlSnippet = `[dependencies]\n${tomlKey} = "${pkg.spec}"`
+    const hasVersions = Array.isArray(pkg.versions) && pkg.versions.length > 0
+    const releaseRows = hasVersions
+        ? pkg.versions.map((tag, idx) => ({
+            tag: tag,
+            label: tag,
+            isLatest: tag === pkg.tag || (idx === 0 && pkg.versions.indexOf(pkg.tag) < 0),
+            cmd: "up pkg add " + pkg.repo + "@" + tag
+        }))
+        : [{
+            tag: pkg.tag || pkg.defaultBranch || "main",
+            label: "v" + pkg.version + " (" + (pkg.tag || pkg.defaultBranch || "main") + ")",
+            isLatest: true,
+            cmd: pkg.directCmd
+        }]
+    const deps = Array.isArray(pkg.dependencies) ? pkg.dependencies : []
+    const topics = Array.isArray(pkg.topics) ? pkg.topics : []
 
     return <div className="section">
         <div className="container">
             <div style={{ marginBottom: "20px" }}>
-                <a href="/" className="code-action-btn" onClick={(e) => go(e, "/")}>
+                <a href="/" className="pkg-back-link" onClick={(e) => go(e, "/")}>
                     <i className="ri-arrow-left-line" aria-hidden="true" />
                     <span>All Packages</span>
                 </a>
             </div>
 
             <div className="pkg-detail-grid">
-                <div>
-                    <div className="pkg-row-head">
+                <div className="pkg-detail-main">
+                    <div className="pkg-row-head pkg-detail-head">
                         <h1 className="section-title" style={{ margin: 0 }}>{pkg.name}</h1>
                         <span className="pkg-ver tnum" style={{ fontSize: "14px" }}>v{pkg.version}</span>
                         <span className="pkg-tag">{pkg.category}</span>
+                        <span className={official ? "pkg-trust-badge is-official" : "pkg-trust-badge is-community"}>
+                            <i className={official ? "ri-verified-badge-line" : "ri-group-line"} aria-hidden="true" />
+                            <span>{official ? "Official" : "Community"}</span>
+                        </span>
                     </div>
-                    <p className="section-lead" style={{ marginTop: "12px" }}>{pkg.description}</p>
+                    <p className="section-lead" style={{ marginTop: "12px", marginBottom: "20px" }}>{pkg.description}</p>
 
-                    <h2 style={{ fontSize: "18px", marginTop: "32px" }}>Install via upkg</h2>
-                    <CodeBlock title="shell" lang="bash" code={pkg.installCmd} />
+                    <div className="pkg-install-hero" role="region" aria-label="Quick install command">
+                        <div className="pkg-install-cmd-wrap">
+                            <span className="pkg-install-prompt" aria-hidden="true">$</span>
+                            <code className="pkg-install-code">{pkg.installCmd}</code>
+                        </div>
+                        <button
+                            type="button"
+                            className={copiedKey === "hero" ? "pkg-copy-btn is-copied" : "pkg-copy-btn"}
+                            onClick={() => copyText("hero", pkg.installCmd)}
+                            aria-label={"Copy " + pkg.installCmd}
+                        >
+                            <i className={copiedKey === "hero" ? "ri-check-line" : "ri-file-copy-line"} aria-hidden="true" />
+                            <span>{copiedKey === "hero" ? "Copied" : "Copy"}</span>
+                        </button>
+                    </div>
+                    <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+                        {copiedKey ? "Install command copied to clipboard." : ""}
+                    </div>
 
-                    <h2 style={{ fontSize: "18px", marginTop: "24px" }}>Direct Git Install</h2>
-                    <CodeBlock title="shell" lang="bash" code={pkg.directCmd} />
-
-                    <h2 style={{ fontSize: "18px", marginTop: "24px" }}>upkg.toml Dependency</h2>
-                    <CodeBlock title="upkg.toml" lang="bash" code={tomlSnippet} />
-
-                    {pkg.dependencies && pkg.dependencies.length > 0 && <div style={{ marginTop: "32px" }}>
-                        <h2 style={{ fontSize: "18px" }}>Declared Dependencies</h2>
-                        <div className="table-wrap"><table className="docs-table">
-                            <thead>
-                                <tr><th>Name</th><th>Spec</th></tr>
-                            </thead>
-                            <tbody>
-                                {pkg.dependencies.map((d) => <tr key={d.name}>
-                                    <td><code>{d.name}</code></td>
-                                    <td><code>{d.spec}</code></td>
-                                </tr>)}
-                            </tbody>
-                        </table></div>
+                    {topics.length > 0 && <div className="pkg-topics-row" aria-label="Package topics">
+                        {topics.map((t) => <span key={t} className="pkg-topic-chip">#{t}</span>)}
                     </div>}
+
+                    {pkg.example && <section className="pkg-detail-section">
+                        <h2 className="pkg-section-heading">Quick Start</h2>
+                        <CodeBlock title="main.up" lang="up" code={pkg.example} />
+                    </section>}
+
+                    <section className="pkg-detail-section">
+                        <h2 className="pkg-section-heading">Direct Git Install</h2>
+                        <CodeBlock title="shell" lang="bash" code={pkg.directCmd} />
+                    </section>
+
+                    <section className="pkg-detail-section">
+                        <h2 className="pkg-section-heading">upkg.toml Dependency</h2>
+                        <CodeBlock title="upkg.toml" lang="bash" code={tomlSnippet} />
+                    </section>
+
+                    <section className="pkg-detail-section" aria-label="Dependency tree">
+                        <div className="pkg-section-head-row">
+                            <h2 className="pkg-section-heading" style={{ margin: 0 }}>Dependency Tree</h2>
+                            <span className="pkg-count-pill tnum">{deps.length === 0 ? "0 external" : String(deps.length) + " direct"}</span>
+                        </div>
+                        <div className="dep-tree-card">
+                            <div className="dep-tree-root">
+                                <i className="ri-box-3-line" aria-hidden="true" />
+                                <strong>{pkg.name}</strong>
+                                <span className="pkg-ver tnum">v{pkg.version}</span>
+                            </div>
+                            {deps.length === 0 ? <p className="dep-tree-empty">
+                                <i className="ri-shield-check-line" aria-hidden="true" />
+                                <span>Zero external dependencies. Installs standalone with only the up standard library.</span>
+                            </p> : <ul className="dep-tree-list">
+                                {deps.map((d, idx) => {
+                                    const indexedDep = findPackage(d.name)
+                                    const isLast = idx === deps.length - 1
+                                    return <li key={d.name} className={isLast ? "dep-tree-item is-last" : "dep-tree-item"}>
+                                        <div className="dep-tree-node">
+                                            {indexedDep ? <a
+                                                href={pkgHref(indexedDep.name)}
+                                                className="dep-tree-link"
+                                                onClick={(e) => go(e, pkgHref(indexedDep.name))}
+                                            >
+                                                {indexedDep.name}
+                                            </a> : <span className="dep-tree-name">{d.name}</span>}
+                                            <code className="dep-tree-spec">{d.spec}</code>
+                                            {indexedDep ? <span className="pkg-tag">{indexedDep.category}</span> : <span className="pkg-tag">workspace</span>}
+                                        </div>
+                                    </li>
+                                })}
+                            </ul>}
+                        </div>
+                    </section>
+
+                    <section className="pkg-detail-section" aria-label="Version history">
+                        <div className="pkg-section-head-row">
+                            <h2 className="pkg-section-heading" style={{ margin: 0 }}>Version History</h2>
+                            <span className="pkg-count-pill tnum">{String(releaseRows.length) + (releaseRows.length === 1 ? " release" : " releases")}</span>
+                        </div>
+                        <ul className="ver-history-list">
+                            {releaseRows.slice(0, 12).map((row) => <li key={row.tag} className="ver-history-row">
+                                <div className="ver-history-left">
+                                    <code className="ver-history-tag tnum">{row.label}</code>
+                                    {row.isLatest && <span className="pkg-trust-badge is-official">Latest</span>}
+                                </div>
+                                <button
+                                    type="button"
+                                    className={copiedKey === "ver-" + row.tag ? "ver-copy-btn is-copied" : "ver-copy-btn"}
+                                    onClick={() => copyText("ver-" + row.tag, row.cmd)}
+                                    aria-label={"Copy pinned install command for " + row.tag}
+                                >
+                                    <i className={copiedKey === "ver-" + row.tag ? "ri-check-line" : "ri-file-copy-line"} aria-hidden="true" />
+                                    <span>{copiedKey === "ver-" + row.tag ? "Copied" : "Copy pin"}</span>
+                                </button>
+                            </li>)}
+                        </ul>
+                    </section>
                 </div>
 
                 <aside className="pkg-meta-list" aria-label="Package metadata">
                     <div className="pkg-meta-row">
+                        <span className="pkg-meta-key">Status</span>
+                        <span className="pkg-meta-val">{official ? "Official" : "Community"}</span>
+                    </div>
+                    <div className="pkg-meta-row">
                         <span className="pkg-meta-key">Version</span>
-                        <span className="pkg-meta-val tnum">{pkg.version}</span>
+                        <span className="pkg-meta-val tnum">v{pkg.version}</span>
                     </div>
                     {pkg.upVersion && <div className="pkg-meta-row">
                         <span className="pkg-meta-key">Toolchain</span>
@@ -83,10 +197,6 @@ export func PackagePage({ name, navigate }) {
                         <span className="pkg-meta-key">Git Ref</span>
                         <span className="pkg-meta-val tnum">{pkg.tag}</span>
                     </div>
-                    {pkg.versions && pkg.versions.length > 0 && <div className="pkg-meta-row">
-                        <span className="pkg-meta-key">Releases</span>
-                        <span className="pkg-meta-val tnum">{pkg.versions.slice(0, 4).join(", ")}</span>
-                    </div>}
                     <div className="pkg-meta-row">
                         <span className="pkg-meta-key">License</span>
                         <span className="pkg-meta-val">{pkg.license}</span>
@@ -101,13 +211,13 @@ export func PackagePage({ name, navigate }) {
                     </div>
                     {pkg.homepage && pkg.homepage !== pkg.repositoryUrl && <div className="pkg-meta-row">
                         <span className="pkg-meta-key">Website</span>
-                        <a className="pkg-meta-val" href={pkg.homepage} target="_blank" rel="noopener noreferrer">
+                        <a className="pkg-meta-val inline-link" href={pkg.homepage} target="_blank" rel="noopener noreferrer">
                             {pkg.homepage.replace(/^https?:\/\//, "").replace(/\/$/, "")}
                         </a>
                     </div>}
                     <div className="pkg-meta-row">
                         <span className="pkg-meta-key">Sparse JSON</span>
-                        <a className="pkg-meta-val" href={"/p/" + pkg.name + ".json"} target="_blank" rel="noopener noreferrer">
+                        <a className="pkg-meta-val inline-link" href={"/p/" + pkg.name + ".json"} target="_blank" rel="noopener noreferrer">
                             /p/{pkg.name}.json
                         </a>
                     </div>

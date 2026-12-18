@@ -1,7 +1,8 @@
 {
   "name": "wrapup",
-  "version": "0.2.13",
+  "version": "0.2.14",
   "versions": [
+    "v0.2.14",
     "v0.2.13",
     "v0.2.12",
     "v0.2.11",
@@ -19,11 +20,12 @@
     "v0.1.1",
     "v0.1.0"
   ],
-  "tag": "v0.2.13",
-  "spec": "github.com/KennethanCeyer/wrapup@v0.2.13",
+  "tag": "v0.2.14",
+  "spec": "github.com/KennethanCeyer/wrapup@v0.2.14",
   "repo": "github.com/KennethanCeyer/wrapup",
   "owner": "KennethanCeyer",
   "repoName": "wrapup",
+  "official": true,
   "homepage": "https://wrapup.uplang.dev",
   "repositoryUrl": "https://github.com/KennethanCeyer/wrapup",
   "description": "Flat monochrome UI component framework for .upx and uptrans web applications.",
@@ -45,12 +47,13 @@
   "stars": 0,
   "updatedAt": "2026-12-18",
   "defaultBranch": "main",
-  "upVersion": "0.4.1",
+  "upVersion": "0.4.2",
   "toolchain": {
-    "up": "0.4.1"
+    "up": "0.4.2"
   },
   "dependencies": [],
   "installCmd": "up pkg add wrapup",
-  "directCmd": "up pkg add github.com/KennethanCeyer/wrapup@v0.2.13",
-  "indexedAt": "2026-12-18T13:32:09.703Z"
+  "directCmd": "up pkg add github.com/KennethanCeyer/wrapup@v0.2.14",
+  "example": "import wrapup\n\nfunc main() {\n    // Add wrapup with: up pkg add wrapup\n    println(\"wrapup ready\")\n}",
+  "indexedAt": "2026-12-18T14:38:42.818Z"
 }

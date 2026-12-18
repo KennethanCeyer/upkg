@@ -9,6 +9,7 @@
   "repo": "github.com/KennethanCeyer/upnote",
   "owner": "KennethanCeyer",
   "repoName": "upnote",
+  "official": true,
   "homepage": "https://note.uplang.dev",
   "repositoryUrl": "https://github.com/KennethanCeyer/upnote",
   "description": "Interactive reactive notebook environment for up with rich charts, tables, media, interactive controls, and upterm integration",
@@ -25,5 +26,6 @@
   "dependencies": [],
   "installCmd": "up pkg add upnote",
   "directCmd": "up pkg add github.com/KennethanCeyer/upnote@v0.1.0",
-  "indexedAt": "2026-12-18T13:32:09.703Z"
+  "example": "import upnote\n\nfunc main() {\n    // Add upnote with: up pkg add upnote\n    println(\"upnote ready\")\n}",
+  "indexedAt": "2026-12-18T14:38:42.818Z"
 }

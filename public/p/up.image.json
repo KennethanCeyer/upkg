@@ -9,6 +9,7 @@
   "repo": "github.com/KennethanCeyer/up.image",
   "owner": "KennethanCeyer",
   "repoName": "up.image",
+  "official": true,
   "homepage": "https://image.uplang.dev",
   "repositoryUrl": "https://github.com/KennethanCeyer/up.image",
   "description": "Official 2D vector and raster graphics library for up with RGBA8 buffers, spatial filters, SDF canvas rendering, and PNG, QOI, BMP, TGA, PPM, PGM, and SVG codecs",
@@ -40,5 +41,6 @@
   "dependencies": [],
   "installCmd": "up pkg add up.image",
   "directCmd": "up pkg add github.com/KennethanCeyer/up.image@v0.1.0",
-  "indexedAt": "2026-12-18T13:32:09.703Z"
+  "example": "import up.image\n\nfunc main() {\n    // Add up.image with: up pkg add up.image\n    println(\"up.image ready\")\n}",
+  "indexedAt": "2026-12-18T14:38:42.818Z"
 }

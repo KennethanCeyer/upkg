@@ -11,8 +11,8 @@ permissions:
   contents: read
 
 env:
-  UP_VERSION: "0.4.1"
-  UPTRANS_VERSION: "0.2.0"
+  UP_VERSION: "0.4.2"
+  UPTRANS_VERSION: "0.2.2"
 
 jobs:
   test:
@@ -31,7 +31,7 @@ jobs:
           cache: "npm"
           cache-dependency-path: "package-lock.json"
 
-      - name: Install up v0.4.1 toolchain
+      - name: Install up v0.4.2 toolchain
         shell: bash
         run: |
           mkdir -p "$HOME/.local"
@@ -55,10 +55,13 @@ jobs:
       - name: Enforce 100% docstring coverage
         run: npm run docs:check
 
+      - name: Enforce registry.json & catalog.upx sync
+        run: npm run verify:catalog
+
       - name: Enforce zero raw HTML entities in .upx sources
         run: npm run verify:entities
 
-      - name: Run unit, nested scenario, up v0.4.1 interop & catalog tests (>= 95% coverage gate)
+      - name: Run unit, nested scenario, up v0.4.2 interop, API & catalog tests (>= 95% coverage gate)
         run: npm run test:coverage
 
       - name: Verify static build & preview routes (Linux)
@@ -69,12 +72,15 @@ jobs:
           chmod +x "$HOME/.local/bin/uptrans"
           UPTRANS_BIN="$HOME/.local/bin/uptrans" npm run build
           npm run verify:entities
+          npm run verify:catalog
           test -f dist/index.html
           test -f dist/docs/index.html
           test -f dist/benchmarks/index.html
           test -f dist/publish/index.html
           test -f dist/p/up.num/index.html
           test -f dist/p/up.num.json
+          test -f dist/p/up.orm/index.html
+          test -f dist/p/up.orm.json
           test -f dist/index.json
           test -f dist/sitemap.xml
           npm run test:coverage

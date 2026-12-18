@@ -9,6 +9,7 @@
   "repo": "github.com/KennethanCeyer/upcom",
   "owner": "KennethanCeyer",
   "repoName": "upcom",
+  "official": true,
   "homepage": "https://upcom.uplang.dev",
   "repositoryUrl": "https://github.com/KennethanCeyer/upcom",
   "description": "Lightweight E2EE peer-to-peer messaging, file byte transfer, clipboard sync, and MCP agent communication tool written in up",
@@ -39,5 +40,6 @@
   ],
   "installCmd": "up pkg add upcom",
   "directCmd": "up pkg add github.com/KennethanCeyer/upcom@v0.1.0",
-  "indexedAt": "2026-12-18T13:32:09.703Z"
+  "example": "import upcom\n\nfunc main() {\n    // Add upcom with: up pkg add upcom\n    println(\"upcom ready\")\n}",
+  "indexedAt": "2026-12-18T14:38:42.818Z"
 }

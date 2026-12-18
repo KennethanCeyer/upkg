@@ -16,15 +16,16 @@
     "dev": "node scripts/build.mjs && node scripts/serve.mjs",
     "preview": "node scripts/serve.mjs",
     "test": "node --test tests/*.test.mjs",
-    "test:coverage": "node --test --experimental-test-coverage --test-coverage-lines=95 --test-coverage-functions=95 --test-coverage-exclude='tests/**' --test-coverage-exclude='benchmarks/**' tests/*.test.mjs",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-lines=95 --test-coverage-functions=95 --test-coverage-exclude='tests/**' --test-coverage-exclude='benchmarks/**' --test-coverage-exclude='.ssr/**' tests/*.test.mjs",
     "docs:check": "node scripts/check-docstrings.mjs",
     "verify:entities": "node scripts/verify-entities.mjs",
+    "verify:catalog": "node scripts/verify-catalog-sync.mjs",
     "bench": "node benchmarks/run_benchmarks.mjs",
     "bench:charts": "node benchmarks/render_charts.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "wrapup": "https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.12/wrapup-0.2.12.tgz"
+    "wrapup": "https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.14/wrapup-0.2.14.tgz"
   }
 }

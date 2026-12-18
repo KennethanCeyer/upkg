@@ -9,6 +9,7 @@
   "repo": "github.com/KennethanCeyer/up.data",
   "owner": "KennethanCeyer",
   "repoName": "up.data",
+  "official": true,
   "homepage": "https://data.uplang.dev",
   "repositoryUrl": "https://github.com/KennethanCeyer/up.data",
   "description": "Official tabular DataFrame, typed Series, GroupBy, hash joins, rolling windows, and CSV/JSON/JSONL/binary I/O library for up",
@@ -25,5 +26,6 @@
   "dependencies": [],
   "installCmd": "up pkg add up.data",
   "directCmd": "up pkg add github.com/KennethanCeyer/up.data@v0.1.0",
-  "indexedAt": "2026-12-18T13:32:09.703Z"
+  "example": "import up.data\n\nfunc main() {\n    // Add up.data with: up pkg add up.data\n    println(\"up.data ready\")\n}",
+  "indexedAt": "2026-12-18T14:38:42.818Z"
 }

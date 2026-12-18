@@ -9,6 +9,7 @@
   "repo": "github.com/KennethanCeyer/up.num",
   "owner": "KennethanCeyer",
   "repoName": "up.num",
+  "official": true,
   "homepage": "https://num.uplang.dev",
   "repositoryUrl": "https://github.com/KennethanCeyer/up.num",
   "description": "Official N-dimensional numerical computing, linear algebra, FFT, statistics, calculus, ODE, and sparse matrix library for up",
@@ -36,5 +37,6 @@
   "dependencies": [],
   "installCmd": "up pkg add up.num",
   "directCmd": "up pkg add github.com/KennethanCeyer/up.num@v0.1.0",
-  "indexedAt": "2026-12-18T13:32:09.703Z"
+  "example": "import up.num\n\nfunc main() {\n    // Add up.num with: up pkg add up.num\n    println(\"up.num ready\")\n}",
+  "indexedAt": "2026-12-18T14:38:42.818Z"
 }

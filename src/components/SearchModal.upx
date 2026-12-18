@@ -1,95 +1,208 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { PACKAGES } from '../data/catalog.upx'
 import { pkgHref } from '../utils/routes.upx'
+import { getPopularPackages, isOfficialPackage, scorePackageMatch } from '../utils/search.upx'
 
-func buildIndex() {
-    const items = [
-        {
-            id: "page-docs",
-            kind: "page",
-            icon: "ri-book-open-line",
-            title: "CLI & Sparse Index API",
-            crumb: "Docs",
-            excerpt: "up pkg init, add, search, install, /index.json, /p/<name>.json, and UPKG_REGISTRY_URL.",
-            searchText: "docs cli api sparse index json mirror registry upkg.toml up.lock",
-            path: "/docs"
-        },
-        {
-            id: "page-publish",
-            kind: "page",
-            icon: "ri-upload-cloud-line",
-            title: "Publish a Package",
-            crumb: "Registry",
-            excerpt: "Register a public GitHub repository containing upkg.toml on upkg.",
-            searchText: "publish submit register package github upkg.toml",
-            path: "/publish"
-        }
-    ]
-
-    for (let i = 0; i < PACKAGES.length; i = i + 1) {
-        const p = PACKAGES[i]
-        const topics = p.topics ? p.topics.join(" ") : ""
-        items.push({
-            id: "pkg-" + p.name,
-            kind: "package",
-            icon: "ri-box-3-line",
-            title: p.name + " v" + p.version,
-            crumb: p.category + ", " + p.owner,
-            excerpt: p.description || p.installCmd,
-            searchText: (p.name + " " + p.description + " " + p.category + " " + p.owner + " " + topics + " " + p.installCmd).toLowerCase(),
-            path: pkgHref(p.name)
-        })
+const DOC_PAGES = [
+    {
+        id: "page-docs",
+        kind: "page",
+        icon: "ri-book-open-line",
+        title: "CLI & Sparse Index API",
+        crumb: "Docs",
+        excerpt: "up pkg init, add, search, install, /index.json, /p/<name>.json, and UPKG_REGISTRY_URL.",
+        searchText: "docs cli api sparse index json mirror registry upkg.toml up.lock",
+        path: "/docs"
+    },
+    {
+        id: "page-benchmarks",
+        kind: "page",
+        icon: "ri-bar-chart-grouped-line",
+        title: "Benchmarks (GCP n2-standard-8)",
+        crumb: "Benchmarks",
+        excerpt: "upkg (-O3) vs bun, go mod, uv, cargo, pnpm, and npm across 60-pkg and 150-pkg graphs.",
+        searchText: "benchmarks performance speed cold warm frozen rss n2-standard-8 bun cargo pnpm npm uv",
+        path: "/benchmarks"
+    },
+    {
+        id: "page-publish",
+        kind: "page",
+        icon: "ri-upload-cloud-line",
+        title: "Publish a Package",
+        crumb: "Registry",
+        excerpt: "Register a public GitHub repository containing upkg.toml on upkg.",
+        searchText: "publish submit register package github upkg.toml",
+        path: "/publish"
     }
-    return items
+]
+
+func packageToItem(p) {
+    const badge = isOfficialPackage(p) ? "Official" : "Community"
+    return {
+        id: "pkg-" + p.name,
+        kind: "package",
+        icon: "ri-box-3-line",
+        title: p.name + " v" + p.version,
+        crumb: p.category + " · " + badge,
+        excerpt: p.description || p.installCmd,
+        path: pkgHref(p.name),
+        pkg: p
+    }
+}
+
+func scorePageItem(page, rawQuery) {
+    const q = String(rawQuery || "").trim().toLowerCase()
+    if q === "" { return 1 }
+    const tokens = q.split(/\s+/).filter((t) => t.length > 0)
+    const hay = (page.title + " " + page.crumb + " " + page.excerpt + " " + page.searchText).toLowerCase()
+    for (let i = 0; i < tokens.length; i = i + 1) {
+        if hay.indexOf(tokens[i]) < 0 { return 0 }
+    }
+    let score = 20
+    if page.title.toLowerCase().indexOf(q) >= 0 { score = score + 30 }
+    return score
 }
 
 export func SearchModal({ open, onClose, navigate }) {
     const [query, setQuery] = useState("")
     const [activeIdx, setActiveIdx] = useState(0)
     const inputRef = useRef(null)
-    const allItems = useMemo(() => buildIndex(), [])
+    const listRef = useRef(null)
+    const prevFocusRef = useRef(null)
+    const shouldRestoreFocusRef = useRef(true)
+
+    const popularItems = useMemo(() => {
+        return getPopularPackages(PACKAGES, 6).map(packageToItem)
+    }, [])
+
+    const defaultItems = useMemo(() => {
+        const items = DOC_PAGES.slice()
+        const featured = getPopularPackages(PACKAGES, 8)
+        for (let i = 0; i < featured.length; i = i + 1) {
+            items.push(packageToItem(featured[i]))
+        }
+        return items
+    }, [])
 
     const results = useMemo(() => {
-        const q = query.trim().toLowerCase()
-        if q === "" { return allItems.slice(0, 10) }
-        const tokens = q.split(/\s+/).filter((t) => t.length > 0)
-        return allItems.filter((it) => {
-            for (let i = 0; i < tokens.length; i = i + 1) {
-                if it.searchText.indexOf(tokens[i]) < 0 && it.title.toLowerCase().indexOf(tokens[i]) < 0 {
-                    return false
-                }
+        const q = query.trim()
+        if q === "" { return defaultItems }
+
+        const scored = []
+        for (let i = 0; i < PACKAGES.length; i = i + 1) {
+            const p = PACKAGES[i]
+            const s = scorePackageMatch(p, q)
+            if s > 0 {
+                scored.push({ item: packageToItem(p), score: s })
             }
-            return true
-        }).slice(0, 12)
-    }, [query, allItems])
+        }
+        for (let i = 0; i < DOC_PAGES.length; i = i + 1) {
+            const pg = DOC_PAGES[i]
+            const s = scorePageItem(pg, q)
+            if s > 0 {
+                scored.push({ item: pg, score: s })
+            }
+        }
+        scored.sort((a, b) => {
+            if b.score !== a.score { return b.score - a.score }
+            return a.item.title.localeCompare(b.item.title)
+        })
+        return scored.slice(0, 12).map((entry) => entry.item)
+    }, [query, defaultItems])
+
+    const isEmptySearch = query.trim() !== "" && results.length === 0
+    const visibleItems = isEmptySearch ? popularItems : results
 
     useEffect(() => { setActiveIdx(0) }, [query, open])
 
     useEffect(() => {
         if !open { return }
-        setQuery("")
-        setActiveIdx(0)
         if typeof document !== "undefined" {
-            const prev = document.body.style.overflow
+            prevFocusRef.current = document.activeElement
+            shouldRestoreFocusRef.current = true
+            const prevOverflow = document.body.style.overflow
             document.body.style.overflow = "hidden"
-            setTimeout(() => { if inputRef.current { inputRef.current.focus() } }, 20)
-            return () => { document.body.style.overflow = prev }
+            setQuery("")
+            setActiveIdx(0)
+            const timer = setTimeout(() => {
+                if inputRef.current { inputRef.current.focus() }
+            }, 10)
+            return () => {
+                clearTimeout(timer)
+                document.body.style.overflow = prevOverflow
+                if shouldRestoreFocusRef.current && prevFocusRef.current && typeof prevFocusRef.current.focus === "function" {
+                    prevFocusRef.current.focus()
+                }
+            }
         }
     }, [open])
 
+    useEffect(() => {
+        if !open || !listRef.current { return }
+        const activeEl = listRef.current.querySelector('[data-idx="' + String(activeIdx) + '"]')
+        if activeEl && typeof activeEl.scrollIntoView === "function" {
+            activeEl.scrollIntoView({ block: "nearest" })
+        }
+    }, [activeIdx, open, query])
+
     if !open { return null }
+
+    const dismiss = () => {
+        shouldRestoreFocusRef.current = true
+        onClose()
+    }
 
     const activate = (item) => {
         if !item { return }
+        shouldRestoreFocusRef.current = false
         onClose()
         navigate(item.path)
     }
 
     const onKeyDown = (e) => {
-        if e.key === "Escape" { e.preventDefault(); onClose(); return }
-        if e.key === "ArrowDown" && results.length > 0 { e.preventDefault(); setActiveIdx((activeIdx + 1) % results.length); return }
-        if e.key === "ArrowUp" && results.length > 0 { e.preventDefault(); setActiveIdx((activeIdx - 1 + results.length) % results.length); return }
-        if e.key === "Enter" && results[activeIdx] { e.preventDefault(); activate(results[activeIdx]) }
+        if e.key === "Escape" {
+            e.preventDefault()
+            dismiss()
+            return
+        }
+        if e.key === "ArrowDown" && visibleItems.length > 0 {
+            e.preventDefault()
+            setActiveIdx((activeIdx + 1) % visibleItems.length)
+            return
+        }
+        if e.key === "ArrowUp" && visibleItems.length > 0 {
+            e.preventDefault()
+            setActiveIdx((activeIdx - 1 + visibleItems.length) % visibleItems.length)
+            return
+        }
+        if e.key === "Home" && visibleItems.length > 0 {
+            e.preventDefault()
+            setActiveIdx(0)
+            return
+        }
+        if e.key === "End" && visibleItems.length > 0 {
+            e.preventDefault()
+            setActiveIdx(visibleItems.length - 1)
+            return
+        }
+        if e.key === "Enter" && visibleItems[activeIdx] {
+            e.preventDefault()
+            activate(visibleItems[activeIdx])
+        }
+    }
+
+    const activeItem = visibleItems[activeIdx] || null
+    const activeOptionId = activeItem ? "search-opt-" + activeItem.id : undefined
+
+    let liveMessage = ""
+    if query.trim() === "" {
+        liveMessage = String(visibleItems.length) + " indexed packages and documentation pages ready."
+    } else if isEmptySearch {
+        liveMessage = "0 results matched " + query.trim() + ". Showing " + String(popularItems.length) + " popular packages."
+    } else if results.length === 1 {
+        liveMessage = "1 result matched " + query.trim() + "."
+    } else {
+        liveMessage = String(results.length) + " results matched " + query.trim() + "."
     }
 
     return <div
@@ -97,7 +210,7 @@ export func SearchModal({ open, onClose, navigate }) {
         role="dialog"
         aria-modal="true"
         aria-label="Search upkg registry"
-        onClick={(e) => { if e.target === e.currentTarget { onClose() } }}
+        onClick={(e) => { if e.target === e.currentTarget { dismiss() } }}
     >
         <div className="search-modal" onKeyDown={onKeyDown}>
             <div className="search-input-row">
@@ -105,40 +218,63 @@ export func SearchModal({ open, onClose, navigate }) {
                 <input
                     ref={inputRef}
                     type="search"
+                    role="combobox"
+                    aria-expanded="true"
+                    aria-controls="upkg-search-listbox"
+                    aria-autocomplete="list"
+                    aria-activedescendant={activeOptionId}
                     className="search-input"
-                    placeholder="Search packages, categories, CLI docs..."
+                    placeholder="Search packages, categories, topics, CLI docs..."
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     aria-label="Search upkg packages"
                 />
-                <button type="button" className="search-esc-btn" onClick={onClose} aria-label="Close search">ESC</button>
+                {query !== "" && <button
+                    type="button"
+                    className="search-clear-btn"
+                    onClick={() => {
+                        setQuery("")
+                        if inputRef.current { inputRef.current.focus() }
+                    }}
+                    aria-label="Clear search query"
+                >
+                    <i className="ri-close-line" aria-hidden="true" />
+                </button>}
+                <button type="button" className="search-esc-btn" onClick={dismiss} aria-label="Close search">ESC</button>
             </div>
-            <div className="search-results" role="listbox" aria-label="Search results">
-                {results.length === 0 ? <div className="search-empty">
+            <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+                {liveMessage}
+            </div>
+            <div ref={listRef} id="upkg-search-listbox" className="search-results" role="listbox" aria-label="Search results">
+                {isEmptySearch && <div className="search-empty">
                     <i className="ri-file-search-line" aria-hidden="true" />
-                    <p>No packages matched <code>{query}</code>.</p>
-                </div> : <>
-                    <p className="search-section-label">{query.trim() === "" ? "Indexed Packages & Docs" : String(results.length) + " matches"}</p>
-                    {results.map((item, idx) => <button
-                        key={item.id}
-                        type="button"
-                        role="option"
-                        aria-selected={idx === activeIdx}
-                        className={idx === activeIdx ? "search-item is-active" : "search-item"}
-                        onMouseEnter={() => setActiveIdx(idx)}
-                        onClick={() => activate(item)}
-                    >
-                        <span className="search-item-icon"><i className={item.icon} aria-hidden="true" /></span>
-                        <span className="search-item-body">
-                            <span className="search-item-top">
-                                <span className="search-item-title">{item.title}</span>
-                                <span className="search-item-crumb">{item.crumb}</span>
-                            </span>
-                            <span className="search-item-excerpt">{item.excerpt}</span>
+                    <p className="search-empty-title">No packages matched <code>{query.trim()}</code>.</p>
+                    <p className="search-empty-hint">Try searching by category (Database, Web, AI/ML) or jump to a popular package below.</p>
+                </div>}
+                <p className="search-section-label">
+                    {query.trim() === "" ? "Popular Packages & Docs" : isEmptySearch ? "Popular Packages" : String(results.length) + (results.length === 1 ? " match" : " matches")}
+                </p>
+                {visibleItems.map((item, idx) => <button
+                    key={item.id}
+                    id={"search-opt-" + item.id}
+                    data-idx={idx}
+                    type="button"
+                    role="option"
+                    aria-selected={idx === activeIdx}
+                    className={idx === activeIdx ? "search-item is-active" : "search-item"}
+                    onMouseEnter={() => setActiveIdx(idx)}
+                    onClick={() => activate(item)}
+                >
+                    <span className="search-item-icon"><i className={item.icon} aria-hidden="true" /></span>
+                    <span className="search-item-body">
+                        <span className="search-item-top">
+                            <span className="search-item-title">{item.title}</span>
+                            <span className="search-item-crumb">{item.crumb}</span>
                         </span>
-                        <i className="ri-corner-down-left-line search-item-enter" aria-hidden="true" />
-                    </button>)}
-                </>}
+                        <span className="search-item-excerpt">{item.excerpt}</span>
+                    </span>
+                    <i className="ri-corner-down-left-line search-item-enter" aria-hidden="true" />
+                </button>)}
             </div>
             <div className="search-footer">
                 <span className="search-hint"><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>

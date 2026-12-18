@@ -9,6 +9,7 @@
   "repo": "github.com/KennethanCeyer/termrec",
   "owner": "KennethanCeyer",
   "repoName": "termrec",
+  "official": true,
   "homepage": "https://termrec.uplang.dev",
   "repositoryUrl": "https://github.com/KennethanCeyer/termrec",
   "description": "TUI-native terminal recorder exporting animated SVG, GIF89a, and WebP with automatic terminal theme and font detection",
@@ -35,5 +36,6 @@
   "dependencies": [],
   "installCmd": "up pkg add termrec",
   "directCmd": "up pkg add github.com/KennethanCeyer/termrec@player-v0.1.4",
-  "indexedAt": "2026-12-18T13:32:09.703Z"
+  "example": "import termrec\n\nfunc main() {\n    // Add termrec with: up pkg add termrec\n    println(\"termrec ready\")\n}",
+  "indexedAt": "2026-12-18T14:38:42.818Z"
 }
