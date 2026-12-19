@@ -32,5 +32,5 @@
   "installCmd": "up pkg add upx",
   "directCmd": "up pkg add github.com/KennethanCeyer/upx@vm-v0.1.0",
   "example": "import upx\n\nfunc main() {\n    // Add upx with: up pkg add upx\n    println(\"upx ready\")\n}",
-  "indexedAt": "2026-12-19T16:51:56.232Z"
+  "indexedAt": "2026-12-19T21:06:21.004Z"
 }

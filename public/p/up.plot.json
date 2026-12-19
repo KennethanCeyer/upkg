@@ -27,5 +27,5 @@
   "installCmd": "up pkg add up.plot",
   "directCmd": "up pkg add github.com/KennethanCeyer/up.plot@v0.1.0",
   "example": "import up.plot\n\nfunc main() {\n    // Add up.plot with: up pkg add up.plot\n    println(\"up.plot ready\")\n}",
-  "indexedAt": "2026-12-19T16:51:56.232Z"
+  "indexedAt": "2026-12-19T21:06:21.004Z"
 }

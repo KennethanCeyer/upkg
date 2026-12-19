@@ -36,5 +36,5 @@
   "installCmd": "up pkg add upkit",
   "directCmd": "up pkg add github.com/KennethanCeyer/upkit@v0.1.0",
   "example": "import upkit\n\nfunc main() {\n    // Add upkit with: up pkg add upkit\n    println(\"upkit ready\")\n}",
-  "indexedAt": "2026-12-19T16:51:56.232Z"
+  "indexedAt": "2026-12-19T21:06:21.004Z"
 }
