@@ -41,5 +41,5 @@
   "installCmd": "up pkg add upcom",
   "directCmd": "up pkg add github.com/KennethanCeyer/upcom@v0.1.0",
   "example": "import upcom\n\nfunc main() {\n    // Add upcom with: up pkg add upcom\n    println(\"upcom ready\")\n}",
-  "indexedAt": "2026-12-19T04:46:31.881Z"
+  "indexedAt": "2026-12-19T11:47:22.441Z"
 }

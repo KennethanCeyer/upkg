@@ -1,7 +1,7 @@
 {
   "registry": "https://upkg.uplang.dev",
   "upToolchain": "0.4.2",
-  "generatedAt": "2026-12-19T04:46:31.881Z",
+  "generatedAt": "2026-12-19T11:47:22.441Z",
   "count": 17,
   "packages": [
     {
@@ -33,7 +33,7 @@
         "webp"
       ],
       "stars": 0,
-      "updatedAt": "2026-12-18",
+      "updatedAt": "2026-12-19",
       "defaultBranch": "main",
       "upVersion": "0.4.2",
       "toolchain": {
@@ -77,7 +77,7 @@
         "wav"
       ],
       "stars": 0,
-      "updatedAt": "2026-12-18",
+      "updatedAt": "2026-12-19",
       "defaultBranch": "main",
       "upVersion": "0.4.2",
       "toolchain": {
@@ -107,7 +107,7 @@
       "category": "Data",
       "topics": [],
       "stars": 0,
-      "updatedAt": "2026-12-18",
+      "updatedAt": "2026-12-19",
       "defaultBranch": "main",
       "upVersion": "0.4.2",
       "toolchain": {
@@ -152,7 +152,7 @@
         "vector-graphics"
       ],
       "stars": 0,
-      "updatedAt": "2026-12-18",
+      "updatedAt": "2026-12-19",
       "defaultBranch": "main",
       "upVersion": "0.4.2",
       "toolchain": {
@@ -193,7 +193,7 @@
         "uplang"
       ],
       "stars": 0,
-      "updatedAt": "2026-12-18",
+      "updatedAt": "2026-12-19",
       "defaultBranch": "main",
       "upVersion": "0.4.2",
       "toolchain": {
@@ -234,7 +234,7 @@
         "uplang"
       ],
       "stars": 0,
-      "updatedAt": "2026-12-18",
+      "updatedAt": "2026-12-19",
       "defaultBranch": "main",
       "upVersion": "0.4.2",
       "toolchain": {
@@ -277,7 +277,7 @@
         "zero-gc"
       ],
       "stars": 0,
-      "updatedAt": "2026-12-18",
+      "updatedAt": "2026-12-19",
       "defaultBranch": "main",
       "upVersion": "0.4.2",
       "toolchain": {
@@ -307,7 +307,7 @@
       "category": "Visualization",
       "topics": [],
       "stars": 0,
-      "updatedAt": "2026-12-18",
+      "updatedAt": "2026-12-19",
       "defaultBranch": "main",
       "upVersion": "0.4.2",
       "toolchain": {
@@ -390,7 +390,7 @@
         "zig"
       ],
       "stars": 0,
-      "updatedAt": "2026-12-18",
+      "updatedAt": "2026-12-19",
       "defaultBranch": "main",
       "upVersion": "0.4.2",
       "toolchain": {
@@ -429,7 +429,7 @@
         "zero-copy"
       ],
       "stars": 0,
-      "updatedAt": "2026-12-18",
+      "updatedAt": "2026-12-19",
       "defaultBranch": "main",
       "upVersion": "0.4.2",
       "toolchain": {
@@ -459,7 +459,7 @@
       "category": "Tooling",
       "topics": [],
       "stars": 0,
-      "updatedAt": "2026-12-18",
+      "updatedAt": "2026-12-19",
       "defaultBranch": "main",
       "upVersion": "0.4.2",
       "toolchain": {
@@ -498,7 +498,7 @@
         "uplang"
       ],
       "stars": 0,
-      "updatedAt": "2026-12-18",
+      "updatedAt": "2026-12-19",
       "defaultBranch": "main",
       "upVersion": "0.4.2",
       "toolchain": {
@@ -546,7 +546,7 @@
         "vt100"
       ],
       "stars": 0,
-      "updatedAt": "2026-12-18",
+      "updatedAt": "2026-12-19",
       "defaultBranch": "main",
       "upVersion": "0.4.2",
       "toolchain": {
@@ -584,7 +584,7 @@
       "category": "Tooling",
       "topics": [],
       "stars": 0,
-      "updatedAt": "2026-12-18",
+      "updatedAt": "2026-12-19",
       "defaultBranch": "main",
       "upVersion": "0.4.2",
       "toolchain": {
@@ -623,7 +623,7 @@
       "category": "Runtime",
       "topics": [],
       "stars": 0,
-      "updatedAt": "2026-12-18",
+      "updatedAt": "2026-12-19",
       "defaultBranch": "main",
       "upVersion": "0.4.2",
       "toolchain": {
@@ -641,8 +641,9 @@
     },
     {
       "name": "wrapup",
-      "version": "0.2.15",
+      "version": "0.2.16",
       "versions": [
+        "v0.2.16",
         "v0.2.15",
         "v0.2.14",
         "v0.2.13",
@@ -662,8 +663,8 @@
         "v0.1.1",
         "v0.1.0"
       ],
-      "tag": "v0.2.15",
-      "spec": "github.com/KennethanCeyer/wrapup@v0.2.15",
+      "tag": "v0.2.16",
+      "spec": "github.com/KennethanCeyer/wrapup@v0.2.16",
       "repo": "github.com/KennethanCeyer/wrapup",
       "owner": "KennethanCeyer",
       "repoName": "wrapup",
@@ -687,7 +688,7 @@
         "upx"
       ],
       "stars": 0,
-      "updatedAt": "2026-12-18",
+      "updatedAt": "2026-12-19",
       "defaultBranch": "main",
       "upVersion": "0.4.2",
       "toolchain": {
@@ -695,7 +696,7 @@
       },
       "dependencies": [],
       "installCmd": "up pkg add wrapup",
-      "directCmd": "up pkg add github.com/KennethanCeyer/wrapup@v0.2.15",
+      "directCmd": "up pkg add github.com/KennethanCeyer/wrapup@v0.2.16",
       "example": "import wrapup\n\nfunc main() {\n    // Add wrapup with: up pkg add wrapup\n    println(\"wrapup ready\")\n}"
     }
   ]

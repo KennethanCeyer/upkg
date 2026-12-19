@@ -26,7 +26,7 @@
     "zig"
   ],
   "stars": 0,
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-19",
   "defaultBranch": "main",
   "upVersion": "0.4.2",
   "toolchain": {
@@ -36,5 +36,5 @@
   "installCmd": "up pkg add upkit",
   "directCmd": "up pkg add github.com/KennethanCeyer/upkit@v0.1.0",
   "example": "import upkit\n\nfunc main() {\n    // Add upkit with: up pkg add upkit\n    println(\"upkit ready\")\n}",
-  "indexedAt": "2026-12-19T04:46:31.881Z"
+  "indexedAt": "2026-12-19T11:47:22.441Z"
 }

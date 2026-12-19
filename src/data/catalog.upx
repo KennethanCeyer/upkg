@@ -32,7 +32,7 @@ export const PACKAGES = [
             "webp"
         ],
         "stars": 0,
-        "updatedAt": "2026-12-18",
+        "updatedAt": "2026-12-19",
         "defaultBranch": "main",
         "upVersion": "0.4.2",
         "toolchain": {
@@ -76,7 +76,7 @@ export const PACKAGES = [
             "wav"
         ],
         "stars": 0,
-        "updatedAt": "2026-12-18",
+        "updatedAt": "2026-12-19",
         "defaultBranch": "main",
         "upVersion": "0.4.2",
         "toolchain": {
@@ -106,7 +106,7 @@ export const PACKAGES = [
         "category": "Data",
         "topics": [],
         "stars": 0,
-        "updatedAt": "2026-12-18",
+        "updatedAt": "2026-12-19",
         "defaultBranch": "main",
         "upVersion": "0.4.2",
         "toolchain": {
@@ -151,7 +151,7 @@ export const PACKAGES = [
             "vector-graphics"
         ],
         "stars": 0,
-        "updatedAt": "2026-12-18",
+        "updatedAt": "2026-12-19",
         "defaultBranch": "main",
         "upVersion": "0.4.2",
         "toolchain": {
@@ -192,7 +192,7 @@ export const PACKAGES = [
             "uplang"
         ],
         "stars": 0,
-        "updatedAt": "2026-12-18",
+        "updatedAt": "2026-12-19",
         "defaultBranch": "main",
         "upVersion": "0.4.2",
         "toolchain": {
@@ -233,7 +233,7 @@ export const PACKAGES = [
             "uplang"
         ],
         "stars": 0,
-        "updatedAt": "2026-12-18",
+        "updatedAt": "2026-12-19",
         "defaultBranch": "main",
         "upVersion": "0.4.2",
         "toolchain": {
@@ -276,7 +276,7 @@ export const PACKAGES = [
             "zero-gc"
         ],
         "stars": 0,
-        "updatedAt": "2026-12-18",
+        "updatedAt": "2026-12-19",
         "defaultBranch": "main",
         "upVersion": "0.4.2",
         "toolchain": {
@@ -306,7 +306,7 @@ export const PACKAGES = [
         "category": "Visualization",
         "topics": [],
         "stars": 0,
-        "updatedAt": "2026-12-18",
+        "updatedAt": "2026-12-19",
         "defaultBranch": "main",
         "upVersion": "0.4.2",
         "toolchain": {
@@ -389,7 +389,7 @@ export const PACKAGES = [
             "zig"
         ],
         "stars": 0,
-        "updatedAt": "2026-12-18",
+        "updatedAt": "2026-12-19",
         "defaultBranch": "main",
         "upVersion": "0.4.2",
         "toolchain": {
@@ -428,7 +428,7 @@ export const PACKAGES = [
             "zero-copy"
         ],
         "stars": 0,
-        "updatedAt": "2026-12-18",
+        "updatedAt": "2026-12-19",
         "defaultBranch": "main",
         "upVersion": "0.4.2",
         "toolchain": {
@@ -458,7 +458,7 @@ export const PACKAGES = [
         "category": "Tooling",
         "topics": [],
         "stars": 0,
-        "updatedAt": "2026-12-18",
+        "updatedAt": "2026-12-19",
         "defaultBranch": "main",
         "upVersion": "0.4.2",
         "toolchain": {
@@ -497,7 +497,7 @@ export const PACKAGES = [
             "uplang"
         ],
         "stars": 0,
-        "updatedAt": "2026-12-18",
+        "updatedAt": "2026-12-19",
         "defaultBranch": "main",
         "upVersion": "0.4.2",
         "toolchain": {
@@ -545,7 +545,7 @@ export const PACKAGES = [
             "vt100"
         ],
         "stars": 0,
-        "updatedAt": "2026-12-18",
+        "updatedAt": "2026-12-19",
         "defaultBranch": "main",
         "upVersion": "0.4.2",
         "toolchain": {
@@ -583,7 +583,7 @@ export const PACKAGES = [
         "category": "Tooling",
         "topics": [],
         "stars": 0,
-        "updatedAt": "2026-12-18",
+        "updatedAt": "2026-12-19",
         "defaultBranch": "main",
         "upVersion": "0.4.2",
         "toolchain": {
@@ -622,7 +622,7 @@ export const PACKAGES = [
         "category": "Runtime",
         "topics": [],
         "stars": 0,
-        "updatedAt": "2026-12-18",
+        "updatedAt": "2026-12-19",
         "defaultBranch": "main",
         "upVersion": "0.4.2",
         "toolchain": {
@@ -640,8 +640,9 @@ export const PACKAGES = [
     },
     {
         "name": "wrapup",
-        "version": "0.2.15",
+        "version": "0.2.16",
         "versions": [
+            "v0.2.16",
             "v0.2.15",
             "v0.2.14",
             "v0.2.13",
@@ -661,8 +662,8 @@ export const PACKAGES = [
             "v0.1.1",
             "v0.1.0"
         ],
-        "tag": "v0.2.15",
-        "spec": "github.com/KennethanCeyer/wrapup@v0.2.15",
+        "tag": "v0.2.16",
+        "spec": "github.com/KennethanCeyer/wrapup@v0.2.16",
         "repo": "github.com/KennethanCeyer/wrapup",
         "owner": "KennethanCeyer",
         "repoName": "wrapup",
@@ -686,7 +687,7 @@ export const PACKAGES = [
             "upx"
         ],
         "stars": 0,
-        "updatedAt": "2026-12-18",
+        "updatedAt": "2026-12-19",
         "defaultBranch": "main",
         "upVersion": "0.4.2",
         "toolchain": {
@@ -694,7 +695,7 @@ export const PACKAGES = [
         },
         "dependencies": [],
         "installCmd": "up pkg add wrapup",
-        "directCmd": "up pkg add github.com/KennethanCeyer/wrapup@v0.2.15",
+        "directCmd": "up pkg add github.com/KennethanCeyer/wrapup@v0.2.16",
         "example": "import wrapup\n\nfunc main() {\n    // Add wrapup with: up pkg add wrapup\n    println(\"wrapup ready\")\n}"
     }
 ]

@@ -20,7 +20,7 @@
   "category": "Tooling",
   "topics": [],
   "stars": 0,
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-19",
   "defaultBranch": "main",
   "upVersion": "0.4.2",
   "toolchain": {
@@ -39,5 +39,5 @@
   "installCmd": "up pkg add uptrans",
   "directCmd": "up pkg add github.com/KennethanCeyer/uptrans@v0.2.2",
   "example": "import uptrans\n\nfunc main() {\n    // Add uptrans with: up pkg add uptrans\n    println(\"uptrans ready\")\n}",
-  "indexedAt": "2026-12-19T04:46:31.881Z"
+  "indexedAt": "2026-12-19T11:47:22.441Z"
 }
