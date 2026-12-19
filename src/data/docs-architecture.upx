@@ -1,0 +1,351 @@
+export const ARCHITECTURE_CHAPTERS = [
+    {
+        slug: "workspaces",
+        group: "Project Architecture & Caching",
+        title: "Workspaces & Monorepos",
+        subtitle: "Manage multi-package repositories with shared version catalogs, workspace:* links, and one root up.lock",
+        description: "Organize multiple up packages in a single repository with [workspace] member globs, [workspace.dependencies] catalogs, workspace = true inheritance, and local member linking.",
+        editUrl: "https://github.com/KennethanCeyer/upkg/edit/main/src/data/docs-architecture.upx",
+        sections: [
+            {
+                id: "workspace-layout",
+                heading: "How upkg Workspaces Work",
+                paragraphs: [
+                    "A workspace groups multiple related `up` packages under one root `upkg.toml` and produces a single unified `up.lock`. Every workspace member shares one resolution pass, so sibling services automatically unify shared transitive dependencies onto one version instead of drifting apart.",
+                    "When you run `upkg install` at the workspace root, `upkg` expands all `members` globs (minus any `exclude` patterns), resolves `workspace = true` inheritance against `[workspace.dependencies]`, wires inter-member `workspace:*` references directly to local member paths (with symlink materialization via `linkWorkspaceMembers`), and writes one root `up.lock`."
+                ],
+                fileTree: {
+                    title: "Monorepo directory layout",
+                    nodes: [
+                        { name: "acme-workspace/", type: "dir", open: true, children: [
+                            { name: "upkg.toml", type: "file", note: "[workspace] members + version catalog" },
+                            { name: "up.lock", type: "file", note: "Single unified lockfile for all members" },
+                            { name: "packages/", type: "dir", open: true, children: [
+                                { name: "core/", type: "dir", open: true, children: [
+                                    { name: "upkg.toml", type: "file", note: "inherits up.http = { workspace = true }" },
+                                    { name: "src/lib.up", type: "file" }
+                                ] },
+                                { name: "api/", type: "dir", open: true, children: [
+                                    { name: "upkg.toml", type: "file", note: "depends on core = \"workspace:*\"" },
+                                    { name: "src/main.up", type: "file" }
+                                ] }
+                            ] }
+                        ] }
+                    ]
+                }
+            },
+            {
+                id: "workspace-manifests",
+                heading: "Configuring Root and Member Manifests",
+                body: "Declare shared third-party versions once in `[workspace.dependencies]` at the root, then reference them from any member with `{ workspace = true }`. Link sibling packages with `workspace:*`, `workspace:^`, or `workspace:~`.",
+                codeGroup: {
+                    syncKey: "workspace-files",
+                    tabs: [
+                        {
+                            label: "Root upkg.toml",
+                            lang: "toml",
+                            code: `[package]
+name = "acme-workspace"
+version = "0.1.0"
+
+[toolchain]
+up = "0.4.2"
+
+[workspace]
+members = ["packages/*"]
+exclude = ["packages/experimental-*"]
+
+[workspace.dependencies]
+"up.http" = "github.com/KennethanCeyer/up.http@^1.2.0"
+"up.orm" = "github.com/KennethanCeyer/up.orm@^0.1.0"`
+                        },
+                        {
+                            label: "packages/core/upkg.toml",
+                            lang: "toml",
+                            code: `[package]
+name = "core"
+version = "0.1.0"
+
+[dependencies]
+"up.http" = { workspace = true }`
+                        },
+                        {
+                            label: "packages/api/upkg.toml",
+                            lang: "toml",
+                            code: `[package]
+name = "api"
+version = "0.1.0"
+
+[dependencies]
+core = "workspace:*"`
+                        }
+                    ]
+                }
+            },
+            {
+                id: "workspace-install-output",
+                heading: "Resolving and Inspecting a Workspace",
+                body: "Run `upkg init --workspace` to bootstrap a new monorepo or `upkg install` + `upkg tree` at the workspace root to verify member edges and shared third-party nodes.",
+                codeTitle: "shell",
+                codeLang: "bash",
+                code: `upkg install
+upkg tree`,
+                output: {
+                    label: "Verified workspace output",
+                    meta: "exit 0",
+                    text: `Resolved 3 package(s) into up.lock (v3)
+  + up.http@1.4.2
+  + api@0.1.0
+  + core@0.1.0
+
+acme-workspace@0.1.0
+├── api@0.1.0 [workspace]
+│   └── core@0.1.0 [workspace]
+│       └── up.http@1.4.2
+└── core@0.1.0 [workspace] (*)
+
+3 unique package(s), 0 multi-version group(s)`
+                }
+            },
+            {
+                id: "workspace-tips",
+                heading: "Monorepo CI Tips and Pitfalls",
+                callouts: [
+                    {
+                        tone: "tip",
+                        title: "Keep only one up.lock at the repository root",
+                        body: "Do not commit per-member `up.lock` files inside `packages/*/`. The root lockfile hashes every member manifest into `manifest_hash`, so editing any member's `upkg.toml` is caught automatically by `upkg sync --frozen`."
+                    },
+                    {
+                        tone: "warning",
+                        title: "Avoid cyclic workspace:* references unless intentional",
+                        body: "While the resolver terminates safely on cycles, circular workspace libraries complicate independent publishing. Extract shared types into a leaf `packages/types` member instead."
+                    }
+                ]
+            }
+        ],
+        related: [
+            { slug: "manifest", title: "upkg.toml Manifest Guide" },
+            { slug: "dependency-sources", title: "Git, Path, Features & Optional Dependencies" },
+            { slug: "lockfile-v3", title: "Lockfile v3 (up.lock) Deep Dive" }
+        ]
+    },
+    {
+        slug: "dependency-sources",
+        group: "Project Architecture & Caching",
+        title: "Git, Path, Features & Optional Dependencies",
+        subtitle: "Work with Git commits, local paths, feature flags, dependency scopes, and scoped [overrides]",
+        description: "Configure Git repositories, relative path dependencies, conditional [features] with dep: activation, dev/optional/peer scopes, and surgical [overrides] selectors.",
+        editUrl: "https://github.com/KennethanCeyer/upkg/edit/main/src/data/docs-architecture.upx",
+        sections: [
+            {
+                id: "git-and-path",
+                heading: "Git, Registry, and Local Path Sources",
+                paragraphs: [
+                    "Every dependency source normalizes to a canonical identity before resolution. `github.com/Org/Pkg`, `https://GitHub.com/Org/Pkg.git`, `git@github.com:Org/Pkg.git`, and `ssh://git@github.com/Org/Pkg.git` collapse to a single repository key so equivalent spellings never duplicate checkouts.",
+                    "Local path dependencies (`../shared` or `{ path = \"../shared\" }`) are resolved relative to the declaring `upkg.toml` and hashed deterministically for `up.lock` without requiring a remote Git server."
+                ],
+                codeTitle: "upkg.toml",
+                codeLang: "toml",
+                code: `[dependencies]
+# Sparse index short name
+uplift = "^0.2.0"
+
+# GitHub repository with SemVer range or exact tag
+metrics = "github.com/acme/metrics@^1.1.0"
+
+# Pin a specific 40-character Git commit SHA for immutable audits
+crypto-ext = "github.com/acme/crypto@a81f2c9e44b1d9c0f7e6a5b4c3d2e1f098765432"
+
+# Local path checkout during co-development
+shared = "../shared"`
+            },
+            {
+                id: "feature-flags",
+                heading: "Feature Flags and Optional Activation",
+                paragraphs: [
+                    "`[features]` lets library authors expose opt-in capabilities without forcing every consumer to download heavy optional dependencies. Feature expansion (`expandManifestFeatures`) resolves `default` features (unless `default-features = false`), activates optional packages referenced via `dep:<name>`, and forwards `pkg/subfeature` requirements into child dependencies.",
+                    "Pass `--features tls,fast-hash` on the CLI to test non-default feature combinations during local development and CI matrix builds."
+                ],
+                codeTitle: "upkg.toml",
+                codeLang: "toml",
+                code: `[dependencies]
+"up.orm" = { version = "^0.1.0", default-features = false, features = ["sqlite"] }
+
+[optional]
+simd = "github.com/acme/simd@^1.0.0"
+postgres = "github.com/acme/pg-driver@^1.0.0"
+
+[features]
+default = ["sqlite"]
+sqlite = []
+postgres = ["dep:postgres", "up.orm/postgres"]
+accel = ["dep:simd"]`
+            },
+            {
+                id: "scopes-isolation",
+                heading: "Dependency Scopes: dev, optional, peer, and build",
+                table: {
+                    headers: ["Scope", "Root Behavior", "Transitive Behavior", "Flag Controls"],
+                    rows: [
+                        ["[dependencies]", "Always installed", "Always installed", "Default"],
+                        ["[dev] / [dev-dependencies]", "Installed locally", "Strictly ignored", "Skip in root with `--prod` or `--no-dev`"],
+                        ["[optional]", "Installed if reachable or feature-enabled", "Skipped cleanly (`OPTIONAL_SKIPPED`) if unreachable", "Activate via `[features]` or `--features`"],
+                        ["[peer]", "Validated against root dependency set", "Emits `PEER_MISSING` / `PEER_CONFLICT` warnings", "Fail hard in CI with `--strict-peers`"],
+                        ["[build]", "Installed for root build scripts", "Strictly ignored", "Isolated from runtime graph"]
+                    ]
+                }
+            },
+            {
+                id: "scoped-overrides",
+                heading: "Surgical [overrides] Selectors",
+                paragraphs: [
+                    "When an unmaintained transitive dependency pins a vulnerable or incompatible release, `[overrides]` lets the root application force a replacement version or local path patch without forking the intermediate library.",
+                    "Selectors support global rules, parent-scoped rules (`parent>child`), and deep chains (`app>pkgA>pkgB>common`). When multiple rules match, the longest selector wins."
+                ],
+                codeTitle: "upkg.toml",
+                codeLang: "toml",
+                code: `[overrides]
+# Global override across the entire graph
+"up.http" = "1.4.2"
+
+# Parent-scoped override affecting only legacy-auth's edge
+"legacy-auth>up.http" = "1.4.2"
+
+# Deep chain override pointing to a local security hotfix
+"api>legacy-auth>up.http" = "../patches/up.http-hotfix"`
+            },
+            {
+                id: "sources-pitfalls",
+                heading: "CI Tips and Common Pitfalls",
+                callouts: [
+                    {
+                        tone: "warning",
+                        title: "Never publish a library with unpinned branch specs or local path overrides",
+                        body: "`upkg audit --strict` flags unpinned branches (`@main`) because upstream commits can change silently. Always pin published dependencies to SemVer ranges or 40-char commit SHAs."
+                    },
+                    {
+                        tone: "tip",
+                        title: "Use --prod in production Docker stages",
+                        body: "Run `upkg sync --frozen --prod` in final container layers to skip `[dev-dependencies]` and reduce image size and attack surface."
+                    }
+                ]
+            }
+        ],
+        related: [
+            { slug: "manifest", title: "upkg.toml Manifest Guide" },
+            { slug: "resolution-algorithm", title: "Dependency Resolution Algorithm" },
+            { slug: "workspaces", title: "Workspaces & Monorepos" }
+        ]
+    },
+    {
+        slug: "cache-store",
+        group: "Project Architecture & Caching",
+        title: "Content-Addressable Cache ($UP_PKG_DIR)",
+        subtitle: "SHA-256 deduplicated hardlinks, atomic cross-process file locks, quarantine, and offline mirrors",
+        description: "Learn how $UP_PKG_DIR stores packages once by SHA-256 hash, prevents parallel race conditions with atomic locks, quarantines tampered objects, and exports air-gapped offline mirrors.",
+        editUrl: "https://github.com/KennethanCeyer/upkg/edit/main/src/data/docs-architecture.upx",
+        sections: [
+            {
+                id: "cas-architecture",
+                heading: "How the Content-Addressable Store Works",
+                paragraphs: [
+                    "Every downloaded tarball or Git checkout is hashed deterministically across its sorted relative paths and file contents (`sha256:<hex>`). Files are written once into `$UP_PKG_DIR/store/sha256/<digest>/` and materialized into project checkouts via OS hardlinks (falling back to atomic copy on cross-device mounts).",
+                    "On the GCP n2-standard-8 benchmark suite, hardlinked CAS deduplication keeps a 150-package diamond's shared `bench-core` dependency to just 2 physical copies (11.5 KB unique bytes), compared to 4 copies in `bun` and `npm`."
+                ],
+                fileTree: {
+                    title: "$UP_PKG_DIR layout (default ~/.up/pkg)",
+                    nodes: [
+                        { name: "~/.up/pkg/", type: "dir", open: true, children: [
+                            { name: "store/sha256/", type: "dir", open: true, children: [
+                                { name: "<64-hex-digest>/", type: "file", note: "Immutable CAS content tree" }
+                            ] },
+                            { name: "registry/", type: "dir", children: [
+                                { name: "<pkg>.json", type: "file", note: "Cached sparse metadata" }
+                            ] },
+                            { name: ".locks/", type: "dir", children: [
+                                { name: "<token>.lock", type: "file", note: "O_CREAT|O_EXCL atomic lock with PID + timestamp" }
+                            ] },
+                            { name: "quarantine/", type: "dir", children: [
+                                { name: "<digest>-<ts>/", type: "file", note: "Isolated tampered or corrupted trees" }
+                            ] }
+                        ] }
+                    ]
+                }
+            },
+            {
+                id: "concurrency-locking",
+                heading: "Atomic Writes and Cross-Process Cache Locking",
+                paragraphs: [
+                    "Running multiple `upkg install` processes concurrently against a shared `$UP_PKG_DIR` (common in monorepo CI runners or matrix builds) can corrupt naive caches. `upkg` prevents race conditions with two mechanisms in `lib/integrity.mjs` and `lib/provider/materialize.mjs`:",
+                    "First, every extraction or clone writes into a private temporary directory and moves into place via atomic `rename`. Second, cache metadata and CAS promotions acquire an `O_CREAT | O_EXCL` lockfile containing the owner PID and timestamp, with automatic stale-lock recovery if a process crashes mid-install."
+                ]
+            },
+            {
+                id: "cache-commands",
+                heading: "Managing and Verifying the Cache",
+                body: "Inspect cache location, list stored objects, verify every SHA-256 digest on disk, quarantine corrupted trees, or prune unreachable entries.",
+                codeTitle: "shell",
+                codeLang: "bash",
+                code: `upkg cache dir
+upkg cache verify
+upkg cache verify --quarantine
+upkg cache prune
+upkg cache clean`,
+                output: {
+                    label: "Verified JSON output (cache verify)",
+                    meta: "exit 0",
+                    json: {
+                        ok: true,
+                        checked: 3,
+                        corrupted: []
+                    }
+                }
+            },
+            {
+                id: "offline-mirrors",
+                heading: "Air-Gapped Offline Mirrors (upkg mirror)",
+                paragraphs: [
+                    "For regulated environments or air-gapped CI clusters without outbound internet access, export a self-contained static sparse mirror directly from a locked project, transfer the directory, and verify every archive checksum before serving it via `file://` or internal HTTPS."
+                ],
+                codeTitle: "shell",
+                codeLang: "bash",
+                code: `# Export every locked package archive and sparse JSON index
+upkg mirror export ./offline-mirror
+
+# Verify archive checksums on the air-gapped runner
+upkg mirror verify ./offline-mirror
+
+# Install completely offline against the local mirror
+UPKG_REGISTRY_URL=file://$PWD/offline-mirror upkg sync --frozen --offline`,
+                output: {
+                    label: "Verified CLI output",
+                    meta: "exit 0",
+                    text: `Exported offline mirror to /workspace/offline-mirror (3 package(s), 3 archive(s))
+Verified mirror: 3 archive(s), 0 error(s)`
+                }
+            },
+            {
+                id: "cache-ci-tips",
+                heading: "CI Caching Best Practices",
+                callouts: [
+                    {
+                        tone: "tip",
+                        title: "Cache $UP_PKG_DIR keyed on up.lock",
+                        body: "In GitHub Actions, cache `~/.up/pkg` with key `upkg-${{ runner.os }}-${{ hashFiles('**/up.lock') }}` and restore-key `upkg-${{ runner.os }}-`. Warm cache restores drop install time to single-digit milliseconds."
+                    },
+                    {
+                        tone: "warning",
+                        title: "Never edit files directly inside ~/.up/pkg",
+                        body: "Because checkouts hardlink to CAS objects, editing a file inside `~/.up/pkg` mutates the cached object and triggers `EINTEGRITY` across projects. Use local path `[overrides]` for temporary debugging."
+                    }
+                ]
+            }
+        ],
+        related: [
+            { slug: "security-integrity", title: "Security, Checksums & Integrity Verification" },
+            { slug: "lockfile-v3", title: "Lockfile v3 (up.lock) Deep Dive" },
+            { slug: "troubleshooting", title: "Troubleshooting" }
+        ]
+    }
+]

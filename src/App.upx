@@ -9,6 +9,7 @@ import { PublishPage } from './pages/PublishPage.upx'
 import { DocsPage } from './pages/DocsPage.upx'
 import { BenchmarksPage } from './pages/BenchmarksPage.upx'
 import { findPackage } from './data/catalog.upx'
+import { DEFAULT_DOC_SLUG, findDocChapter } from './data/docs.upx'
 import { normalizePath, pkgHref } from './utils/routes.upx'
 
 func toBrowserPath(normalizedRoute) {
@@ -27,9 +28,18 @@ export func getRouteMeta(route) {
         }
     }
     if p === "/docs" {
+        const first = findDocChapter(DEFAULT_DOC_SLUG)
         return {
-            title: "Docs | upkg",
-            description: "CLI commands, upkg.toml format, and sparse JSON API for upkg."
+            title: first.title + " | upkg Docs",
+            description: first.description || "Documentation for the upkg package manager and sparse registry."
+        }
+    }
+    if p.startsWith("/docs/") {
+        const slug = p.slice(6)
+        const ch = findDocChapter(slug)
+        return {
+            title: ch.title + " | upkg Docs",
+            description: ch.description || "upkg documentation guide."
         }
     }
     if p === "/benchmarks" {
@@ -127,7 +137,9 @@ export func App({ initialPath }) {
     if route === "/publish" {
         page = <PublishPage />
     } else if route === "/docs" {
-        page = <DocsPage />
+        page = <DocsPage slug={DEFAULT_DOC_SLUG} navigate={navigate} theme={theme} />
+    } else if route.startsWith("/docs/") {
+        page = <DocsPage slug={route.slice(6)} navigate={navigate} theme={theme} />
     } else if route === "/benchmarks" {
         page = <BenchmarksPage />
     } else if route.startsWith("/p/") {

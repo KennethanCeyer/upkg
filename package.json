@@ -24,8 +24,9 @@
     "bench:charts": "node benchmarks/render_charts.mjs"
   },
   "dependencies": {
+    "@kennethanceyer/termrec-player": "https://github.com/KennethanCeyer/termrec/releases/download/player-v0.1.6/kennethanceyer-termrec-player-0.1.6.tgz",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "wrapup": "https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.14/wrapup-0.2.14.tgz"
+    "wrapup": "https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.15/wrapup-0.2.15.tgz"
   }
 }

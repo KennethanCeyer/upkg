@@ -1,0 +1,397 @@
+import { CONFLICT_CAST } from './casts.upx'
+
+export const DEPENDENCIES_CHAPTERS = [
+    {
+        slug: "managing-dependencies",
+        group: "Managing Dependencies",
+        title: "Adding, Updating & Removing Dependencies",
+        subtitle: "Day-to-day workflows for add, remove, outdated, selective update, and tidy",
+        description: "Master daily dependency management: adding scoped packages, inspecting outdated versions in table or JSON form, performing surgical patch/minor/major updates, and pruning orphaned lockfile nodes.",
+        editUrl: "https://github.com/KennethanCeyer/upkg/edit/main/src/data/docs-dependencies.upx",
+        sections: [
+            {
+                id: "adding-and-removing",
+                heading: "Adding and Removing Packages",
+                paragraphs: [
+                    "`upkg add` resolves a short registry name (`uplift`), a versioned spec (`uplift@^0.2.0`), a Git URL (`github.com/acme/testkit@^0.4.0`), or a local path (`../shared`), writes the normalized entry into the target section of `upkg.toml`, and immediately updates `up.lock`. Pass `--no-install` when editing multiple entries offline before a single final `upkg install`.",
+                    "`upkg remove <name>` (alias `upkg rm`) removes the entry across dependency sections and re-solves the graph so no stale transitive nodes linger."
+                ],
+                codeTitle: "shell",
+                codeLang: "bash",
+                code: `# Add production, dev, optional, and local path dependencies
+upkg add uplift@^0.2.0
+upkg add --dev testkit github.com/acme/testkit@^0.4.0
+upkg add --optional simd github.com/acme/simd@^1.0.0
+upkg add shared ../shared
+
+# Remove a dependency and re-lock
+upkg remove testkit`,
+                output: {
+                    label: "Verified CLI output",
+                    meta: "exit 0",
+                    text: `Added shared = "../shared" to [dependencies]
+Removed 'testkit' from dev`
+                }
+            },
+            {
+                id: "outdated-reports",
+                heading: "Checking Outdated Dependencies",
+                body: "`upkg outdated` compares your locked version (`Current`) against the highest version allowed by `upkg.toml` (`Wanted`) and the newest published release (`Latest`). Add `--all` to include transitive dependencies or `--json` for CI dashboards and Renovate-style automation.",
+                codeTitle: "shell",
+                codeLang: "bash",
+                code: `upkg outdated --all
+upkg outdated --json`,
+                output: {
+                    label: "Verified CLI output",
+                    meta: "exit 0",
+                    text: `Package | Section | Current | Wanted | Latest | Status
+up.http | transitive | 1.4.2 | 2.0.0 | 2.0.0 | major
+up.orm | dependencies | 0.1.2 | 0.1.2 | 0.1.2 | up-to-date
+uplift | dependencies | 0.2.4 | 0.2.4 | 0.3.0 | minor`
+                }
+            },
+            {
+                id: "selective-updates",
+                heading: "Selective and Precise Updates",
+                paragraphs: [
+                    "Blindly running a global upgrade in a large repository often introduces unrelated churn. `upkg update` targets one or more specific packages while freezing every other node in `up.lock`.",
+                    "Always preview breaking upgrades with `--dry-run`, then pass `--save` when you want `upkg.toml` bounds updated alongside `up.lock`."
+                ],
+                codeTitle: "shell",
+                codeLang: "bash",
+                code: `# Preview a major upgrade without touching upkg.toml or up.lock
+upkg update uplift --major --dry-run
+
+# Apply a patch-only security fix or pin an exact version
+upkg update uplift --patch
+upkg update up.http --precise 1.4.2
+
+# Commit a major upgrade to both upkg.toml and up.lock
+upkg update uplift --major --save`,
+                output: {
+                    label: "Verified dry-run output",
+                    meta: "exit 0",
+                    text: `Planned updates (dry-run):
+  + up.http@2.0.0
+  ^ uplift 0.2.4 -> 0.3.0`
+                }
+            },
+            {
+                id: "tidy-and-prune",
+                heading: "Cleaning Up Orphans with upkg tidy",
+                body: "After deleting dependencies or refactoring workspace members, run `upkg tidy` to drop unreachable nodes from `up.lock` and garbage-collect unreferenced CAS objects in one step.",
+                codeTitle: "shell",
+                codeLang: "bash",
+                code: `upkg tidy`,
+                output: {
+                    label: "Verified CLI output",
+                    meta: "exit 0",
+                    text: `Tidied up.lock: removed 0 orphaned node(s), pruned 5 cache object(s) (666 bytes)`
+                }
+            },
+            {
+                id: "workflow-tips",
+                heading: "Team Workflow Tips and Common Pitfalls",
+                callouts: [
+                    {
+                        tone: "tip",
+                        title: "Separate dependency bumps from feature PRs",
+                        body: "Run `upkg outdated --json` on a weekly scheduled job and open targeted `upkg update <pkg> --minor` pull requests so reviewers see a clean lockfile diff."
+                    },
+                    {
+                        tone: "warning",
+                        title: "Forgetting --save on major bumps",
+                        body: "Without `--save`, `upkg update uplift --major` updates `up.lock` only while leaving `uplift = \"^0.2.0\"` in `upkg.toml`, which can confuse teammates on the next full re-lock. Pass `--save` whenever crossing a major boundary."
+                    }
+                ]
+            }
+        ],
+        related: [
+            { slug: "semver-ranges", title: "SemVer & Version Range Syntax" },
+            { slug: "lockfile-v3", title: "Lockfile v3 (up.lock) Deep Dive" },
+            { slug: "cli-reference", title: "CLI Command Reference" }
+        ]
+    },
+    {
+        slug: "semver-ranges",
+        group: "Managing Dependencies",
+        title: "SemVer & Version Range Syntax",
+        subtitle: "Full SemVer 2.0 comparators, strict pre-1.0 carets, pre-releases, and an interactive evaluator",
+        description: "Understand every version comparator supported by upkg, strict pre-1.0 caret boundaries, pre-release opt-in rules, and test any constraint live with the SemVer 2.0 simulator.",
+        editUrl: "https://github.com/KennethanCeyer/upkg/edit/main/src/data/docs-dependencies.upx",
+        sections: [
+            {
+                id: "interactive-semver",
+                heading: "Interactive SemVer 2.0 Range Simulator",
+                body: "Test any SemVer 2.0 constraint below against a realistic 10-version candidate set. Switch between Highest-Compatible (default) and MVS (`--mvs`) to observe how the selected release changes.",
+                widget: "semver-simulator"
+            },
+            {
+                id: "comparator-syntax",
+                heading: "Supported Comparator Operators",
+                body: "upkg implements the complete SemVer 2.0 specification (`lib/semver.mjs`), including build metadata stripping (`1.2.3+build.45`), numeric vs ASCII pre-release precedence (`1.0.0-alpha.2 < 1.0.0-alpha.10 < 1.0.0-rc.1 < 1.0.0`), and arbitrary range intersection.",
+                table: {
+                    headers: ["Syntax", "Expanded Bounds", "Use Case"],
+                    rows: [
+                        ["1.2.3 or =1.2.3", "`>=1.2.3 <=1.2.3`", "Exact version pin; also permits resolving a yanked release if explicitly pinned."],
+                        ["^1.2.3", "`>=1.2.3 <2.0.0`", "Default for stable libraries: allows non-breaking minor and patch updates."],
+                        ["^0.2.3", "`>=0.2.3 <0.3.0`", "Strict pre-1.0 caret: locks minor version because 0.x minor bumps may break APIs."],
+                        ["^0.0.3", "`>=0.0.3 <0.0.4`", "Zero-minor caret: matches only exact patch `0.0.3`."],
+                        ["~1.2.3", "`>=1.2.3 <1.3.0`", "Tilde range: accepts patch updates within `1.2.x` only."],
+                        [">=1.2.0 <2.0.0", "Logical AND (space or comma)", "Explicit lower and upper bounds; all clauses must hold simultaneously."],
+                        ["1.0.0 - 2.0.0", "`>=1.0.0 <=2.0.0`", "Inclusive hyphen range spanning both endpoints."],
+                        ["^1.0.0 || ^2.0.0", "Logical OR union", "Supports libraries compatible with multiple major versions of a peer."],
+                        ["*, 1.x, 1.2.x", "Wildcard stable range", "Matches any stable release within the specified prefix."]
+                    ]
+                }
+            },
+            {
+                id: "prerelease-rules",
+                heading: "Pre-Release Opt-In and Build Metadata",
+                paragraphs: [
+                    "By default, ranges such as `^1.0.0` or `*` never select pre-release tags like `1.5.0-rc.1` or `2.0.0-beta.1`. This prevents unstable release candidates from leaking into production builds unexpectedly.",
+                    "A pre-release version matches only when (1) a comparator in the same branch explicitly references a pre-release on the exact same `major.minor.patch` tuple (for example `>=1.5.0-rc.1 <2.0.0`), or (2) you pass `--prerelease` to `upkg install`."
+                ],
+                codeTitle: "upkg.toml",
+                codeLang: "toml",
+                code: `[dependencies]
+# Excludes 1.5.0-rc.1 automatically
+"up.http" = "^1.0.0"
+
+# Explicitly opts into 1.5.0 release candidates while blocking 2.0.0
+"up.http-next" = ">=1.5.0-rc.1 <2.0.0"`
+            },
+            {
+                id: "highest-vs-mvs",
+                heading: "Highest-Compatible vs Minimum Version Selection (--mvs)",
+                paragraphs: [
+                    "Under the default `highest` strategy (matching Cargo, uv, and pnpm), `upkg` chooses the highest non-yanked tag in the intersection of all active ranges so teams automatically receive bug fixes and security patches.",
+                    "Under `--mvs` (or `[resolution] strategy = \"mvs\"`, matching Go modules), `upkg` picks the lowest tag that satisfies every constraint. MVS guarantees that adding an unrelated package never silently bumps an existing dependency unless a new lower bound explicitly demands it."
+                ],
+                codeTitle: "shell",
+                codeLang: "bash",
+                code: `upkg install --mvs --update
+upkg tree`,
+                output: {
+                    label: "Verified CLI output (--mvs)",
+                    meta: "exit 0",
+                    text: `Resolved 3 package(s) into up.lock (v3)
+  v up.http 1.4.2 -> 1.0.0
+  v up.orm 0.1.2 -> 0.1.0
+  v uplift 0.2.4 -> 0.2.0
+
+myapp@0.1.0
+├── up.orm@0.1.0
+│   └── up.http@1.0.0
+└── uplift@0.2.0
+    └── up.http@1.0.0 (*)
+
+3 unique package(s), 0 multi-version group(s)`
+                }
+            },
+            {
+                id: "semver-pitfalls",
+                heading: "Choosing Bounds for Libraries vs Applications",
+                callouts: [
+                    {
+                        tone: "tip",
+                        title: "Use caret ranges in libraries, lockfiles in apps",
+                        body: "Libraries should declare caret ranges (`^1.2.0`) rather than exact pins (`=1.2.0`) so downstream applications can unify diamond dependencies onto one shared copy. Applications achieve determinism through `up.lock`, not exact bounds in `upkg.toml`."
+                    },
+                    {
+                        tone: "warning",
+                        title: "Remember strict pre-1.0 caret semantics",
+                        body: "`^0.2.0` excludes `0.3.0`. If you upgrade an `0.x` package across a minor release, update the range (`upkg update uplift --minor --save`) or use `>=0.2.0 <0.4.0` when both minors are API-compatible."
+                    }
+                ]
+            }
+        ],
+        related: [
+            { slug: "resolution-algorithm", title: "Dependency Resolution Algorithm" },
+            { slug: "managing-dependencies", title: "Adding, Updating & Removing Dependencies" },
+            { slug: "troubleshooting", title: "Troubleshooting" }
+        ]
+    },
+    {
+        slug: "resolution-algorithm",
+        group: "Managing Dependencies",
+        title: "Dependency Resolution Algorithm (PubGrub & Backtracking)",
+        subtitle: "Cross-depth reconciliation, multi-version isolation, MRV backtracking, and causal conflict trees",
+        description: "Deep dive into how upkg resolves transitive graphs, deduplicates shared nodes across four layers, isolates conflicting major versions, and explains strict single-version conflicts with PubGrub-style derivation trees.",
+        editUrl: "https://github.com/KennethanCeyer/upkg/edit/main/src/data/docs-dependencies.upx",
+        sections: [
+            {
+                id: "interactive-resolver",
+                heading: "Interactive Dependency Resolution Simulator",
+                body: "Explore how upkg handles compatible diamonds, incompatible major versions, PubGrub backtracking, and yanked releases across Default Isolation, PubGrub (`--single-version`), and MVS (`--mvs`).",
+                widget: "resolver-simulator"
+            },
+            {
+                id: "four-layer-dedupe",
+                heading: "BFS Reconciliation and Four-Layer Deduplication",
+                paragraphs: [
+                    "In default mode (`lib/resolver/frontier.mjs` and `lib/resolver/graph.mjs`), `upkg install` expands the graph breadth-first from the root manifest and workspace members. Whenever a deeper branch introduces a narrower compatible bound (for example, root wants `up.http@^1.0.0` while depth-2 requires `up.http@^1.2.0`), cross-depth reconciliation re-intersects the constraints and collapses all compatible edges onto a single shared node (`up.http@1.4.2`).",
+                    "Four independent deduplication layers keep installations compact: (1) canonical URL normalization (`github.com/Org/Pkg`, `https://...`, and `git@...` share one identity), (2) SemVer range intersection, (3) 40-character Git commit SHA collapse, and (4) SHA-256 content-addressable store hardlinks on disk."
+                ],
+                bullets: [
+                    "Transitive `[dev]` and `[build]` dependencies are stripped automatically so library test suites never pollute your application graph.",
+                    "Circular graphs (`A <-> B`, `A -> B -> C -> A`, and diamonds containing cycles) are tracked by canonical node ID and terminate deterministically.",
+                    "When two branches demand incompatible majors (`^1.2.0` vs `^2.0.0`) or same-name packages from different repositories, default mode isolates them per parent edge so root dependencies never shadow nested requirements."
+                ]
+            },
+            {
+                id: "pubgrub-backtracking",
+                heading: "PubGrub MRV Backtracking & Causal Derivation Trees",
+                paragraphs: [
+                    "For projects that must guarantee at most one version of every package across the entire binary (such as shared global state, FFI singletons, or strict security reviews), enable `--single-version` or set `[resolution] single_version = true` in `upkg.toml`.",
+                    "Single-version mode invokes the backtracking solver (`lib/resolver/backtrack.mjs`). It applies Minimum Remaining Values (MRV) ordering, prefers already-locked versions when compatible, automatically skips yanked tags (unless exact-pinned or locked), propagates feature activations, and backtracks across parent versions when a transitive diamond fails. If no valid assignment exists, `lib/resolver/conflict.mjs` renders a human-readable causal derivation tree explaining every incompatible branch."
+                ],
+                codeTitle: "shell",
+                codeLang: "bash",
+                code: `upkg install --single-version`,
+                output: {
+                    label: "Verified conflict derivation output",
+                    meta: "exit 1 | ECONFLICT",
+                    status: "error",
+                    text: `error [ECONFLICT]: Dependency version conflict while resolving conflict-app@0.1.0:
+  Because conflict-app@0.1.0 requires github.com/KennethanCeyer/uplift ^0.2.0, every matching version of github.com/KennethanCeyer/uplift is incompatible:
+    - github.com/KennethanCeyer/uplift@v0.2.4 failed:
+      Because github.com/acme/legacy-auth@v1.0.0 depends on github.com/KennethanCeyer/up.http ^2.0.0 (via conflict-app@0.1.0 -> github.com/acme/legacy-auth@v1.0.0 -> github.com/KennethanCeyer/up.http),
+      and because github.com/KennethanCeyer/uplift@v0.2.4 depends on github.com/KennethanCeyer/up.http ^1.2.0 (via conflict-app@0.1.0 -> github.com/KennethanCeyer/uplift@v0.2.4 -> github.com/KennethanCeyer/up.http),
+        no version of github.com/KennethanCeyer/up.http satisfies '^2.0.0' and '^1.2.0' (available: v2.0.0, v1.4.2, v1.2.0, v1.0.0).
+Therefore, version solving failed for conflict-app@0.1.0.
+hint: align conflicting constraints in upkg.toml, update an outdated dependency, or pin a resolution in [overrides].`
+                }
+            },
+            {
+                id: "live-conflict-cast",
+                heading: "Live Terminal Session: Conflict vs Isolation & Audit",
+                body: "Watch `upkg` diagnose a diamond conflict under `--single-version`, resolve it cleanly with nested multi-version isolation, inspect duplicates with `upkg tree --duplicates`, trace paths with `upkg why`, and flag a GPL-3.0 dependency via `upkg audit --deny-license`.",
+                demo: {
+                    cast: CONFLICT_CAST,
+                    title: "upkg PubGrub conflict, isolation & audit",
+                    autoplay: false,
+                    loop: true,
+                    caption: "Real PTY recording comparing --single-version PubGrub rejection, default multi-version isolation, and license policy enforcement."
+                }
+            },
+            {
+                id: "resolving-conflicts-in-practice",
+                heading: "Practical Conflict Resolution Playbook",
+                steps: [
+                    { title: "Inspect the duplicate or conflict", text: "Run `upkg tree --duplicates` and `upkg why <pkg>` to see every parent edge pulling in the package." },
+                    { title: "Upgrade the lagging parent", text: "Run `upkg outdated --all` to check whether a newer release of the older parent already migrated to the matching major version." },
+                    { title: "Apply a scoped override only if needed", text: "Pin `\"legacy-auth>up.http\" = \"1.4.2\"` under `[overrides]` in `upkg.toml` to test a temporary workaround without affecting other branches." }
+                ]
+            }
+        ],
+        related: [
+            { slug: "semver-ranges", title: "SemVer & Version Range Syntax" },
+            { slug: "lockfile-v3", title: "Lockfile v3 (up.lock) Deep Dive" },
+            { slug: "troubleshooting", title: "Troubleshooting" }
+        ]
+    },
+    {
+        slug: "lockfile-v3",
+        group: "Managing Dependencies",
+        title: "Lockfile v3 (up.lock) Deep Dive",
+        subtitle: "Deterministic graph edges, manifest_hash, dual SHA-256/SHA-512 digests, and --frozen CI sync",
+        description: "Examine every field inside up.lock (v3), how manifest_hash detects unreviewed edits without false positives on [toolchain], and how warm and frozen installs bypass network I/O.",
+        editUrl: "https://github.com/KennethanCeyer/upkg/edit/main/src/data/docs-dependencies.upx",
+        sections: [
+            {
+                id: "lockfile-anatomy",
+                heading: "Lockfile v3 Format",
+                paragraphs: [
+                    "`up.lock` (Lockfile v3) serializes the complete resolved dependency graph in canonical sorted TOML so diffs remain minimal and deterministic across macOS, Linux, and Windows.",
+                    "Every `[[package]]` entry captures exact identity (`id`, `source`, `ref`, `version`, `commit`), dual cryptographic tree digests (`integrity` SHA-256 and `integrity_sha512`), license metadata, scope (`prod`, `dev`, `optional`, `build`), and explicit parent-to-child `dependencies` edges."
+                ],
+                codeTitle: "up.lock (generated by upkg install)",
+                codeLang: "toml",
+                code: `# Managed by upkg. Do not edit manually.
+lockfile_version = 3
+manifest_hash = "sha256:4aee1f67f701f3562c431d92a804610c4e7f79e3c8519ab968541ee6cb0b8e4f"
+resolution_strategy = "highest"
+
+[root]
+name = "myapp"
+version = "0.1.0"
+dependencies = [
+  "up.orm = github.com/KennethanCeyer/up.orm@v0.1.0",
+  "uplift = github.com/KennethanCeyer/uplift@v0.2.0",
+]
+
+[[package]]
+id = "github.com/KennethanCeyer/up.http@v1.0.0"
+name = "up.http"
+source = "github.com/KennethanCeyer/up.http"
+ref = "v1.0.0"
+version = "1.0.0"
+integrity = "sha256:01bb431aa6577a9bb9dcc76d991495ca680bcd8e768a81ba2a302e46ae6741fe"
+integrity_sha512 = "sha512:5e0befd8da335521441ca9cd2f28ac5705ff06c4c76c650701bee1142d346b7788ead9126b40b3c9eb3e0bf39bd2a61255e8cd98f28af81c198ce8824e8a7ff3"
+path = "~/.up/pkg/github.com/KennethanCeyer/up.http@v1.0.0"
+license = "Apache-2.0"
+scope = "prod"
+dependencies = []`
+            },
+            {
+                id: "manifest-hash-fast-path",
+                heading: "How manifest_hash Enables Millisecond Warm Installs",
+                paragraphs: [
+                    "When `up pkg install` or `upkg install` starts, it canonicalizes the dependency sections of `upkg.toml` (and all workspace members), computes `manifest_hash`, and compares it against `up.lock`. Notice that `[toolchain]` is excluded from `manifest_hash` so compiler pins never churn the lockfile.",
+                    "If `manifest_hash` matches and every locked checkout exists in `$UP_PKG_DIR`, `upkg` takes the warm lockfile-first fast path: zero remote HTTP requests, zero `git ls-remote` spawns, and sub-4 ms completion on 150-package graphs."
+                ],
+                table: {
+                    headers: ["Field", "Purpose"],
+                    rows: [
+                        ["lockfile_version", "Always `3` for new writes; readers stay backwards-compatible with Lockfile v2."],
+                        ["manifest_hash", "Canonical SHA-256 digest of root + workspace dependency declarations."],
+                        ["resolution_strategy", "Records `highest` or `mvs` so CI reproduces the exact solver mode."],
+                        ["integrity / integrity_sha512", "Deterministic SHA-256 and SHA-512 hashes over every file path and byte inside the package tree."],
+                        ["commit", "40-character Git SHA pinning mutable branches or tags against upstream force-pushes."],
+                        ["dependencies", "Explicit `localName = targetNodeId` edges enabling isolated multi-version resolution."]
+                    ]
+                }
+            },
+            {
+                id: "frozen-ci-mode",
+                heading: "Enforcing Strict CI Reproducibility (--frozen / --locked)",
+                body: "In CI pipelines, always pass `--frozen` (or its alias `--locked`) to `upkg sync` or `upkg install`. If `up.lock` is missing or `upkg.toml` drifted from `manifest_hash`, `upkg` exits immediately with status 1 and `EFROZEN` instead of mutating the lockfile.",
+                codeTitle: "shell",
+                codeLang: "bash",
+                code: `# Fails immediately when upkg.toml does not match up.lock
+upkg sync --frozen --offline
+
+# Verify without touching the network or modifying disk
+upkg lock --check`,
+                output: {
+                    label: "Verified drift rejection output",
+                    meta: "exit 1 | EFROZEN",
+                    status: "error",
+                    text: `error [EFROZEN]: upkg.toml changed since up.lock was generated (--frozen)`
+                }
+            },
+            {
+                id: "lockfile-best-practices",
+                heading: "Team Collaboration Tips",
+                callouts: [
+                    {
+                        tone: "tip",
+                        title: "Never edit up.lock by hand",
+                        body: "Manual edits break `manifest_hash` or canonical sort order. Resolve merge conflicts in `upkg.toml` first, then run `upkg lock` to regenerate a clean `up.lock`."
+                    },
+                    {
+                        tone: "info",
+                        title: "Full parity between up pkg and upkg",
+                        body: "Both `up v0.4.2` (`up pkg`) and the standalone `upkg` CLI compute identical `manifest_hash` and SHA-256 tree digests, verified continuously by cross-tool interop tests in CI."
+                    }
+                ]
+            }
+        ],
+        related: [
+            { slug: "security-integrity", title: "Security, Checksums & Integrity Verification" },
+            { slug: "cache-store", title: "Content-Addressable Cache ($UP_PKG_DIR)" },
+            { slug: "resolution-algorithm", title: "Dependency Resolution Algorithm" }
+        ]
+    }
+]

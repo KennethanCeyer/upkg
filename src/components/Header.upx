@@ -1,4 +1,5 @@
-import { SiteHeader } from 'wrapup'
+import { SiteHeader, buildDocsMegaColumns } from 'wrapup'
+import { UPKG_DOC_CHAPTERS, UPKG_DOC_GROUPS } from '../data/docs.upx'
 
 func UpkgBrandSvg() {
     return <svg viewBox="0 0 160 112" width="28" height="20" fill="none">
@@ -6,25 +7,14 @@ func UpkgBrandSvg() {
     </svg>
 }
 
-const UPKG_DOCS_COLUMNS = [
-    {
-        heading: "Registry CLI & API",
-        wide: false,
-        items: [
-            { slug: "docs", title: "CLI & Sparse Index API", subtitle: "up pkg init, search, add, and install", href: "/docs" },
-            { slug: "benchmarks", title: "Benchmarks", subtitle: "GCP n2-standard-8 multi-peer results", href: "/benchmarks" },
-            { slug: "publish", title: "Publish a Package", subtitle: "Register any public repo with upkg.toml", href: "/publish" }
-        ]
-    },
-    {
-        heading: "Static Endpoints",
-        wide: false,
-        items: [
-            { slug: "index", title: "GET /index.json", subtitle: "Full sorted JSON package catalog", href: "/index.json", external: true },
-            { slug: "packages", title: "Browse Packages", subtitle: "Search indexed up libraries", href: "/" }
-        ]
-    }
-]
+const UPKG_DOCS_COLUMNS = buildDocsMegaColumns(
+    UPKG_DOC_CHAPTERS,
+    UPKG_DOC_GROUPS,
+    "/docs",
+    [
+        { slug: "index-json", title: "GET /index.json", subtitle: "Full sorted JSON package catalog", href: "/index.json", external: true }
+    ]
+)
 
 export func Header({ route, navigate, theme, toggleTheme, onOpenSearch }) {
     return <SiteHeader
@@ -33,7 +23,7 @@ export func Header({ route, navigate, theme, toggleTheme, onOpenSearch }) {
             { label: "Packages", href: "/" },
             { label: "Benchmarks", href: "/benchmarks" },
             { label: "Publish", href: "/publish" },
-            { label: "Docs", href: "/docs", isDocs: true },
+            { label: "Docs", href: "/docs", isDocs: true, matchPrefix: true },
             { label: "up", href: "https://uplang.dev", external: true },
             { label: "upx", href: "https://upx.uplang.dev", external: true }
         ]}

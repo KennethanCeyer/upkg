@@ -1,0 +1,229 @@
+export const REGISTRY_SECURITY_CHAPTERS = [
+    {
+        slug: "publishing",
+        group: "Registry, Security & Publishing",
+        title: "Publishing Packages",
+        subtitle: "Validate manifests with publish --dry-run, tag SemVer releases, and register on upkg.uplang.dev",
+        description: "Prepare an up library for publication, verify files, sizes, and metadata locally using upkg publish --dry-run --strict, and index your GitHub repository with zero publish tokens.",
+        editUrl: "https://github.com/KennethanCeyer/upkg/edit/main/src/data/docs-registry-security.upx",
+        sections: [
+            {
+                id: "publishing-model",
+                heading: "How GitHub-Backed Publishing Works",
+                paragraphs: [
+                    "`upkg` requires no registry account, no long-lived upload tokens, and no separate artifact hosting. Your public GitHub repository is the canonical source of truth. When you submit `owner/repo` via the [Publish page](/publish) or `POST /api/submit`, `upkg` verifies that the repository is public and contains a valid `upkg.toml`, then triggers the automated GitHub Actions indexer.",
+                    "Every 6 hours (and on every submission), the indexer scans `registry.json`, reads each repository's `upkg.toml`, Git SemVer tags, license, and topics, and publishes static `/index.json` and `/p/<name>.json` files directly to the edge CDN."
+                ]
+            },
+            {
+                id: "pre-publish-validation",
+                heading: "Pre-Flight Validation with publish --dry-run",
+                paragraphs: [
+                    "Before tagging a release, run `upkg publish --dry-run --strict` locally (`lib/ops/publish.mjs`). It checks `[package]` metadata (`name`, valid SemVer `version`, `description`, `license`), verifies your `entry` file exists, checks for `README.md` and `LICENSE`, applies `.upkgignore` exclusions, computes archive raw and `.tar.gz` byte sizes against the 50 MB package limit, and prints SHA-256 and SHA-512 archive checksums under `--json`."
+                ],
+                codeTitle: "shell",
+                codeLang: "bash",
+                code: `# Validate manifest, required files, archive size, and checksums
+upkg publish --dry-run --strict
+
+# Machine-readable validation summary for release CI
+upkg publish --dry-run --strict --json`,
+                output: {
+                    label: "Verified CLI output",
+                    meta: "exit 0",
+                    text: `Publish (dry-run) myapp@0.1.0: 4 file(s), 374 B raw, 427 B .tar.gz`
+                }
+            },
+            {
+                id: "release-checklist",
+                heading: "Step-by-Step Release Checklist",
+                steps: [
+                    { title: "Complete upkg.toml metadata", text: "Set `[package]` `name`, `version`, `description`, `license`, `entry`, and `homepage`, and pin `[toolchain] up = \"0.4.2\"`." },
+                    { title: "Add .upkgignore if needed", text: "Exclude local fixtures, large test binaries, or scratch files so downstream downloads stay lean." },
+                    { title: "Run strict local checks", text: "Run `upkg publish --dry-run --strict`, `upkg audit --strict`, and `up test`." },
+                    { title: "Tag and push a SemVer release", text: "Run `git tag v0.1.0 && git push origin v0.1.0`. The indexer recognizes `vX.Y.Z` and `X.Y.Z` SemVer tags automatically." },
+                    { title: "Submit your repository once", text: "Submit `owner/repo` on [upkg.uplang.dev/publish](/publish). Future SemVer tags are picked up automatically on subsequent index runs." }
+                ]
+            },
+            {
+                id: "publishing-pitfalls",
+                heading: "Common Publishing Mistakes",
+                callouts: [
+                    {
+                        tone: "warning",
+                        title: "Strict mode fails on missing description, README, or LICENSE",
+                        body: "When `[package].description` is omitted, `upkg publish --dry-run --strict` exits with code 1 and `[WARN] MISSING_DESCRIPTION`. Always test with `--strict` in your release workflow."
+                    },
+                    {
+                        tone: "tip",
+                        title: "Never re-tag an already published SemVer version",
+                        body: "Downstream `up.lock` files pin the exact 40-character Git commit SHA and SHA-256 tree hash. Force-pushing an existing tag triggers `EINTEGRITY` for every user; always release a new patch version (`v0.1.1`) instead."
+                    }
+                ]
+            }
+        ],
+        related: [
+            { slug: "sparse-index-api", title: "Sparse Index HTTP API Specification" },
+            { slug: "manifest", title: "upkg.toml Manifest Guide" },
+            { slug: "security-integrity", title: "Security, Checksums & Integrity Verification" }
+        ]
+    },
+    {
+        slug: "sparse-index-api",
+        group: "Registry, Security & Publishing",
+        title: "Sparse Index HTTP API Specification",
+        subtitle: "Static JSON endpoints, CDN caching headers, submit validation, and custom enterprise mirrors",
+        description: "Complete HTTP specification for GET /index.json, GET /p/<name>.json, POST /api/submit, and self-hosting private registries via UPKG_REGISTRY_URL.",
+        editUrl: "https://github.com/KennethanCeyer/upkg/edit/main/src/data/docs-registry-security.upx",
+        sections: [
+            {
+                id: "endpoints-overview",
+                heading: "HTTP Endpoints Overview",
+                body: "Every read endpoint on `upkg.uplang.dev` is a pre-generated static JSON document served over HTTP/2 and HTTP/1.1 keep-alive with CORS enabled (`Access-Control-Allow-Origin: *`). Clients fetch only the packages they actually depend on, keeping metadata overhead tiny even as the catalog grows.",
+                table: {
+                    headers: ["Endpoint", "Method", "Purpose & Cache Policy"],
+                    rows: [
+                        ["/index.json", "GET", "Full sorted catalog (`count`, `packages[]`) for `upkg search` and the web UI. Cached 5m at edge (`stale-while-revalidate=3600`)."],
+                        ["/p/<name>.json", "GET", "Per-package sparse metadata (`name`, `version`, `versions`, `tag`, `spec`, `repo`, `license`, `dependencies`, `releases`). Cached 5m / 1h SWR."],
+                        ["/api/submit", "POST", "Serverless validator that verifies a public GitHub repo + `upkg.toml` and dispatches the Actions indexer."]
+                    ]
+                }
+            },
+            {
+                id: "sparse-package-schema",
+                heading: "GET /p/<name>.json Payload",
+                body: "Below is the real live payload returned by `GET https://upkg.uplang.dev/p/up.orm.json`.",
+                codeTitle: "shell",
+                codeLang: "bash",
+                code: `curl -fsSL https://upkg.uplang.dev/p/up.orm.json`,
+                output: {
+                    label: "Verified JSON response (/p/up.orm.json)",
+                    meta: "HTTP 200",
+                    json: {
+                        name: "up.orm",
+                        version: "0.1.0",
+                        tag: "main",
+                        spec: "github.com/KennethanCeyer/up.orm",
+                        repo: "github.com/KennethanCeyer/up.orm",
+                        official: true,
+                        homepage: "https://orm.uplang.dev",
+                        license: "Apache-2.0",
+                        category: "Database",
+                        upVersion: "0.4.2",
+                        toolchain: { up: "0.4.2" },
+                        dependencies: [],
+                        installCmd: "up pkg add up.orm"
+                    }
+                }
+            },
+            {
+                id: "submit-endpoint",
+                heading: "POST /api/submit Request Contract",
+                body: "`POST /api/submit` enforces strict input security (`api/submit.js`): bodies exceeding 16 KB return HTTP 413, non-object JSON or prototype-pollution keys (`__proto__`, `constructor`, `prototype`) return HTTP 400, and slugs containing path traversal (`..`), control characters, or private repositories are rejected before touching GitHub Actions.",
+                apiParams: [
+                    { name: "repo", type: "string", required: true, description: "Public GitHub slug (`owner/repo`) or full `https://github.com/owner/repo` URL." },
+                    { name: "category", type: "string", required: false, default: "\"Auto\"", description: "Optional catalog category (`Web`, `CLI`, `Database`, `Data`, `Math`, `AI/ML`, `Graphics`, `Visualization`, `Audio`, `Game`, `UI`, `Tools`)." }
+                ],
+                codeTitle: "shell",
+                codeLang: "bash",
+                code: `curl -X POST https://upkg.uplang.dev/api/submit \\
+  -H "Content-Type: application/json" \\
+  -d '{"repo":"KennethanCeyer/up.orm","category":"Database"}'`
+            },
+            {
+                id: "custom-mirror",
+                heading: "Self-Hosting a Private or Air-Gapped Registry",
+                paragraphs: [
+                    "Any static file server, S3/GCS bucket, nginx vhost, or local filesystem directory containing `index.json` and `p/<name>.json` works as an `upkg` registry. Point clients at it by exporting `UPKG_REGISTRY_URL` or passing `--registry <url>`."
+                ],
+                codeTitle: "shell",
+                codeLang: "bash",
+                code: `# Enterprise HTTPS registry mirror
+UPKG_REGISTRY_URL=https://packages.internal.acme.com upkg add auth-core@^1.0.0
+
+# Air-gapped local filesystem mirror created via upkg mirror export
+UPKG_REGISTRY_URL=file:///opt/upkg-mirror upkg sync --frozen --offline`
+            }
+        ],
+        related: [
+            { slug: "publishing", title: "Publishing Packages" },
+            { slug: "cache-store", title: "Content-Addressable Cache ($UP_PKG_DIR)" },
+            { slug: "cli-reference", title: "CLI Command Reference" }
+        ]
+    },
+    {
+        slug: "security-integrity",
+        group: "Registry, Security & Publishing",
+        title: "Security, Checksums & Integrity Verification",
+        subtitle: "Dual SHA-256/SHA-512 tree hashing, tampered cache quarantine, license policy audit, and tarball hardening",
+        description: "Protect your supply chain with deterministic SHA-256 and SHA-512 tree verification, automated tampered cache isolation, license allow/deny policies, and path-traversal defenses.",
+        editUrl: "https://github.com/KennethanCeyer/upkg/edit/main/src/data/docs-registry-security.upx",
+        sections: [
+            {
+                id: "dual-cryptographic-digests",
+                heading: "Dual SHA-256 and SHA-512 Integrity Digests",
+                paragraphs: [
+                    "Every resolved package in `up.lock` stores both `integrity` (`sha256:<64-hex>`) and `integrity_sha512` (`sha512:<128-hex>`), computed over the sorted relative file paths and exact byte contents of the package directory (excluding `.git`).",
+                    "Running `upkg check`, `upkg sync --frozen`, or `upkg audit` recomputes the on-disk hash for every locked package and aborts immediately with `EINTEGRITY` if even a single byte was altered locally or during download."
+                ],
+                codeTitle: "shell",
+                codeLang: "bash",
+                code: `upkg check`,
+                output: {
+                    label: "Verified tamper detection output",
+                    meta: "exit 1 | EINTEGRITY",
+                    status: "error",
+                    text: `error [EINTEGRITY]: Integrity check failed for github.com/KennethanCeyer/up.http@v1.0.0: content checksum mismatch (expected sha256:01bb431aa6577a9bb9dcc76d991495ca680bcd8e768a81ba2a302e46ae6741fe, got sha256:d2f9643b09028f08315f531e6a115ef724c6291e3e84469153e4ba0a503ab8e0)`
+                }
+            },
+            {
+                id: "quarantine-and-tarball-safety",
+                heading: "Tampered Cache Quarantine and Tarball Hardening",
+                bullets: [
+                    "Automatic quarantine: running `upkg cache verify --quarantine` (or detecting a corrupted CAS entry during materialization) moves tampered directories into `$UP_PKG_DIR/quarantine/<digest>-<timestamp>/` so broken files cannot silently poison other builds while preserving forensics.",
+                    "Archive extraction hardening (`lib/provider/tarball.mjs`): sparse `.tar.gz` extraction rejects absolute paths, `..` path traversal segments, and symlink escapes before writing any bytes to disk.",
+                    "Advisory and yank guards: packages marked `yanked` or carrying security advisories in sparse metadata are skipped during resolution and surfaced by `upkg audit`."
+                ]
+            },
+            {
+                id: "license-and-graph-audit",
+                heading: "Auditing Checksums, Advisories, and License Policies",
+                paragraphs: [
+                    "`upkg audit` combines cryptographic integrity verification, security advisory checks, deprecated/yanked release warnings, unpinned branch warnings, duplicate multi-version checks, and SPDX license policy enforcement (`--allow-license` / `--deny-license`).",
+                    "Pass `--strict` to elevate warnings into non-zero CI failures, or `--json` to emit structured findings for security dashboards."
+                ],
+                codeTitle: "shell",
+                codeLang: "bash",
+                code: `# Enforce an organizational copyleft denylist in CI
+upkg audit --deny-license GPL-3.0,AGPL-3.0
+
+# Enforce an explicit permissive allowlist in JSON format
+upkg audit --allow-license MIT,Apache-2.0,BSD-3-Clause --strict --json`,
+                output: {
+                    label: "Verified license violation output",
+                    meta: "exit 1",
+                    status: "error",
+                    text: `Audited 4 package(s): 1 error(s), 1 warning(s)
+  [ERROR] LICENSE_DENIED: github.com/acme/legacy-auth@v1.0.0: license 'GPL-3.0' violates denied license policy
+  [WARNING] DUPLICATE_PACKAGE: Package 'up.http' has 2 coexisting isolated instances in up.lock`
+                }
+            },
+            {
+                id: "ci-security-gate",
+                heading: "Recommended Production CI Security Gate",
+                callouts: [
+                    {
+                        tone: "tip",
+                        title: "Combine frozen sync + strict audit in every PR",
+                        body: "Run `upkg sync --frozen && upkg audit --strict --deny-license GPL-3.0,AGPL-3.0` as a required status check. Together they guarantee zero manifest drift, intact SHA-256/SHA-512 checksums, no unpinned Git branches, and compliant licenses."
+                    }
+                ]
+            }
+        ],
+        related: [
+            { slug: "lockfile-v3", title: "Lockfile v3 (up.lock) Deep Dive" },
+            { slug: "cache-store", title: "Content-Addressable Cache ($UP_PKG_DIR)" },
+            { slug: "troubleshooting", title: "Troubleshooting" }
+        ]
+    }
+]

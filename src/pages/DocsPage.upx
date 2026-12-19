@@ -1,143 +1,99 @@
-import { useEffect } from 'react'
-import { HeadingAnchor, scrollToCurrentHash } from 'wrapup'
-import { CodeBlock } from '../components/CodeBlock.upx'
+import { useMemo } from 'react'
+import { DocsLayout } from 'wrapup'
+import { DEFAULT_DOC_SLUG, UPKG_DOC_CHAPTERS, UPKG_DOC_GROUPS } from '../data/docs.upx'
+import { DocsWidget } from '../components/DocsWidgets.upx'
 
-export func DocsPage() {
-    useEffect(() => {
-        setTimeout(() => { scrollToCurrentHash(88) }, 40)
-    }, [])
-    const editUrl = "https://github.com/KennethanCeyer/upkg/edit/main/src/pages/DocsPage.upx"
-    const issueUrl = "https://github.com/KennethanCeyer/upkg/issues/new?title=" + encodeURIComponent("[Docs] upkg CLI & API")
-    const semverOps = "^, ~, >=, <=, >, <, =, *, .x, -, ||"
+func adaptChaptersForDocsLayout(chapters) {
+    const bySlug = {}
+    for (let i = 0; i < chapters.length; i = i + 1) {
+        bySlug[chapters[i].slug] = chapters[i]
+    }
+    return chapters.map((ch) => {
+        const adaptedSections = (ch.sections || []).map((sec) => {
+            const hasCast = Boolean(sec.demo && sec.demo.cast)
+            const hasCallouts = Boolean(sec.callouts && sec.callouts.length > 0)
+            const hasOutput = Boolean(sec.output)
+            if !hasCast && !hasCallouts && !hasOutput {
+                return sec
+            }
+            const next = Object.assign({}, sec)
+            next._origWidget = sec.widget || ""
+            next.widget = "enhanced-section"
+            if hasCast {
+                next._castDemo = sec.demo
+                next.demo = null
+            }
+            if hasCallouts {
+                next._callouts = sec.callouts
+            }
+            if hasOutput {
+                next._output = sec.output
+                if sec.code {
+                    next._codeWithOutput = {
+                        title: sec.codeTitle,
+                        lang: sec.codeLang,
+                        code: sec.code
+                    }
+                    next.code = ""
+                }
+            }
+            return next
+        })
 
-    return <div className="section">
-        <div className="container" style={{ maxWidth: "860px" }}>
-            <h1 className="section-title">CLI, Lockfile v3, and Sparse Index API</h1>
-            <p className="section-lead">
-                <code>up pkg</code> (built into the <code>up v0.4.2</code> toolchain) and the standalone <code>upkg</code> CLI resolve short package names through static JSON files at <code>upkg.uplang.dev</code>, preserve <code>[toolchain]</code> pins (<code>up = "0.4.2"</code>), cache checkouts in a SHA-256 content-addressable store under <code>$UP_PKG_DIR</code>, and lock transitive graphs in Lockfile v3 (<code>up.lock</code>).
-            </p>
+        if ch.related && ch.related.length > 0 {
+            const resolvedRelated = ch.related.map((rel) => {
+                const matched = bySlug[rel.slug]
+                return {
+                    slug: rel.slug,
+                    group: rel.group || (matched ? matched.group : ""),
+                    title: rel.title || (matched ? matched.title : rel.slug),
+                    description: rel.description || (matched ? (matched.subtitle || matched.description || "") : "")
+                }
+            })
+            adaptedSections.push({
+                id: "related-docs",
+                heading: "Related Docs",
+                widget: "related-docs",
+                _relatedItems: resolvedRelated
+            })
+        }
 
-            <div style={{ marginTop: "32px" }}><HeadingAnchor id="cli-commands" as="h2">CLI Commands</HeadingAnchor></div>
-            <CodeBlock
-                title="shell"
-                lang="bash"
-                code={`# Create a starter upkg.toml manifest and pin the up v0.4.2 toolchain
-up pkg init myapp
-up pin --toml 0.4.2
-up pkg init --workspace
+        return Object.assign({}, ch, { sections: adaptedSections })
+    })
+}
 
-# Search indexed packages from upkg.uplang.dev
-up pkg search web
+export func DocsPage({ slug, navigate, theme }) {
+    const activeSlug = slug || DEFAULT_DOC_SLUG
+    const adaptedChapters = useMemo(() => adaptChaptersForDocsLayout(UPKG_DOC_CHAPTERS), [])
+    const issueUrl = "https://github.com/KennethanCeyer/upkg/issues/new?title=" + encodeURIComponent("[Docs] " + activeSlug)
 
-# Add registry, Git, workspace, or local dependencies
-up pkg add uplift@^0.1.0
-up pkg add --dev testkit github.com/acme/testkit@^0.4.0
-up pkg add --optional simd github.com/acme/simd@^1.0.0
-up pkg add shared ../shared
-
-# Resolve transitive dependencies and write Lockfile v3 (up.lock)
-up pkg install
-up pkg install --mvs
-up pkg lock --check
-up pkg sync --frozen --offline
-
-# Selective version updates and outdated reports
-up pkg outdated --all
-up pkg update uplift --patch --dry-run
-up pkg update uplift --minor
-up pkg update uplift --major --save
-
-# Inspect, explain, audit, and tidy the dependency graph
-up pkg tree --duplicates
-up pkg why common
-up pkg audit --strict
-up pkg check
-up pkg tidy
-up pkg cache verify`}
-            />
-
-            <div style={{ marginTop: "32px" }}><HeadingAnchor id="resolution-isolation" as="h2">Resolution and Multi-Version Isolation</HeadingAnchor></div>
-            <p style={{ color: "var(--text-secondary)" }}>
-                <code>upkg install</code> resolves transitive dependencies in breadth-first order with cross-depth reconciliation and writes explicit parent-to-child edges plus SHA-256 integrity digests into Lockfile v3 (<code>up.lock</code>):
-            </p>
-            <div style={{ overflowX: "auto", marginTop: "12px" }}>
-                <table className="docs-table">
-                    <thead>
-                        <tr><th>Capability</th><th>Behavior</th></tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>{"Lockfile v3 & integrity"}</td>
-                            <td>Tracks <code>manifest_hash</code>, resolution strategy, and SHA-256 tree digests; <code>check</code> and <code>audit</code> detect manifest drift and on-disk tampering offline.</td>
-                        </tr>
-                        <tr>
-                            <td>{"SemVer 2.0 & strategies"}</td>
-                            <td>Supports <code>{semverOps}</code>, strict pre-1.0 caret bounds, and both Highest-Compatible (default) and Go-style <code>--mvs</code> Minimum Version Selection.</td>
-                        </tr>
-                        <tr>
-                            <td>Nested multi-version</td>
-                            <td>Incompatible major versions and same-name packages from different origins stay isolated per parent edge so root dependencies never shadow nested requirements.</td>
-                        </tr>
-                        <tr>
-                            <td>{"Workspaces & overrides"}</td>
-                            <td>Supports <code>[workspace]</code> member globs, <code>workspace:*</code>, <code>[workspace.dependencies]</code> catalogs, and scoped <code>[overrides]</code> (<code>{"parent>child"}</code> and local path patches).</td>
-                        </tr>
-                        <tr>
-                            <td>{"Scopes & isolation"}</td>
-                            <td>Root <code>[dev]</code> installs locally (skipped with <code>--prod</code>); transitive <code>[dev]</code> is ignored; <code>[optional]</code> falls back cleanly; <code>[peer]</code> validates under <code>--strict-peers</code>.</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <div style={{ marginTop: "32px" }}><HeadingAnchor id="sparse-index-endpoints" as="h2">Static Sparse Index Endpoints</HeadingAnchor></div>
-            <div style={{ overflowX: "auto" }}>
-                <table className="docs-table">
-                    <thead>
-                        <tr><th>Endpoint</th><th>Purpose</th><th>Cache</th></tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><code>GET /index.json</code></td>
-                            <td>Full sorted catalog of indexed packages for CLI search and web UI</td>
-                            <td>Edge CDN (5m / 1h SWR)</td>
-                        </tr>
-                        <tr>
-                            <td><code>{"GET /p/<name>.json"}</code></td>
-                            <td>Per-package sparse metadata (<code>name</code>, <code>version</code>, <code>tag</code>, <code>versions</code>, <code>spec</code>, <code>repo</code>, <code>dependencies</code>)</td>
-                            <td>Edge CDN (5m / 1h SWR)</td>
-                        </tr>
-                        <tr>
-                            <td><code>POST /api/submit</code></td>
-                            <td>Verifies a public GitHub repo and <code>upkg.toml</code>, then triggers the Actions indexer</td>
-                            <td>Vercel Function</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <div style={{ marginTop: "32px" }}><HeadingAnchor id="custom-registry-mirror" as="h2">Custom Registry Mirror</HeadingAnchor></div>
-            <p style={{ color: "var(--text-secondary)" }}>
-                Point <code>upkg</code> at a self-hosted, enterprise, or air-gapped mirror (<code>https://</code>, <code>http://</code>, or <code>file://</code>) by setting <code>UPKG_REGISTRY_URL</code>:
-            </p>
-            <CodeBlock
-                title="shell"
-                lang="bash"
-                code="UPKG_REGISTRY_URL=https://packages.example.com upkg add my-internal-lib@^1.0.0"
-            />
-
-            <div className="docs-contrib-bar">
-                <a href={editUrl} className="docs-contrib-link" target="_blank" rel="noopener noreferrer">
-                    <i className="ri-edit-line" aria-hidden="true" />
-                    <span>Edit this page on GitHub</span>
-                    <i className="ri-arrow-right-up-line" aria-hidden="true" />
-                </a>
-                <a href={issueUrl} className="docs-contrib-link" target="_blank" rel="noopener noreferrer">
-                    <i className="ri-git-pull-request-line" aria-hidden="true" />
-                    <span>Report doc issue</span>
-                    <i className="ri-arrow-right-up-line" aria-hidden="true" />
-                </a>
-            </div>
-        </div>
-    </div>
+    return <DocsLayout
+        chapters={adaptedChapters}
+        groups={UPKG_DOC_GROUPS}
+        activeSlug={activeSlug}
+        docsBasePath="/docs"
+        navigate={navigate}
+        theme={theme}
+        asMain={false}
+        mainId="docs-article"
+        filterPlaceholder="Filter 17 upkg guides..."
+        copyAsMarkdown={true}
+        renderWidget={(widgetId, sec) => <DocsWidget widgetId={widgetId} section={sec} navigate={navigate} />}
+        editUrl="https://github.com/KennethanCeyer/upkg/edit/main/src/data/docs.upx"
+        issueUrl={issueUrl}
+        sidebarFooter={<div className="docs-sidebar-extra">
+            <button type="button" className="docs-nav-btn" onClick={() => navigate("/")}>
+                <i className="ri-box-3-line" style={{ marginRight: "8px" }} aria-hidden="true" />
+                <span>Browse Packages</span>
+            </button>
+            <button type="button" className="docs-nav-btn" onClick={() => navigate("/benchmarks")}>
+                <i className="ri-bar-chart-grouped-line" style={{ marginRight: "8px" }} aria-hidden="true" />
+                <span>Benchmarks (n2-standard-8)</span>
+            </button>
+            <button type="button" className="docs-nav-btn" onClick={() => navigate("/publish")}>
+                <i className="ri-upload-cloud-line" style={{ marginRight: "8px" }} aria-hidden="true" />
+                <span>Publish a Package</span>
+            </button>
+        </div>}
+    />
 }

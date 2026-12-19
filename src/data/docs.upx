@@ -1,0 +1,34 @@
+import { GETTING_STARTED_CHAPTERS } from './docs-getting-started.upx'
+import { DEPENDENCIES_CHAPTERS } from './docs-dependencies.upx'
+import { ARCHITECTURE_CHAPTERS } from './docs-architecture.upx'
+import { REGISTRY_SECURITY_CHAPTERS } from './docs-registry-security.upx'
+import { REFERENCE_CHAPTERS } from './docs-reference.upx'
+
+export const UPKG_DOC_GROUPS = [
+    "Getting Started",
+    "Managing Dependencies",
+    "Project Architecture & Caching",
+    "Registry, Security & Publishing",
+    "Reference & Guides"
+]
+
+export const UPKG_DOC_CHAPTERS = [
+    ...GETTING_STARTED_CHAPTERS,
+    ...DEPENDENCIES_CHAPTERS,
+    ...ARCHITECTURE_CHAPTERS,
+    ...REGISTRY_SECURITY_CHAPTERS,
+    ...REFERENCE_CHAPTERS
+]
+
+export const DEFAULT_DOC_SLUG = "quick-start"
+
+export func findDocChapter(slug) {
+    const clean = String(slug || "").trim()
+    if clean === "" { return UPKG_DOC_CHAPTERS[0] }
+    for (let i = 0; i < UPKG_DOC_CHAPTERS.length; i = i + 1) {
+        if UPKG_DOC_CHAPTERS[i].slug === clean {
+            return UPKG_DOC_CHAPTERS[i]
+        }
+    }
+    return UPKG_DOC_CHAPTERS[0]
+}

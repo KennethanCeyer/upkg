@@ -1,0 +1,443 @@
+import { QUICKSTART_CAST } from './casts.upx'
+
+export const GETTING_STARTED_CHAPTERS = [
+    {
+        slug: "quick-start",
+        group: "Getting Started",
+        title: "Quick Start",
+        subtitle: "Initialize a project, pin up v0.4.2, and install dependencies in under a minute",
+        description: "Walk through creating a new up package, pinning the compiler toolchain, resolving transitive dependencies into Lockfile v3 (up.lock), and verifying integrity offline.",
+        editUrl: "https://github.com/KennethanCeyer/upkg/edit/main/src/data/docs-getting-started.upx",
+        sections: [
+            {
+                id: "live-session",
+                heading: "End-to-End Terminal Recording",
+                body: "This real PTY session recorded with termrec 0.2.0 shows the complete lifecycle on up v0.4.2: initializing upkg.toml, pinning the toolchain, adding a dependency, inspecting the dependency tree, and running offline integrity checks.",
+                demo: {
+                    cast: QUICKSTART_CAST,
+                    title: "upkg quick start (up v0.4.2)",
+                    autoplay: false,
+                    loop: true,
+                    caption: "Interactive terminal recording captured live with termrec. Press Play, scrub the timeline, or switch light/dark themes."
+                }
+            },
+            {
+                id: "how-upkg-works",
+                heading: "How upkg Works Under the Hood",
+                paragraphs: [
+                    "Unlike centralized tarball registries that require publish tokens and database clusters, upkg is a static sparse JSON index hosted at upkg.uplang.dev backed directly by public GitHub repositories. Short names such as uplift or up.orm resolve via a single cached GET /p/<name>.json lookup.",
+                    "When you run up pkg install or upkg install, the resolver traverses the transitive graph in breadth-first order, intersects compatible SemVer 2.0 bounds, downloads or clones checkouts into the content-addressable store under $UP_PKG_DIR/store/sha256/, hardlinks files into your cache checkout, and writes deterministic SHA-256 and SHA-512 tree digests into up.lock."
+                ],
+                fileTree: {
+                    title: "Typical upkg project layout",
+                    nodes: [
+                        { name: "myapp/", type: "dir", open: true, children: [
+                            { name: "upkg.toml", type: "file", note: "Manifest + [toolchain] pin" },
+                            { name: "up.lock", type: "file", note: "Lockfile v3 (commit to Git)" },
+                            { name: "src/", type: "dir", open: true, children: [
+                                { name: "main.up", type: "file", note: "Entry point" }
+                            ] },
+                            { name: "README.md", type: "file" },
+                            { name: "LICENSE", type: "file" }
+                        ] }
+                    ]
+                }
+            },
+            {
+                id: "first-project",
+                heading: "Step-by-Step: Your First Project",
+                steps: [
+                    { title: "Scaffold upkg.toml", text: "Run `up pkg init myapp` (or `upkg init myapp`) in an empty directory to create the package manifest." },
+                    { title: "Pin the up compiler", text: "Run `up pin --toml 0.4.2` to record `[toolchain] up = \"0.4.2\"` so every teammate and CI runner uses the exact same compiler." },
+                    { title: "Add dependencies", text: "Run `up pkg add uplift@^0.2.0` and `up pkg add up.orm@^0.1.0`. upkg fetches sparse metadata, resolves shared transitive packages, and writes `up.lock`." },
+                    { title: "Verify offline", text: "Run `upkg check` and `upkg audit --strict` to confirm every cached file matches its locked SHA-256 digest." }
+                ],
+                codeTitle: "shell",
+                codeLang: "bash",
+                code: `mkdir myapp && cd myapp
+upkg init myapp
+up pin --toml 0.4.2
+upkg install --profile`,
+                output: {
+                    label: "Verified CLI output",
+                    meta: "exit 0",
+                    text: `Created /workspace/myapp/upkg.toml
+pinned up 0.4.2 -> /workspace/myapp/upkg.toml
+Resolved 3 package(s) into up.lock (v3)
+  + up.http@1.4.2
+  + up.orm@0.1.2
+  + uplift@0.2.4
+profile: resolve_ms=21.18 edges=4 unique=3 dedupe=0 unified=1 clones=3 remote=0`
+                }
+            },
+            {
+                id: "inspect-and-verify",
+                heading: "Inspect the Graph and Run CI Checks",
+                body: "After installing, `upkg tree` renders the exact resolved graph, `upkg why` traces every path to a transitive package, and `upkg check` verifies SHA-256 hashes completely offline.",
+                codeTitle: "shell",
+                codeLang: "bash",
+                code: `upkg tree
+upkg why up.http
+upkg check`,
+                output: {
+                    label: "Verified CLI output",
+                    meta: "exit 0",
+                    text: `myapp@0.1.0
+├── up.orm@0.1.2
+│   └── up.http@1.4.2
+└── uplift@0.2.4
+    └── up.http@1.4.2 (*)
+
+3 unique package(s), 0 multi-version group(s)
+
+up.http@1.4.2 (github.com/KennethanCeyer/up.http)
+  myapp@0.1.0 -> up.orm@0.1.2 -> up.http@1.4.2
+  myapp@0.1.0 -> uplift@0.2.4 -> up.http@1.4.2
+
+up.lock verified offline (3 package(s), SHA-256 integrity ok)`
+                }
+            },
+            {
+                id: "team-ci-pitfalls",
+                heading: "Team Collaboration, CI Tips, and Common Pitfalls",
+                callouts: [
+                    {
+                        tone: "tip",
+                        title: "Commit up.lock for applications, keep CI frozen",
+                        body: "Always commit `up.lock` to version control for services and CLI binaries. In CI workflows, run `upkg sync --frozen --offline` (after restoring `$UP_PKG_DIR` cache) or `upkg install --frozen` so unreviewed dependency drift fails immediately."
+                    },
+                    {
+                        tone: "warning",
+                        title: "Watch out for manifest drift after manual edits",
+                        body: "If someone edits `upkg.toml` by hand without regenerating `up.lock`, `upkg sync --frozen` exits with code 1 and `error [EFROZEN]`. Run `upkg lock` locally and commit the updated lockfile."
+                    }
+                ]
+            }
+        ],
+        related: [
+            { slug: "installation", title: "Installation & up pkg Integration" },
+            { slug: "manifest", title: "upkg.toml Manifest Guide" },
+            { slug: "lockfile-v3", title: "Lockfile v3 (up.lock) Deep Dive" }
+        ]
+    },
+    {
+        slug: "installation",
+        group: "Getting Started",
+        title: "Installation & up pkg Integration",
+        subtitle: "Use native up pkg inside up v0.4.2 or the standalone upkg CLI interchangeably",
+        description: "Understand how the native compiled up pkg engine inside the up v0.4.2 toolchain and the standalone Node.js upkg reference CLI share identical manifests, Lockfile v3 schemas, and SHA-256 caches.",
+        editUrl: "https://github.com/KennethanCeyer/upkg/edit/main/src/data/docs-getting-started.upx",
+        sections: [
+            {
+                id: "two-interfaces-one-format",
+                heading: "Two Interfaces, One Canonical Format",
+                paragraphs: [
+                    "Every `up` compiler installation (`v0.4.2` and newer) ships with `up pkg` compiled directly into the native binary at `-O3`. It implements persistent HTTP/1.1 keep-alive pools, 8-worker parallel metadata prefetching, native gzip and ustar extraction, and pure-up FIPS 180-4 SHA-256 hashing. On isolated GCP n2-standard-8 benchmarks, `up pkg` completes a 60-package warm install in 2.70 ms and a 150-package cold install in 32.48 ms.",
+                    "The standalone `upkg` CLI in the `upkg` repository is the zero-dependency Node.js (>= 20) reference engine. Both tools read the same `upkg.toml`, compute identical `manifest_hash` and SHA-256 tree digests, write Lockfile v3 (`up.lock`), and share the `$UP_PKG_DIR` store on disk. You can switch between `up pkg` and `upkg` inside the same repository without invalidating your lockfile."
+                ],
+                table: {
+                    headers: ["Capability", "up pkg (native up v0.4.2)", "upkg CLI (Node >= 20)"],
+                    rows: [
+                        ["Lockfile schema", "Lockfile v3 (`up.lock`), identical `manifest_hash`", "Lockfile v3 (`up.lock`), SHA-256 + SHA-512"],
+                        ["Cache directory", "`$UP_PKG_DIR` (default `~/.up/pkg`)", "`$UP_PKG_DIR` (default `~/.up/pkg`)"],
+                        ["Primary strength", "Fastest cold/warm/frozen installs (2.70 ms warm)", "PubGrub `--single-version`, `publish --dry-run`, `mirror`, license audit"],
+                        ["CI & scripting", "Zero runtime dependencies (single native binary)", "Programmatic ESM API (`import * from 'upkg'`) + `--json` flags"]
+                    ]
+                }
+            },
+            {
+                id: "install-commands",
+                heading: "Installing up and upkg",
+                body: "Install the `up` toolchain to get `up`, `up pkg`, and `up pin` together, or link the standalone `upkg` CLI when you need `publish --dry-run`, custom license policies, or programmatic Node scripting.",
+                codeGroup: {
+                    syncKey: "install-method",
+                    tabs: [
+                        {
+                            label: "up Toolchain (macOS / Linux)",
+                            lang: "bash",
+                            code: `curl -fsSL https://uplang.dev/install.sh | sh
+up --version
+up pkg --help`
+                        },
+                        {
+                            label: "Standalone upkg CLI (from source)",
+                            lang: "bash",
+                            code: `git clone https://github.com/KennethanCeyer/upkg.git
+cd upkg
+npm link
+upkg --version`
+                        },
+                        {
+                            label: "GitHub Actions CI",
+                            lang: "yaml",
+                            code: `- name: Install up v0.4.2
+  run: |
+    curl -fsSL https://github.com/KennethanCeyer/up/releases/download/v0.4.2/up-linux-x86_64 -o /usr/local/bin/up
+    chmod +x /usr/local/bin/up
+    up --version
+- name: Restore frozen dependencies
+  run: up pkg sync --frozen`
+                        }
+                    ]
+                },
+                output: {
+                    label: "Verified version check",
+                    meta: "exit 0",
+                    text: `up 0.4.2
+upkg 0.3.0`
+                }
+            },
+            {
+                id: "env-configuration",
+                heading: "Environment Variables and Shell Setup",
+                body: "Both `up pkg` and `upkg` respect a small set of environment variables for custom caches, private mirrors, and air-gapped runners.",
+                table: {
+                    headers: ["Variable", "Default", "Purpose"],
+                    rows: [
+                        ["UP_PKG_DIR", "`~/.up/pkg`", "Root directory for cached checkouts, CAS objects (`store/sha256/`), locks, and quarantine"],
+                        ["UPKG_REGISTRY_URL", "`https://upkg.uplang.dev`", "Sparse index endpoint (`https://`, `http://`, or `file://` local mirror)"],
+                        ["UPKG_CACHE_DIR", "Falls back to `$UP_PKG_DIR`", "Optional override recognized by the standalone CLI"]
+                    ]
+                }
+            },
+            {
+                id: "interoperability-pitfalls",
+                heading: "Interoperability Tips and Troubleshooting",
+                callouts: [
+                    {
+                        tone: "info",
+                        title: "Shared cache concurrency safety",
+                        body: "When multiple CI jobs or `up pkg` / `upkg` processes share `$UP_PKG_DIR`, cache writes use atomic temporary directories plus `O_CREAT|O_EXCL` lockfiles so concurrent installs never corrupt cached objects."
+                    },
+                    {
+                        tone: "warning",
+                        title: "Missing git binary on minimal container images",
+                        body: "Sparse registry tarballs unpack natively without `git`, but direct Git repository URLs (`github.com/org/repo@v1.0.0`) still invoke `git`. Include `git` and `ca-certificates` in minimal Docker images."
+                    }
+                ]
+            }
+        ],
+        related: [
+            { slug: "quick-start", title: "Quick Start" },
+            { slug: "toolchain-pinning", title: "Toolchain Pinning" },
+            { slug: "cli-reference", title: "CLI Command Reference" }
+        ]
+    },
+    {
+        slug: "manifest",
+        group: "Getting Started",
+        title: "upkg.toml Manifest Guide",
+        subtitle: "Complete schema for package metadata, dependencies, features, overrides, and workspaces",
+        description: "Learn every section of upkg.toml, how the round-trip TOML parser preserves comments and formatting, and how manifest hashing interacts with Lockfile v3.",
+        editUrl: "https://github.com/KennethanCeyer/upkg/edit/main/src/data/docs-getting-started.upx",
+        sections: [
+            {
+                id: "manifest-anatomy",
+                heading: "Complete upkg.toml Example",
+                paragraphs: [
+                    "`upkg.toml` is the single declarative source of truth for an `up` project or library. The built-in TOML parser (`lib/toml.mjs`) supports multiline basic and literal strings, nested inline tables, escape sequences, `#` inside quoted strings, CRLF line endings, and comment preservation when `upkg add` or `upkg remove` edits the file."
+                ],
+                codeTitle: "upkg.toml",
+                codeLang: "toml",
+                code: `[package]
+name = "billing-api"
+version = "0.4.0"
+description = "Low-latency billing HTTP service"
+license = "Apache-2.0"
+entry = "src/main.up"
+homepage = "https://billing.example.com"
+repository = "https://github.com/acme/billing-api"
+
+[toolchain]
+up = "0.4.2"
+
+[resolution]
+strategy = "highest"      # "highest" (default) or "mvs"
+single_version = false    # true enforces PubGrub single-version graphs
+
+[dependencies]
+uplift = "^0.2.0"
+"up.orm" = { version = "^0.1.0", features = ["sqlite"] }
+shared = { path = "../shared" }
+
+[dev-dependencies]
+testkit = "github.com/acme/testkit@^0.4.0"
+
+[optional]
+simd = "github.com/acme/simd@^1.0.0"
+
+[peer]
+"up.http" = "^1.2.0"
+
+[features]
+default = ["tls"]
+tls = []
+fast-hash = ["dep:simd"]
+
+[overrides]
+"legacy-auth>up.http" = "1.4.2"`
+            },
+            {
+                id: "section-reference",
+                heading: "Manifest Sections Reference",
+                table: {
+                    headers: ["Section", "Required", "Behavior"],
+                    rows: [
+                        ["[package]", "Yes", "Declares `name`, `version` (SemVer), `description`, `license` (SPDX), `entry`, `homepage`, and `repository`."],
+                        ["[toolchain]", "Optional", "Pins the required `up` compiler version (`up = \"0.4.2\"`). Managed via `up pin --toml` and excluded from `manifest_hash`."],
+                        ["[dependencies]", "Optional", "Production runtime dependencies installed for both root apps and downstream consumers."],
+                        ["[dev] / [dev-dependencies]", "Optional", "Test and tooling dependencies installed for the root package only; skipped with `--prod` and never propagated transitively."],
+                        ["[optional]", "Optional", "Soft dependencies installed when reachable or activated via `[features]`; skipped cleanly with `OPTIONAL_SKIPPED` if unavailable."],
+                        ["[peer]", "Optional", "Version contracts verified against the root project; emits `PEER_MISSING` or `PEER_CONFLICT`, or exits non-zero with `--strict-peers`."],
+                        ["[build]", "Optional", "Build-time script dependencies isolated to the root build."],
+                        ["[features]", "Optional", "Named feature flags enabling `dep:<optional-pkg>` entries or forwarding `pkg/subfeature` requirements."],
+                        ["[overrides]", "Optional", "Forces specific versions or local paths globally or along scoped chains (`parent>child`)."],
+                        ["[resolution]", "Optional", "Sets project-wide solver defaults (`strategy = \"mvs\"`, `single_version = true`)."],
+                        ["[workspace]", "Optional", "Declares monorepo `members`, `exclude`, and `[workspace.dependencies]` version catalogs."]
+                    ]
+                }
+            },
+            {
+                id: "spec-formats",
+                heading: "Dependency Specification Forms",
+                body: "A dependency value can be a concise string or an inline table when you need features, optional flags, workspace inheritance, or explicit Git refs.",
+                codeTitle: "upkg.toml",
+                codeLang: "toml",
+                code: `[dependencies]
+# Short registry name + SemVer range (resolved via upkg.uplang.dev)
+uplift = "^0.2.0"
+
+# Dotted package names must be quoted in TOML keys
+"up.orm" = "^0.1.0"
+
+# Direct GitHub repository with SemVer range, tag, branch, or 40-char commit SHA
+router = "github.com/acme/router@^1.4.0"
+pinned = "github.com/acme/router@a81f2c9e44b1d9c0f7e6a5b4c3d2e1f098765432"
+
+# Local filesystem path (relative to the manifest directory)
+shared = "../shared"
+
+# Inline table with features, optional flag, or workspace catalog inheritance
+"up.ml" = { version = "^0.1.0", default-features = false, features = ["blas"] }
+http = { workspace = true }`
+            },
+            {
+                id: "inspect-manifest-cli",
+                heading: "Verifying Parsed Manifests via CLI",
+                body: "Use `upkg list` (or `upkg list --json`) to inspect exactly how `upkg` parsed your manifest sections before running a resolution.",
+                codeTitle: "shell",
+                codeLang: "bash",
+                code: `upkg list`,
+                output: {
+                    label: "Verified CLI output",
+                    meta: "exit 0",
+                    text: `myapp@0.1.0
+[dependencies]
+  uplift = "github.com/KennethanCeyer/uplift@^0.2.0"
+  up.orm = "github.com/KennethanCeyer/up.orm@^0.1.0"`
+                }
+            },
+            {
+                id: "manifest-pitfalls",
+                heading: "Common Pitfalls and Best Practices",
+                callouts: [
+                    {
+                        tone: "warning",
+                        title: "Quote dotted package names in TOML",
+                        body: "In TOML, writing `up.orm = \"^0.1.0\"` without quotes defines a nested table `[dependencies.up]` with key `orm`. Always quote dotted names: `\"up.orm\" = \"^0.1.0\"`."
+                    },
+                    {
+                        tone: "tip",
+                        title: "Include description and license before publishing",
+                        body: "`upkg publish --dry-run --strict` validates that `[package].description`, `[package].license`, `README.md`, and `LICENSE` all exist. Set them early so packages are release-ready."
+                    }
+                ]
+            }
+        ],
+        related: [
+            { slug: "toolchain-pinning", title: "Toolchain Pinning" },
+            { slug: "dependency-sources", title: "Git, Path, Features & Optional Dependencies" },
+            { slug: "workspaces", title: "Workspaces & Monorepos" }
+        ]
+    },
+    {
+        slug: "toolchain-pinning",
+        group: "Getting Started",
+        title: "Toolchain Pinning ([toolchain] & up pin)",
+        subtitle: "Lock the up compiler version per repository without churning up.lock",
+        description: "Pin exact up compiler releases in upkg.toml using up pin --toml so local machines, Docker builds, and CI pipelines compile with identical semantics.",
+        editUrl: "https://github.com/KennethanCeyer/upkg/edit/main/src/data/docs-getting-started.upx",
+        sections: [
+            {
+                id: "why-pin-toolchain",
+                heading: "Why Toolchain Pinning Matters",
+                paragraphs: [
+                    "Locking package dependencies solves only half of build reproducibility. If one developer compiles with `up 0.3.9` and CI compiles with `up 0.4.2`, standard library behavior, optimizer flags, or diagnostics can diverge silently.",
+                    "The `[toolchain]` section in `upkg.toml` records the exact `up` release expected by the repository. Crucially, `upkg` intentionally excludes `[toolchain]` from `manifest_hash` inside `up.lock`: upgrading your compiler patch version via `up pin --toml 0.4.2` preserves existing lockfile hashes and never forces an unnecessary dependency re-resolution."
+                ]
+            },
+            {
+                id: "using-up-pin",
+                heading: "Pinning and Upgrading with up pin",
+                body: "Run `up pin --toml <version>` inside any project directory. It creates or updates the `[toolchain]` table in place while preserving your comments and dependency ordering.",
+                codeTitle: "shell",
+                codeLang: "bash",
+                code: `up pin --toml 0.4.2
+cat upkg.toml`,
+                output: {
+                    label: "Verified CLI output",
+                    meta: "exit 0",
+                    text: `pinned up 0.4.2 -> /workspace/myapp/upkg.toml
+
+[package]
+name = "myapp"
+version = "0.1.0"
+
+[dependencies]
+
+[toolchain]
+up = "0.4.2"`
+                }
+            },
+            {
+                id: "ci-integration",
+                heading: "Enforcing Pinned Toolchains in CI",
+                body: "Extract the pinned version directly from `upkg.toml` in GitHub Actions or Dockerfiles so bumping `[toolchain].up` in a pull request automatically updates the CI compiler in the same commit.",
+                codeTitle: ".github/workflows/ci.yml",
+                codeLang: "yaml",
+                code: `- name: Read pinned up version
+  id: toolchain
+  run: |
+    UP_VER=$(awk -F'"' '/^up *=/{print $2; exit}' upkg.toml)
+    echo "version=\${UP_VER:-0.4.2}" >> "$GITHUB_OUTPUT"
+
+- name: Install pinned up compiler
+  run: |
+    curl -fsSL "https://github.com/KennethanCeyer/up/releases/download/v\${{ steps.toolchain.outputs.version }}/up-linux-x86_64" -o /usr/local/bin/up
+    chmod +x /usr/local/bin/up
+    up --version`
+            },
+            {
+                id: "toolchain-pitfalls",
+                heading: "Workspaces and Common Pitfalls",
+                callouts: [
+                    {
+                        tone: "tip",
+                        title: "Pin once at the workspace root",
+                        body: "In a monorepo, define `[toolchain] up = \"0.4.2\"` in the root `upkg.toml` so every workspace member compiles under a single unified compiler version."
+                    },
+                    {
+                        tone: "note",
+                        title: "Preserved across upkg add and remove",
+                        body: "Both `up pkg add/remove` and `upkg add/remove` preserve `[toolchain]` verbatim during manifest rewrites, and `upkg check` will not raise `EFROZEN` when only `[toolchain]` changes."
+                    }
+                ]
+            }
+        ],
+        related: [
+            { slug: "manifest", title: "upkg.toml Manifest Guide" },
+            { slug: "installation", title: "Installation & up pkg Integration" },
+            { slug: "workspaces", title: "Workspaces & Monorepos" }
+        ]
+    }
+]

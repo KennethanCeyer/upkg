@@ -1,0 +1,228 @@
+export const REFERENCE_CHAPTERS = [
+    {
+        slug: "cli-reference",
+        group: "Reference & Guides",
+        title: "CLI Command Reference",
+        subtitle: "Every upkg and up pkg subcommand, flag, JSON mode, and exit code",
+        description: "Complete command-line reference for upkg 0.3.0 and up pkg (up v0.4.2), covering manifest commands, resolution flags, graph diagnostics, security auditing, publishing, mirrors, and cache operations.",
+        editUrl: "https://github.com/KennethanCeyer/upkg/edit/main/src/data/docs-reference.upx",
+        sections: [
+            {
+                id: "manifest-commands",
+                heading: "Project and Manifest Commands",
+                table: {
+                    headers: ["Command", "Key Options", "Description"],
+                    rows: [
+                        ["upkg init [name]", "`--workspace`, `--force`", "Create a starter `upkg.toml` (or monorepo root manifest with `--workspace`)."],
+                        ["upkg search [query]", "`--json`, `--registry <url>`", "Search the indexed sparse catalog at `upkg.uplang.dev/index.json`."],
+                        ["upkg add <name|spec> [spec]", "`--dev`, `--optional`, `--peer`, `--build`, `--no-install`", "Add a registry, Git, workspace, or path dependency to `upkg.toml` and update `up.lock`."],
+                        ["upkg remove <name>", "`--no-install` (alias: `rm`)", "Remove a dependency from `upkg.toml` and re-solve `up.lock`."],
+                        ["upkg list", "`--json`", "Print parsed direct dependencies grouped by manifest section."]
+                    ]
+                }
+            },
+            {
+                id: "resolution-commands",
+                heading: "Resolution, Locking, and Update Commands",
+                table: {
+                    headers: ["Command", "Key Options", "Description"],
+                    rows: [
+                        ["upkg install", "`--update`, `--frozen`, `--locked`, `--offline`, `--prod`, `--mvs`, `--single-version`, `--features <f>`, `--strict-peers`, `--prerelease`, `--dry-run`, `--profile`, `--json`", "Resolve transitive dependencies and materialize packages into `$UP_PKG_DIR` and `up.lock` (v3)."],
+                        ["upkg lock", "`--check`, `--upgrade`, `--upgrade-package <p>`, `--dry-run`, `--offline`, `--mvs`", "Generate, verify (`--check`), or selectively upgrade `up.lock`."],
+                        ["upkg sync", "`--frozen`, `--locked`, `--offline`, `--prod`", "Strictly synchronize checkouts against `up.lock` and verify SHA-256 integrity."],
+                        ["upkg update [pkg...]", "`--patch`, `--minor`, `--major`, `--latest`, `--precise <v>`, `--dry-run`, `--save`, `--mvs`, `--json`", "Selectively or globally update locked versions while freezing unrelated packages."],
+                        ["upkg outdated", "`--all`, `--json`", "Report Current, Wanted, Latest, and upgrade severity across dependencies."],
+                        ["upkg check", "`--no-integrity`", "Verify `up.lock` against `upkg.toml` and on-disk SHA-256 digests completely offline."]
+                    ]
+                }
+            },
+            {
+                id: "inspection-ops-commands",
+                heading: "Inspection, Security, Publishing, and Store Commands",
+                table: {
+                    headers: ["Command", "Key Options", "Description"],
+                    rows: [
+                        ["upkg tree", "`--depth <n>`, `--duplicates`, `--json` (alias: `ls`)", "Render the resolved dependency tree or isolate multi-version groups."],
+                        ["upkg why <pkg>", "`--json` (alias: `explain`)", "Trace every dependency path from the root project to `<pkg>`."],
+                        ["upkg audit", "`--strict`, `--allow-license <l>`, `--deny-license <l>`, `--json`", "Verify SHA-256/SHA-512 checksums, advisories, yanked/deprecated flags, and SPDX license policy."],
+                        ["upkg publish", "`--dry-run`, `--strict`, `--json`", "Validate manifest metadata, entry file, README, LICENSE, `.upkgignore`, archive size, and checksums."],
+                        ["upkg tidy", "`--cache-dir <dir>`", "Remove orphaned nodes from `up.lock` and prune unreferenced CAS objects."],
+                        ["upkg mirror <export|verify> <dir>", "`--json`", "Export a self-contained air-gapped offline mirror or verify archive checksums."],
+                        ["upkg cache <action>", "`dir`, `ls`, `verify [--quarantine]`, `quarantine`, `prune`, `clean`", "Inspect, verify, quarantine, or garbage-collect `$UP_PKG_DIR`."]
+                    ]
+                }
+            },
+            {
+                id: "global-flags-exit-codes",
+                heading: "Global Options and Exit Codes",
+                body: "Every subcommand accepts `--cwd <dir>`, `--cache-dir <dir>`, and `--registry <url>` for deterministic scripting.",
+                codeTitle: "shell",
+                codeLang: "bash",
+                code: `upkg --version
+upkg install --cwd ./services/api --cache-dir /tmp/ci-cache --frozen --json`,
+                output: {
+                    label: "Verified exit codes",
+                    headers: ["Exit Code", "Error Code", "Meaning"],
+                    rows: [
+                        ["0", "OK", "Command succeeded with all requested checks passing."],
+                        ["1", "ECONFLICT", "No compatible version set exists under active constraints or `--single-version`."],
+                        ["1", "EFROZEN", "`up.lock` is missing or `upkg.toml` drifted from `manifest_hash` under `--frozen`."],
+                        ["1", "EINTEGRITY", "On-disk package tree hash mismatches `up.lock` SHA-256 or SHA-512 digest."],
+                        ["1", "ENOLOCK", "Inspection command (`tree`, `why`, `audit`, `outdated`) run before `upkg install`."],
+                        ["1", "EPEER", "Missing or incompatible `[peer]` dependency when `--strict-peers` is enabled."]
+                    ]
+                }
+            }
+        ],
+        related: [
+            { slug: "quick-start", title: "Quick Start" },
+            { slug: "installation", title: "Installation & up pkg Integration" },
+            { slug: "troubleshooting", title: "Troubleshooting" }
+        ]
+    },
+    {
+        slug: "comparison",
+        group: "Reference & Guides",
+        title: "Comparison: Cargo vs npm vs uv vs pnpm vs upkg",
+        subtitle: "Architecture trade-offs, cross-ecosystem feature matrix, and verified GCP n2-standard-8 benchmarks",
+        description: "Compare upkg directly against Cargo, uv, pnpm, bun, go mod, and npm across resolution semantics, multi-version isolation, disk deduplication, and real hardware latency.",
+        editUrl: "https://github.com/KennethanCeyer/upkg/edit/main/src/data/docs-reference.upx",
+        sections: [
+            {
+                id: "feature-matrix",
+                heading: "Cross-Ecosystem Feature Matrix",
+                body: "`upkg` combines the zero-database sparse distribution model of `go.mod` with the deterministic lockfile and hardlink CAS ergonomics of `Cargo`, `uv`, and `pnpm`.",
+                table: {
+                    headers: ["Capability", "upkg (v3)", "Cargo", "uv", "pnpm", "go mod", "npm"],
+                    rows: [
+                        ["Lockfile", "`up.lock` (v3)", "`Cargo.lock`", "`uv.lock`", "`pnpm-lock.yaml`", "`go.mod` + `go.sum`", "`package-lock.json`"],
+                        ["Integrity digest", "SHA-256 + SHA-512", "SHA-256", "SHA-256", "SHA-512 SRI", "SHA-256 (`h1:`)", "SHA-512 SRI"],
+                        ["Resolution modes", "Highest + `--mvs` + `--single-version` (PubGrub)", "Highest", "Highest (PubGrub) + `--resolution lowest`", "Highest", "MVS only", "Highest"],
+                        ["Nested multi-version", "Yes (isolated per parent edge)", "Yes (per major)", "No (single venv)", "Yes (`.pnpm`)", "Yes (major path)", "Yes (nested)"],
+                        ["Workspaces & catalogs", "`[workspace]` + `[workspace.dependencies]`", "`[workspace]` + `[workspace.dependencies]`", "`[tool.uv.workspace]`", "`pnpm-workspace.yaml` + catalogs", "`go.work`", "`workspaces`"],
+                        ["Built-in audit & license policy", "`upkg audit --allow/deny-license`", "External (`cargo-audit` / `cargo-deny`)", "External (`pip-audit`)", "`pnpm audit`", "`govulncheck`", "`npm audit`"],
+                        ["Registry hosting", "Static JSON + GitHub (no publish tokens)", "crates.io sparse index", "PyPI / PEP 503", "npm registry", "Git + proxy", "npm registry"]
+                    ]
+                }
+            },
+            {
+                id: "n2-benchmark-results",
+                heading: "Verified GCP n2-standard-8 Benchmark Results",
+                paragraphs: [
+                    "All 7 package managers were benchmarked head-to-head on an isolated ephemeral GCP `n2-standard-8` VM (Intel Ice Lake, 8 vCPU, 31.3 GB RAM, Ubuntu 24.04.5 LTS, [Run #50183536057](https://github.com/KennethanCeyer/up/actions/runs/50183536057)) against identical 60-package (4-tier, 170-edge) and 150-package (5-tier, 395-edge) diamond graphs over a zero-latency local registry (`warmup=1 + median of 5 runs`). Explore full interactive charts on the [Benchmarks page](/benchmarks)."
+                ],
+                output: {
+                    label: "Official n2-standard-8 median latency (#50183536057)",
+                    meta: "8/8 #1 overall",
+                    headers: ["Workload", "upkg (-O3)", "bun 1.4.5", "go mod 1.22", "uv 0.13", "cargo 1.100", "pnpm 12.29", "npm 11.21"],
+                    rows: [
+                        ["60-Pkg Warm Install", "2.70 ms (#1)", "6.28 ms", "9.64 ms", "21.97 ms", "41.89 ms", "38.74 ms", "408.2 ms"],
+                        ["60-Pkg Frozen Verify", "3.29 ms (#1)", "3.88 ms", "11.54 ms", "10.61 ms", "42.73 ms", "23.62 ms", "417.6 ms"],
+                        ["60-Pkg Cold Install", "16.26 ms (#1)", "16.67 ms", "25.92 ms", "95.84 ms", "76.43 ms", "78.81 ms", "761.5 ms"],
+                        ["60-Pkg Selective Update", "3.76 ms (#1)", "5.56 ms", "8.92 ms", "58.14 ms", "33.18 ms", "77.96 ms", "391.0 ms"],
+                        ["150-Pkg Warm Install", "3.89 ms (#1)", "11.62 ms", "15.88 ms", "36.12 ms", "52.09 ms", "49.42 ms", "520.8 ms"],
+                        ["150-Pkg Frozen Verify", "5.28 ms (#1)", "5.29 ms", "17.74 ms", "12.63 ms", "56.91 ms", "26.54 ms", "524.1 ms"],
+                        ["150-Pkg Cold Install", "32.48 ms (#1)", "35.01 ms", "54.60 ms", "150.2 ms", "108.9 ms", "120.4 ms", "1274.2 ms"],
+                        ["Peak RSS (60-Pkg Cold)", "5.58 MiB (#1)", "15.68 MiB", "15.10 MiB", "40.82 MiB", "30.71 MiB", "158.9 MiB", "147.8 MiB"]
+                    ]
+                }
+            },
+            {
+                id: "migration-cheatsheet",
+                heading: "Command Translation Cheat Sheet",
+                table: {
+                    headers: ["Task", "upkg / up pkg", "Cargo", "uv", "pnpm"],
+                    rows: [
+                        ["Install from lockfile (CI)", "`upkg sync --frozen`", "`cargo fetch --locked`", "`uv sync --frozen`", "`pnpm i --frozen-lockfile`"],
+                        ["Add a dev dependency", "`upkg add --dev <p>`", "`cargo add --dev <p>`", "`uv add --dev <p>`", "`pnpm add -D <p>`"],
+                        ["Update one package", "`upkg update <p> --minor`", "`cargo update -p <p>`", "`uv lock --upgrade-package <p>`", "`pnpm up <p>`"],
+                        ["Explain transitive edge", "`upkg why <p>`", "`cargo tree -i <p>`", "`uv tree --invert <p>`", "`pnpm why <p>`"],
+                        ["Audit & license gate", "`upkg audit --strict --deny-license GPL-3.0`", "`cargo audit && cargo deny`", "`pip-audit`", "`pnpm audit`"]
+                    ]
+                }
+            }
+        ],
+        related: [
+            { slug: "resolution-algorithm", title: "Dependency Resolution Algorithm" },
+            { slug: "cache-store", title: "Content-Addressable Cache ($UP_PKG_DIR)" },
+            { slug: "cli-reference", title: "CLI Command Reference" }
+        ]
+    },
+    {
+        slug: "troubleshooting",
+        group: "Reference & Guides",
+        title: "Troubleshooting",
+        subtitle: "Fast diagnosis and recovery for ECONFLICT, EINTEGRITY, EFROZEN, cache corruption, and offline CI",
+        description: "Resolve real-world upkg errors step by step: reading PubGrub conflict chains, recovering quarantined caches, fixing frozen lockfile drift, and debugging workspace or peer errors.",
+        editUrl: "https://github.com/KennethanCeyer/upkg/edit/main/src/data/docs-reference.upx",
+        sections: [
+            {
+                id: "error-econflict",
+                heading: "Diagnosing ECONFLICT (Version Conflicts)",
+                paragraphs: [
+                    "When `--single-version` (or `[resolution] single_version = true`) cannot find one version satisfying every constraint, `upkg` prints the exact causal derivation chain naming each parent edge and available candidate versions."
+                ],
+                steps: [
+                    { title: "Read the derivation leaves", text: "Locate the two conflicting bounds (for example `^2.0.0` vs `^1.2.0`) and which parent packages introduced each edge." },
+                    { title: "Check whether a newer parent release resolves it", text: "Run `upkg outdated --all` to see if the lagging parent already ships a release compatible with the newer major." },
+                    { title: "Allow nested isolation or apply a scoped override", text: "If both major versions are safe to coexist, omit `--single-version` so default multi-version isolation isolates each parent edge. Otherwise add a targeted `[overrides]` entry in `upkg.toml`." }
+                ]
+            },
+            {
+                id: "error-eintegrity",
+                heading: "Recovering from EINTEGRITY (Tampered or Corrupted Cache)",
+                paragraphs: [
+                    "`EINTEGRITY` means the files on disk no longer match the SHA-256 or SHA-512 hash recorded in `up.lock`. Common causes include editing files directly inside `~/.up/pkg`, an interrupted external copy, or an upstream force-pushed Git tag."
+                ],
+                codeTitle: "shell",
+                codeLang: "bash",
+                code: `# 1. Quarantine corrupted objects in $UP_PKG_DIR for forensic review
+upkg cache verify --quarantine
+
+# 2. Re-fetch clean verified checkouts against up.lock
+upkg sync --frozen
+
+# 3. Confirm offline integrity is 100% clean
+upkg check`,
+                output: {
+                    label: "Expected recovery output",
+                    meta: "exit 0",
+                    text: `Synced 3 package(s)
+up.lock verified offline (3 package(s), SHA-256 integrity ok)`
+                }
+            },
+            {
+                id: "error-efrozen",
+                heading: "Fixing EFROZEN in CI Pipelines",
+                paragraphs: [
+                    "`error [EFROZEN]: upkg.toml changed since up.lock was generated (--frozen)` appears when someone edits a dependency in `upkg.toml` (or any workspace member's `upkg.toml`) without regenerating `up.lock`."
+                ],
+                codeTitle: "shell",
+                codeLang: "bash",
+                code: `# Regenerate up.lock locally and verify zero diff before pushing
+upkg lock
+upkg lock --check
+git add upkg.toml up.lock`
+            },
+            {
+                id: "common-edge-cases",
+                heading: "Quick Diagnostic Table for Common Issues",
+                table: {
+                    headers: ["Symptom", "Root Cause", "Fix"],
+                    rows: [
+                        ["Dotted package key ignored in TOML", "Unquoted `up.orm = \"^0.1.0\"` parsed as nested table `[dependencies.up]`", "Quote the key: `\"up.orm\" = \"^0.1.0\"`."],
+                        ["Pre-release tag not picked by `^1.0.0`", "SemVer 2.0 blocks pre-releases without opt-in", "Specify `>=1.5.0-rc.1 <2.0.0` or pass `--prerelease`."],
+                        ["`PEER_MISSING` fails CI", "Root app lacks a `[peer]` contract under `--strict-peers`", "Run `upkg add <peer-pkg>` at the root manifest."],
+                        ["Air-gapped runner cannot reach GitHub", "Outbound network disabled in CI", "Export once with `upkg mirror export ./mirror` and set `UPKG_REGISTRY_URL=file://...`."],
+                        ["Stale lockfile after hard process kill", "Interrupted writer left a dead PID lockfile", "Automatic stale-lock recovery clears dead PIDs; run `upkg cache verify` if unsure."]
+                    ]
+                }
+            }
+        ],
+        related: [
+            { slug: "security-integrity", title: "Security, Checksums & Integrity Verification" },
+            { slug: "resolution-algorithm", title: "Dependency Resolution Algorithm" },
+            { slug: "cache-store", title: "Content-Addressable Cache ($UP_PKG_DIR)" }
+        ]
+    }
+]

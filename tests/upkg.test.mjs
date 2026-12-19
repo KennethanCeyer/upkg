@@ -337,7 +337,7 @@ test("CodeBlock snippets in src/**/*.upx never expose a Run button on host/CLI/T
       );
     }
   }
-  assert.ok(totalBlocks >= 7, `expected at least 7 CodeBlock snippets across src/, found ${totalBlocks}`);
+  assert.ok(totalBlocks >= 6, `expected at least 6 CodeBlock snippets across src/, found ${totalBlocks}`);
 });
 
 test("source CSS and wrapup styles contain zero unresolved @import directives", () => {

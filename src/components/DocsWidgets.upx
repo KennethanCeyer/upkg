@@ -1,0 +1,697 @@
+import { useMemo, useState } from 'react'
+import { Callout, CodeBlock, CopyButton, TermrecPlayer, renderInline } from 'wrapup'
+import { mountTermrecPlayer } from '@kennethanceyer/termrec-player'
+
+const CANDIDATE_VERSIONS = [
+    "0.2.0",
+    "0.2.4",
+    "0.3.0",
+    "1.0.0",
+    "1.2.0",
+    "1.2.5",
+    "1.4.2",
+    "1.5.0-rc.1",
+    "2.0.0",
+    "2.1.0"
+]
+
+const SEMVER_PRESETS = [
+    { label: "^1.2.0", range: "^1.2.0", note: "Compatible minor/patch updates below 2.0.0" },
+    { label: "^0.2.0", range: "^0.2.0", note: "Strict pre-1.0 caret locks minor 0.2.x" },
+    { label: "~1.2.0", range: "~1.2.0", note: "Patch-only updates within 1.2.x" },
+    { label: ">=1.0.0 <2.0.0", range: ">=1.0.0 <2.0.0", note: "Compound AND comparator range" },
+    { label: "^1.2.0 || ^2.0.0", range: "^1.2.0 || ^2.0.0", note: "Disjunctive OR across major versions" },
+    { label: ">=1.5.0-rc.1 <2.0.0", range: ">=1.5.0-rc.1 <2.0.0", note: "Pre-release opt-in on matching tuple" }
+]
+
+func parseSemver(raw) {
+    const clean = String(raw || "").trim().replace(/^v/, "").split("+")[0]
+    const dashIdx = clean.indexOf("-")
+    const core = dashIdx >= 0 ? clean.slice(0, dashIdx) : clean
+    const pre = dashIdx >= 0 ? clean.slice(dashIdx + 1) : ""
+    const parts = core.split(".")
+    if parts.length !== 3 { return null }
+    const major = Number(parts[0])
+    const minor = Number(parts[1])
+    const patch = Number(parts[2])
+    if isNaN(major) || isNaN(minor) || isNaN(patch) { return null }
+    return {
+        raw: clean,
+        major: major,
+        minor: minor,
+        patch: patch,
+        pre: pre ? pre.split(".") : []
+    }
+}
+
+func compareSemver(a, b) {
+    if a.major !== b.major { return a.major - b.major }
+    if a.minor !== b.minor { return a.minor - b.minor }
+    if a.patch !== b.patch { return a.patch - b.patch }
+    if a.pre.length === 0 && b.pre.length === 0 { return 0 }
+    if a.pre.length === 0 { return 1 }
+    if b.pre.length === 0 { return -1 }
+    const len = a.pre.length > b.pre.length ? a.pre.length : b.pre.length
+    for (let i = 0; i < len; i = i + 1) {
+        if i >= a.pre.length { return -1 }
+        if i >= b.pre.length { return 1 }
+        const pa = a.pre[i]
+        const pb = b.pre[i]
+        const na = /^\d+$/.test(pa)
+        const nb = /^\d+$/.test(pb)
+        if na && nb {
+            const diff = Number(pa) - Number(pb)
+            if diff !== 0 { return diff }
+        } else if na {
+            return -1
+        } else if nb {
+            return 1
+        } else if pa !== pb {
+            return pa < pb ? -1 : 1
+        }
+    }
+    return 0
+}
+
+func sameTuple(a, b) {
+    return a.major === b.major && a.minor === b.minor && a.patch === b.patch
+}
+
+func parseClause(tok) {
+    const t = String(tok || "").trim()
+    if t === "" || t === "*" || t === "x" || t === "X" {
+        return { ok: true, label: "any stable", match: (v) => v.pre.length === 0, preTuples: [] }
+    }
+    if /^[0-9]+\.(x|X|\*)(\.(x|X|\*))?$/.test(t) {
+        const maj = Number(t.split(".")[0])
+        return {
+            ok: true,
+            label: ">=" + maj + ".0.0 <" + (maj + 1) + ".0.0",
+            match: (v) => v.pre.length === 0 && v.major === maj,
+            preTuples: []
+        }
+    }
+    if /^[0-9]+\.[0-9]+\.(x|X|\*)$/.test(t) {
+        const segs = t.split(".")
+        const maj = Number(segs[0])
+        const min = Number(segs[1])
+        return {
+            ok: true,
+            label: ">=" + maj + "." + min + ".0 <" + maj + "." + (min + 1) + ".0",
+            match: (v) => v.pre.length === 0 && v.major === maj && v.minor === min,
+            preTuples: []
+        }
+    }
+    if t.startsWith("^") {
+        const base = parseSemver(t.slice(1))
+        if !base { return { ok: false, error: "Invalid caret version: " + t } }
+        let upper = { major: base.major + 1, minor: 0, patch: 0, pre: [] }
+        if base.major === 0 && base.minor > 0 {
+            upper = { major: 0, minor: base.minor + 1, patch: 0, pre: [] }
+        } else if base.major === 0 && base.minor === 0 {
+            upper = { major: 0, minor: 0, patch: base.patch + 1, pre: [] }
+        }
+        return {
+            ok: true,
+            label: ">=" + base.raw + " <" + upper.major + "." + upper.minor + "." + upper.patch,
+            match: (v) => compareSemver(v, base) >= 0 && compareSemver(v, upper) < 0,
+            preTuples: base.pre.length > 0 ? [base] : []
+        }
+    }
+    if t.startsWith("~") {
+        const base = parseSemver(t.slice(1))
+        if !base { return { ok: false, error: "Invalid tilde version: " + t } }
+        const upper = { major: base.major, minor: base.minor + 1, patch: 0, pre: [] }
+        return {
+            ok: true,
+            label: ">=" + base.raw + " <" + upper.major + "." + upper.minor + ".0",
+            match: (v) => compareSemver(v, base) >= 0 && compareSemver(v, upper) < 0,
+            preTuples: base.pre.length > 0 ? [base] : []
+        }
+    }
+    let op = "="
+    let rest = t
+    if t.startsWith(">=") || t.startsWith("<=") {
+        op = t.slice(0, 2)
+        rest = t.slice(2).trim()
+    } else if t.startsWith(">") || t.startsWith("<") || t.startsWith("=") {
+        op = t.slice(0, 1)
+        rest = t.slice(1).trim()
+    }
+    const base = parseSemver(rest)
+    if !base { return { ok: false, error: "Invalid comparator: " + t } }
+    return {
+        ok: true,
+        label: op + base.raw,
+        match: (v) => {
+            const cmp = compareSemver(v, base)
+            if op === ">=" { return cmp >= 0 }
+            if op === "<=" { return cmp <= 0 }
+            if op === ">" { return cmp > 0 }
+            if op === "<" { return cmp < 0 }
+            return cmp === 0
+        },
+        preTuples: base.pre.length > 0 ? [base] : []
+    }
+}
+
+func evaluateRange(rangeExpr) {
+    const raw = String(rangeExpr || "").trim()
+    if raw === "" { return { ok: false, error: "Enter a SemVer 2.0 range such as ^1.2.0 or >=1.0.0 <2.0.0." } }
+    const branches = raw.split("||").map((s) => s.trim()).filter((s) => s.length > 0)
+    if branches.length === 0 { return { ok: false, error: "Empty range expression." } }
+
+    const parsedBranches = []
+    for (let i = 0; i < branches.length; i = i + 1) {
+        const b = branches[i]
+        const hyphenParts = b.split(" - ")
+        if hyphenParts.length === 2 {
+            const lo = parseClause(">=" + hyphenParts[0].trim())
+            const hi = parseClause("<=" + hyphenParts[1].trim())
+            if !lo.ok { return lo }
+            if !hi.ok { return hi }
+            parsedBranches.push({ clauses: [lo, hi], label: lo.label + " " + hi.label })
+            continue
+        }
+        const tokens = b.replace(/,/g, " ").split(/\s+/).filter((x) => x.length > 0)
+        const clauses = []
+        for (let j = 0; j < tokens.length; j = j + 1) {
+            const c = parseClause(tokens[j])
+            if !c.ok { return c }
+            clauses.push(c)
+        }
+        parsedBranches.push({
+            clauses: clauses,
+            label: clauses.map((c) => c.label).join(" ")
+        })
+    }
+
+    const rows = []
+    const matched = []
+    for (let i = 0; i < CANDIDATE_VERSIONS.length; i = i + 1) {
+        const vStr = CANDIDATE_VERSIONS[i]
+        const v = parseSemver(vStr)
+        let hit = false
+        let reason = "Outside comparator bounds"
+        for (let bIdx = 0; bIdx < parsedBranches.length; bIdx = bIdx + 1) {
+            const br = parsedBranches[bIdx]
+            let allMatch = true
+            let preAllowed = v.pre.length === 0
+            for (let cIdx = 0; cIdx < br.clauses.length; cIdx = cIdx + 1) {
+                const cl = br.clauses[cIdx]
+                if !cl.match(v) {
+                    allMatch = false
+                    break
+                }
+                if !preAllowed {
+                    for (let pIdx = 0; pIdx < cl.preTuples.length; pIdx = pIdx + 1) {
+                        if sameTuple(cl.preTuples[pIdx], v) {
+                            preAllowed = true
+                            break
+                        }
+                    }
+                }
+            }
+            if allMatch && !preAllowed {
+                reason = "Pre-release requires explicit opt-in on tuple"
+            } else if allMatch && preAllowed {
+                hit = true
+                reason = "Matches " + br.label
+                break
+            }
+        }
+        rows.push({ version: vStr, parsed: v, match: hit, reason: reason })
+        if hit { matched.push(vStr) }
+    }
+
+    const highest = matched.length > 0 ? matched[matched.length - 1] : null
+    const mvs = matched.length > 0 ? matched[0] : null
+    return {
+        ok: true,
+        normalized: parsedBranches.map((b) => b.label).join(" || "),
+        rows: rows,
+        matched: matched,
+        highest: highest,
+        mvs: mvs
+    }
+}
+
+export func SemverRangeSimulator() {
+    const [expr, setExpr] = useState("^1.2.0")
+    const [strategy, setStrategy] = useState("highest")
+
+    const result = useMemo(() => evaluateRange(expr), [expr])
+    const selected = result.ok ? (strategy === "mvs" ? result.mvs : result.highest) : null
+
+    return <div className="upkg-sim-card" role="region" aria-label="Interactive SemVer 2.0 range evaluator">
+        <div className="upkg-sim-header">
+            <div className="upkg-sim-title-row">
+                <i className="ri-terminal-box-line" aria-hidden="true" />
+                <span className="upkg-sim-title">Live SemVer 2.0 Range Evaluator</span>
+            </div>
+            <div className="upkg-sim-seg" role="group" aria-label="Resolution strategy">
+                <button
+                    type="button"
+                    className={strategy === "highest" ? "upkg-sim-seg-btn is-active" : "upkg-sim-seg-btn"}
+                    onClick={() => setStrategy("highest")}
+                >Highest (default)</button>
+                <button
+                    type="button"
+                    className={strategy === "mvs" ? "upkg-sim-seg-btn is-active" : "upkg-sim-seg-btn"}
+                    onClick={() => setStrategy("mvs")}
+                >MVS (--mvs)</button>
+            </div>
+        </div>
+
+        <div className="upkg-sim-controls">
+            <label className="upkg-sim-label" htmlFor="upkg-semver-input">Version constraint</label>
+            <input
+                id="upkg-semver-input"
+                type="text"
+                className="upkg-sim-input"
+                value={expr}
+                onChange={(e) => setExpr(e.target.value)}
+                placeholder="^1.2.0"
+                spellCheck={false}
+            />
+            <div className="upkg-sim-presets">
+                {SEMVER_PRESETS.map((p) => <button
+                    key={p.label}
+                    type="button"
+                    className={expr.trim() === p.range ? "upkg-sim-chip is-active" : "upkg-sim-chip"}
+                    onClick={() => setExpr(p.range)}
+                    title={p.note}
+                ><code>{p.label}</code></button>)}
+            </div>
+        </div>
+
+        {!result.ok && <div className="upkg-sim-error" role="alert">
+            <i className="ri-error-warning-line" aria-hidden="true" />
+            <span>{result.error}</span>
+        </div>}
+
+        {result.ok && <div className="upkg-sim-body">
+            <div className="upkg-sim-summary">
+                <div className="upkg-sim-stat">
+                    <span className="upkg-sim-stat-k">Effective Bounds</span>
+                    <code className="upkg-sim-stat-v">{result.normalized}</code>
+                </div>
+                <div className="upkg-sim-stat">
+                    <span className="upkg-sim-stat-k">Matches</span>
+                    <strong className="upkg-sim-stat-v tnum">{result.matched.length} / {CANDIDATE_VERSIONS.length}</strong>
+                </div>
+                <div className="upkg-sim-stat">
+                    <span className="upkg-sim-stat-k">{strategy === "mvs" ? "MVS Pick" : "Highest Pick"}</span>
+                    <code className="upkg-sim-stat-v">{selected ? ("v" + selected) : "none (ECONFLICT)"}</code>
+                </div>
+            </div>
+
+            <div className="upkg-sim-grid">
+                {result.rows.map((r) => {
+                    const isPicked = selected === r.version
+                    const cls = isPicked
+                        ? "upkg-sim-ver is-picked"
+                        : (r.match ? "upkg-sim-ver is-match" : "upkg-sim-ver is-miss")
+                    return <div key={r.version} className={cls} title={r.reason}>
+                        <span className="upkg-sim-ver-tag tnum">v{r.version}</span>
+                        <span className="upkg-sim-ver-state">
+                            {isPicked ? "Selected" : (r.match ? "Compatible" : "Skipped")}
+                        </span>
+                    </div>
+                })}
+            </div>
+        </div>}
+    </div>
+}
+
+const RESOLVER_SCENARIOS = [
+    {
+        id: "diamond-ok",
+        label: "Compatible Diamond",
+        manifest: `[dependencies]
+uplift = "^0.2.0"    # requires up.http@^1.2.0
+"up.orm" = "^0.1.0"  # requires up.http@^1.1.0`,
+        modes: {
+            isolated: {
+                ok: true,
+                stats: "3 unique | 0 isolated | 0 backtracks",
+                output: `Resolved 3 package(s) into up.lock (v3)
+myapp@0.1.0
+├── up.orm@0.1.2
+│   └── up.http@1.4.2
+└── uplift@0.2.4
+    └── up.http@1.4.2 (*)
+
+Intersection of ^1.2.0 and ^1.1.0 resolves to 1 shared node: up.http@1.4.2.`
+            },
+            single: {
+                ok: true,
+                stats: "3 unique | 0 isolated | 0 backtracks",
+                output: `Resolved 3 package(s) in strict single-version mode
+myapp@0.1.0
+├── up.orm@0.1.2
+│   └── up.http@1.4.2
+└── uplift@0.2.4
+    └── up.http@1.4.2 (*)
+
+Single-version invariant satisfied with zero conflicts.`
+            },
+            mvs: {
+                ok: true,
+                stats: "3 unique | 0 isolated | strategy=mvs",
+                output: `Resolved 3 package(s) with Minimum Version Selection (--mvs)
+myapp@0.1.0
+├── up.orm@0.1.0
+│   └── up.http@1.0.0
+└── uplift@0.2.0
+    └── up.http@1.0.0 (*)
+
+MVS selects the lowest version satisfying all active bounds (up.http@1.0.0).`
+            }
+        }
+    },
+    {
+        id: "diamond-conflict",
+        label: "Incompatible Major",
+        manifest: `[dependencies]
+uplift = "^0.2.0"       # requires up.http@^1.2.0
+"legacy-auth" = "^1.0.0" # requires up.http@^2.0.0`,
+        modes: {
+            isolated: {
+                ok: true,
+                stats: "4 unique | 1 multi-version group | 0 conflicts",
+                output: `Resolved 4 package(s) into up.lock (v3)
+conflict-app@0.1.0
+├── legacy-auth@1.0.0
+│   └── up.http@2.0.0 [isolated]
+└── uplift@0.2.4
+    └── up.http@1.4.2 [isolated]
+
+4 unique package(s), 1 multi-version group(s)
+Each parent edge receives its own isolated copy without shadowing.`
+            },
+            single: {
+                ok: false,
+                stats: "exit 1 | ECONFLICT | 2 candidates tried",
+                output: `error [ECONFLICT]: Dependency version conflict while resolving conflict-app@0.1.0:
+  Because conflict-app@0.1.0 requires uplift ^0.2.0, every matching version is incompatible:
+    - uplift@0.2.4 failed:
+      Because legacy-auth@1.0.0 depends on up.http ^2.0.0,
+      and because uplift@0.2.4 depends on up.http ^1.2.0,
+        no version of up.http satisfies '^2.0.0' and '^1.2.0' (available: 2.0.0, 1.4.2, 1.2.0, 1.0.0).
+Therefore, version solving failed for conflict-app@0.1.0.
+hint: align conflicting constraints in upkg.toml, update an outdated dependency, or pin in [overrides].`
+            },
+            mvs: {
+                ok: true,
+                stats: "4 unique | 1 multi-version group | strategy=mvs",
+                output: `Resolved 4 package(s) with MVS + nested multi-version isolation
+conflict-app@0.1.0
+├── legacy-auth@1.0.0
+│   └── up.http@2.0.0 [isolated]
+└── uplift@0.2.0
+    └── up.http@1.0.0 [isolated]
+
+4 unique package(s), 1 multi-version group(s).`
+            }
+        }
+    },
+    {
+        id: "backtrack",
+        label: "PubGrub Backtracking",
+        manifest: `[dependencies]
+api = "^1.0.0"   # 1.2.0 needs core@^2.0.0, 1.1.0 needs core@^1.2.0
+core = "^1.0.0"  # root locks core to 1.x`,
+        modes: {
+            isolated: {
+                ok: true,
+                stats: "3 unique | 1 multi-version group",
+                output: `Resolved 3 package(s) with nested isolation
+app@0.1.0
+├── api@1.2.0
+│   └── core@2.0.0 [isolated]
+└── core@1.4.2
+
+Root keeps core@1.4.2 while api@1.2.0 gets isolated core@2.0.0.`
+            },
+            single: {
+                ok: true,
+                stats: "2 unique | 0 isolated | 1 backtrack",
+                output: `PubGrub MRV Backtracking trace:
+  1. Try api@1.2.0 -> requires core@^2.0.0 (conflicts with root core@^1.0.0)
+  2. Backtrack api -> try api@1.1.0 -> requires core@^1.2.0 (compatible!)
+  3. Intersect root core@^1.0.0 with api@1.1.0 core@^1.2.0 -> core@1.4.2
+
+Resolved 2 package(s) into up.lock (v3):
+  + api@1.1.0
+  + core@1.4.2`
+            },
+            mvs: {
+                ok: true,
+                stats: "2 unique | 0 isolated | strategy=mvs",
+                output: `Resolved 2 package(s) with MVS (--mvs)
+app@0.1.0
+├── api@1.0.0
+│   └── core@1.0.0
+└── core@1.0.0 (*)
+
+Lowest compatible release api@1.0.0 shares core@1.0.0 directly.`
+            }
+        }
+    },
+    {
+        id: "yanked",
+        label: "Yanked & Pre-release",
+        manifest: `[dependencies]
+"up.http" = "^1.0.0"
+# Registry marks v1.4.2 as yanked and v1.5.0-rc.1 as pre-release`,
+        modes: {
+            isolated: {
+                ok: true,
+                stats: "1 unique | 1 yanked skipped | 1 pre-release skipped",
+                output: `Candidate evaluation for up.http@^1.0.0:
+  x v1.5.0-rc.1  skipped (pre-release requires opt-in)
+  x v1.4.2       skipped (marked yanked in sparse index)
+  + v1.2.0       selected (highest clean stable release)
+
+Resolved 1 package(s) into up.lock (v3):
+  + up.http@1.2.0`
+            },
+            single: {
+                ok: true,
+                stats: "1 unique | 1 yanked skipped | 1 pre-release skipped",
+                output: `Candidate evaluation for up.http@^1.0.0 (--single-version):
+  x v1.5.0-rc.1  skipped (pre-release requires opt-in)
+  x v1.4.2       skipped (marked yanked unless already locked or exact-pinned)
+  + v1.2.0       selected
+
+Resolved 1 package(s) into up.lock (v3):
+  + up.http@1.2.0`
+            },
+            mvs: {
+                ok: true,
+                stats: "1 unique | strategy=mvs",
+                output: `Candidate evaluation for up.http@^1.0.0 (--mvs):
+  + v1.0.0       selected (lowest non-yanked stable release)
+
+Resolved 1 package(s) into up.lock (v3):
+  + up.http@1.0.0`
+            }
+        }
+    }
+]
+
+export func ResolverGraphSimulator() {
+    const [scenarioId, setScenarioId] = useState("diamond-conflict")
+    const [mode, setMode] = useState("single")
+
+    let scenario = RESOLVER_SCENARIOS[0]
+    for (let i = 0; i < RESOLVER_SCENARIOS.length; i = i + 1) {
+        if RESOLVER_SCENARIOS[i].id === scenarioId {
+            scenario = RESOLVER_SCENARIOS[i]
+            break
+        }
+    }
+    const view = scenario.modes[mode] || scenario.modes.isolated
+
+    return <div className="upkg-sim-card" role="region" aria-label="Interactive dependency resolution simulator">
+        <div className="upkg-sim-header">
+            <div className="upkg-sim-title-row">
+                <i className="ri-git-branch-line" aria-hidden="true" />
+                <span className="upkg-sim-title">Interactive Dependency Resolution Simulator</span>
+            </div>
+            <div className="upkg-sim-seg" role="group" aria-label="Solver mode">
+                <button
+                    type="button"
+                    className={mode === "isolated" ? "upkg-sim-seg-btn is-active" : "upkg-sim-seg-btn"}
+                    onClick={() => setMode("isolated")}
+                >Default Isolation</button>
+                <button
+                    type="button"
+                    className={mode === "single" ? "upkg-sim-seg-btn is-active" : "upkg-sim-seg-btn"}
+                    onClick={() => setMode("single")}
+                >PubGrub (--single-version)</button>
+                <button
+                    type="button"
+                    className={mode === "mvs" ? "upkg-sim-seg-btn is-active" : "upkg-sim-seg-btn"}
+                    onClick={() => setMode("mvs")}
+                >MVS (--mvs)</button>
+            </div>
+        </div>
+
+        <div className="upkg-sim-controls">
+            <div className="upkg-sim-presets" role="tablist" aria-label="Resolution scenarios">
+                {RESOLVER_SCENARIOS.map((sc) => <button
+                    key={sc.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={sc.id === scenario.id}
+                    className={sc.id === scenario.id ? "upkg-sim-chip is-active" : "upkg-sim-chip"}
+                    onClick={() => setScenarioId(sc.id)}
+                >{sc.label}</button>)}
+            </div>
+        </div>
+
+        <div className="upkg-sim-split">
+            <div className="upkg-sim-pane">
+                <div className="upkg-sim-pane-head">
+                    <span>upkg.toml</span>
+                    <span className="upkg-sim-badge">Input</span>
+                </div>
+                <pre className="upkg-sim-pre"><code>{scenario.manifest}</code></pre>
+            </div>
+            <div className={view.ok ? "upkg-sim-pane" : "upkg-sim-pane is-error"}>
+                <div className="upkg-sim-pane-head">
+                    <span>{view.ok ? "Resolution Result" : "Causal Conflict Derivation"}</span>
+                    <span className="upkg-sim-badge tnum">{view.stats}</span>
+                </div>
+                <pre className="upkg-sim-pre"><code>{view.output}</code></pre>
+            </div>
+        </div>
+    </div>
+}
+
+func DocsOutputPanel({ output, navigate }) {
+    if !output { return null }
+    const isErr = output.status === "error"
+    const hasTable = Boolean(output.headers && output.rows)
+    const hasJson = output.json !== undefined
+    const text = hasJson
+        ? (typeof output.json === "string" ? output.json : JSON.stringify(output.json, null, 2))
+        : (output.text || "")
+    const label = output.label || (hasJson ? "JSON Result" : (hasTable ? "Result" : "Output"))
+    const iconCls = isErr
+        ? "ri-error-warning-line"
+        : (hasTable ? "ri-table-line" : "ri-terminal-line")
+
+    return <div className={isErr ? "docs-result is-error" : "docs-result"} role="region" aria-label={label}>
+        <div className="docs-result-bar">
+            <div className="docs-result-meta">
+                <i className={iconCls} aria-hidden="true" />
+                <span className="docs-result-label">{label}</span>
+                {output.meta && <span className="docs-result-tag tnum">{output.meta}</span>}
+            </div>
+            {text && <CopyButton
+                text={text}
+                className="code-action-btn"
+                showText={true}
+                label="Copy"
+                copiedLabel="Copied"
+            />}
+        </div>
+        {hasTable && <div className="docs-result-table-wrap">
+            <table className="docs-table docs-result-table">
+                <thead>
+                    <tr>
+                        {output.headers.map((h) => <th key={h}>{h}</th>)}
+                    </tr>
+                </thead>
+                <tbody>
+                    {output.rows.map((r, rIdx) => <tr key={rIdx}>
+                        {r.map((cell, cIdx) => <td key={cIdx}>
+                            {cIdx === 0 ? <code className="inline-code">{cell}</code> : renderInline(String(cell), navigate)}
+                        </td>)}
+                    </tr>)}
+                </tbody>
+            </table>
+        </div>}
+        {!hasTable && text && <pre className="docs-result-pre"><code>{text}</code></pre>}
+        {output.caption && <div className="docs-result-caption">{renderInline(output.caption, navigate)}</div>}
+    </div>
+}
+
+func DocsRelatedGrid({ items, navigate }) {
+    if !items || items.length === 0 { return null }
+    return <div className="docs-related" role="navigation" aria-label="Related Docs">
+        <div className="docs-related-grid">
+            {items.map((item) => <a
+                key={item.slug}
+                href={"/docs/" + item.slug}
+                className="docs-related-card"
+                onClick={(e) => {
+                    if navigate {
+                        e.preventDefault()
+                        navigate("/docs/" + item.slug)
+                    }
+                }}
+            >
+                {item.group && <span className="docs-related-card-eyebrow">{item.group}</span>}
+                <div className="docs-related-card-top">
+                    <span className="docs-related-card-title">{item.title}</span>
+                    <i className="ri-arrow-right-line" aria-hidden="true" />
+                </div>
+                {item.description && <p className="docs-related-card-desc">{item.description}</p>}
+            </a>)}
+        </div>
+    </div>
+}
+
+export func DocsWidget({ widgetId, section, navigate }) {
+    if widgetId === "semver-simulator" {
+        return <SemverRangeSimulator />
+    }
+    if widgetId === "resolver-simulator" {
+        return <ResolverGraphSimulator />
+    }
+    if widgetId === "related-docs" && section && section._relatedItems {
+        return <DocsRelatedGrid items={section._relatedItems} navigate={navigate} />
+    }
+    if widgetId === "enhanced-section" && section {
+        return <div className="docs-enhanced-slot">
+            {section._origWidget === "semver-simulator" && <SemverRangeSimulator />}
+            {section._origWidget === "resolver-simulator" && <ResolverGraphSimulator />}
+            {section._castDemo && <figure className="docs-demo">
+                <div className="docs-demo-frame is-cast">
+                    <TermrecPlayer
+                        cast={section._castDemo.cast}
+                        mountPlayer={mountTermrecPlayer}
+                        title={section._castDemo.title || section.heading}
+                        autoplay={section._castDemo.autoplay}
+                        loop={section._castDemo.loop}
+                    />
+                </div>
+                {section._castDemo.caption && <figcaption className="docs-demo-caption">
+                    {renderInline(section._castDemo.caption, navigate)}
+                </figcaption>}
+            </figure>}
+            {section._callouts && section._callouts.length > 0 && <div className="docs-callouts-stack">
+                {section._callouts.map((co, idx) => <Callout
+                    key={co.id || ("co-" + idx)}
+                    tone={co.tone || "info"}
+                    title={co.title}
+                    body={co.body}
+                    href={co.href}
+                    linkLabel={co.linkLabel}
+                    navigate={navigate}
+                />)}
+            </div>}
+            {section._codeWithOutput && <CodeBlock
+                title={section._codeWithOutput.title}
+                lang={section._codeWithOutput.lang || "bash"}
+                code={section._codeWithOutput.code}
+            />}
+            {section._output && <DocsOutputPanel output={section._output} navigate={navigate} />}
+        </div>
+    }
+    return null
+}

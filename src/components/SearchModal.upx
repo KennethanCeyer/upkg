@@ -1,19 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { PACKAGES } from '../data/catalog.upx'
+import { UPKG_DOC_CHAPTERS } from '../data/docs.upx'
 import { pkgHref } from '../utils/routes.upx'
 import { getPopularPackages, isOfficialPackage, scorePackageMatch } from '../utils/search.upx'
 
-const DOC_PAGES = [
-    {
-        id: "page-docs",
-        kind: "page",
-        icon: "ri-book-open-line",
-        title: "CLI & Sparse Index API",
-        crumb: "Docs",
-        excerpt: "up pkg init, add, search, install, /index.json, /p/<name>.json, and UPKG_REGISTRY_URL.",
-        searchText: "docs cli api sparse index json mirror registry upkg.toml up.lock",
-        path: "/docs"
-    },
+const CORE_PAGES = [
     {
         id: "page-benchmarks",
         kind: "page",
@@ -35,6 +26,22 @@ const DOC_PAGES = [
         path: "/publish"
     }
 ]
+
+const DOC_CHAPTER_ITEMS = UPKG_DOC_CHAPTERS.map((ch) => {
+    const headings = (ch.sections || []).map((s) => s.heading || "").join(" ")
+    return {
+        id: "doc-" + ch.slug,
+        kind: "doc",
+        icon: "ri-book-open-line",
+        title: ch.title,
+        crumb: "Docs · " + (ch.group || "Guide"),
+        excerpt: ch.subtitle || ch.description || "",
+        searchText: (ch.slug + " " + ch.title + " " + (ch.subtitle || "") + " " + (ch.description || "") + " " + headings).toLowerCase(),
+        path: "/docs/" + ch.slug
+    }
+})
+
+const ALL_PAGES = [...DOC_CHAPTER_ITEMS, ...CORE_PAGES]
 
 func packageToItem(p) {
     const badge = isOfficialPackage(p) ? "Official" : "Community"
@@ -58,8 +65,9 @@ func scorePageItem(page, rawQuery) {
     for (let i = 0; i < tokens.length; i = i + 1) {
         if hay.indexOf(tokens[i]) < 0 { return 0 }
     }
-    let score = 20
-    if page.title.toLowerCase().indexOf(q) >= 0 { score = score + 30 }
+    let score = 22
+    if page.title.toLowerCase().indexOf(q) >= 0 { score = score + 35 }
+    if page.id.toLowerCase().indexOf(q) >= 0 { score = score + 15 }
     return score
 }
 
@@ -76,8 +84,8 @@ export func SearchModal({ open, onClose, navigate }) {
     }, [])
 
     const defaultItems = useMemo(() => {
-        const items = DOC_PAGES.slice()
-        const featured = getPopularPackages(PACKAGES, 8)
+        const items = [DOC_CHAPTER_ITEMS[0], DOC_CHAPTER_ITEMS[6], DOC_CHAPTER_ITEMS[7], ...CORE_PAGES]
+        const featured = getPopularPackages(PACKAGES, 7)
         for (let i = 0; i < featured.length; i = i + 1) {
             items.push(packageToItem(featured[i]))
         }
@@ -96,8 +104,8 @@ export func SearchModal({ open, onClose, navigate }) {
                 scored.push({ item: packageToItem(p), score: s })
             }
         }
-        for (let i = 0; i < DOC_PAGES.length; i = i + 1) {
-            const pg = DOC_PAGES[i]
+        for (let i = 0; i < ALL_PAGES.length; i = i + 1) {
+            const pg = ALL_PAGES[i]
             const s = scorePageItem(pg, q)
             if s > 0 {
                 scored.push({ item: pg, score: s })
@@ -107,7 +115,7 @@ export func SearchModal({ open, onClose, navigate }) {
             if b.score !== a.score { return b.score - a.score }
             return a.item.title.localeCompare(b.item.title)
         })
-        return scored.slice(0, 12).map((entry) => entry.item)
+        return scored.slice(0, 14).map((entry) => entry.item)
     }, [query, defaultItems])
 
     const isEmptySearch = query.trim() !== "" && results.length === 0
@@ -196,7 +204,7 @@ export func SearchModal({ open, onClose, navigate }) {
 
     let liveMessage = ""
     if query.trim() === "" {
-        liveMessage = String(visibleItems.length) + " indexed packages and documentation pages ready."
+        liveMessage = String(visibleItems.length) + " indexed packages and documentation guides ready."
     } else if isEmptySearch {
         liveMessage = "0 results matched " + query.trim() + ". Showing " + String(popularItems.length) + " popular packages."
     } else if results.length === 1 {
@@ -224,10 +232,10 @@ export func SearchModal({ open, onClose, navigate }) {
                     aria-autocomplete="list"
                     aria-activedescendant={activeOptionId}
                     className="search-input"
-                    placeholder="Search packages, categories, topics, CLI docs..."
+                    placeholder="Search packages, 17 doc guides, PubGrub, lockfile, CLI..."
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    aria-label="Search upkg packages"
+                    aria-label="Search upkg packages and documentation"
                 />
                 {query !== "" && <button
                     type="button"
@@ -248,11 +256,11 @@ export func SearchModal({ open, onClose, navigate }) {
             <div ref={listRef} id="upkg-search-listbox" className="search-results" role="listbox" aria-label="Search results">
                 {isEmptySearch && <div className="search-empty">
                     <i className="ri-file-search-line" aria-hidden="true" />
-                    <p className="search-empty-title">No packages matched <code>{query.trim()}</code>.</p>
-                    <p className="search-empty-hint">Try searching by category (Database, Web, AI/ML) or jump to a popular package below.</p>
+                    <p className="search-empty-title">No packages or guides matched <code>{query.trim()}</code>.</p>
+                    <p className="search-empty-hint">Try searching by topic (SemVer, PubGrub, Workspaces, Database) or jump to a popular package below.</p>
                 </div>}
                 <p className="search-section-label">
-                    {query.trim() === "" ? "Popular Packages & Docs" : isEmptySearch ? "Popular Packages" : String(results.length) + (results.length === 1 ? " match" : " matches")}
+                    {query.trim() === "" ? "Popular Packages & Guides" : isEmptySearch ? "Popular Packages" : String(results.length) + (results.length === 1 ? " match" : " matches")}
                 </p>
                 {visibleItems.map((item, idx) => <button
                     key={item.id}
