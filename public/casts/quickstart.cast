@@ -1,4 +1,4 @@
-{"version":2,"width":84,"height":20,"timestamp":1797660441,"title":"upkg quick start","theme":{"name":"minimal-dark","bg":"#000000","fg":"#ffffff","fontFamily":"Roboto Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace","fontSize":14}}
+{"version":2,"width":84,"height":20,"timestamp":1797660441,"title":"upkg quick start","theme":{"name":"uplight-dark","bg":"#0A0C10","fg":"#F2F5FA","cursor":"#6EB8FF","palette":"#1A1E26:#F7969B:#A6E89F:#F7DA8C:#6EB8FF:#F7A6BE:#7FE5F2:#E2E8F2:#768092:#FBB5B9:#C2F2BC:#FCE8AD:#99CEFF:#FBC4D4:#A8F0F8:#F7FAFE","fontFamily":"Roboto Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace","fontSize":14}}
 [0.250,"o","$ "]
 [0.430,"o","\u001b[1mu\u001b[0m"]
 [0.452,"o","\u001b[1mp\u001b[0m"]

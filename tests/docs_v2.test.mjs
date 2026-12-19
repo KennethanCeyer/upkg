@@ -98,7 +98,37 @@ test("docs v2: real termrec .cast recordings parse cleanly and contain real upkg
     const finalFrame = castFrameAt(rec, rec.duration);
     assert.ok(finalFrame.text.includes(expectedToken), `${file}: final frame missing "${expectedToken}"`);
     assert.ok(!finalFrame.text.includes("/tmp/"), `${file}: must not leak raw /tmp/ paths`);
+    assert.equal(rec.header.theme?.name, "uplight-dark", `${file}: expected uplight-dark theme`);
+    assert.equal(rec.header.theme?.bg, "#0A0C10", `${file}: expected UpLight Dark canvas bg`);
+    assert.equal(rec.header.theme?.fg, "#F2F5FA", `${file}: expected UpLight Dark primary fg`);
+    assert.equal(rec.header.theme?.cursor, "#6EB8FF", `${file}: expected UpLight Dark cursor`);
+    assert.equal(rec.header.theme?.palette?.[4], "#6EB8FF", `${file}: expected UpLight Dark ANSI 16 palette`);
   }
+});
+
+test("theme unification: global.css inherits UpLight tokens and casts/SVGs use canonical UpLight palettes", () => {
+  const css = fs.readFileSync(path.join(rootDir, "src/styles/global.css"), "utf8");
+  assert.doesNotMatch(css, /--code-(?:kw|str|num|cmt|type|fn|ann|prop|tag|op)\s*:/, "global.css must not override --code-* tokens");
+  assert.doesNotMatch(css, /--bg-code\s*:/, "global.css must not override --bg-code");
+  assert.doesNotMatch(css, /\.tok-(?:kw|str|num|cmt|type|fn|ann|prop|tag|op)\b/, "global.css must not override .tok-* classes");
+
+  const castsUpx = fs.readFileSync(path.join(rootDir, "src/data/casts.upx"), "utf8");
+  assert.doesNotMatch(castsUpx, /minimal-dark/, "casts.upx must not contain legacy minimal-dark theme");
+  assert.match(castsUpx, /uplight-dark/);
+  assert.match(castsUpx, /#0A0C10/);
+  assert.match(castsUpx, /#F2F5FA/);
+
+  const demoDark = fs.readFileSync(path.join(rootDir, "docs/assets/demo_dark.svg"), "utf8");
+  assert.match(demoDark, /fill="#0A0C10"/);
+  assert.match(demoDark, /fill="#F2F5FA"/);
+  assert.match(demoDark, /fill="#6EB8FF"/);
+  assert.doesNotMatch(demoDark, /fill="#000000"|#22d3ee|#22c55e|#f59e0b/i);
+
+  const demoLight = fs.readFileSync(path.join(rootDir, "docs/assets/demo_light.svg"), "utf8");
+  assert.match(demoLight, /fill="#FFFFFF"/);
+  assert.match(demoLight, /fill="#0E131B"/);
+  assert.match(demoLight, /fill="#1864CF"/);
+  assert.doesNotMatch(demoLight, /#0891b2|#15803d|#b45309|#101216/i);
 });
 
 test("docs v2: all 17 /docs/:slug SSR pages, sidebar, ToC, Related Docs, pager, widgets, and sitemap are built", (t) => {

@@ -56,7 +56,6 @@
   --bg-subtle: #fafafa;
   --bg-elevated: #f4f4f5;
   --bg-active: #e4e4e7;
-  --bg-code: #f6f8fa;
 
   --text-primary: #101216;
   --text-secondary: #52525b;
@@ -74,16 +73,6 @@
   --bar-secondary: #a1a1aa;
   --bar-track: #f0f0f2;
 
-  --code-kw: #8250df;
-  --code-str: #15803d;
-  --code-num: #c2410c;
-  --code-cmt: #6e7781;
-  --code-type: #0e7490;
-  --code-fn: #0550ae;
-  --code-ann: #a16207;
-  --code-prop: #be123c;
-  --code-tag: #be123c;
-  --code-op: #52525b;
   --status-danger: #991b1b;
 }
 
@@ -92,7 +81,6 @@ html[data-theme="dark"] {
   --bg-subtle: #111111;
   --bg-elevated: #1a1a1a;
   --bg-active: #27272a;
-  --bg-code: #0f0f10;
 
   --text-primary: #ffffff;
   --text-secondary: #a1a1aa;
@@ -110,16 +98,6 @@ html[data-theme="dark"] {
   --bar-secondary: #52525b;
   --bar-track: #18181b;
 
-  --code-kw: #d2a8ff;
-  --code-str: #7ee787;
-  --code-num: #ffa657;
-  --code-cmt: #8b949e;
-  --code-type: #56d4dd;
-  --code-fn: #79c0ff;
-  --code-ann: #f2cc60;
-  --code-prop: #ff7b72;
-  --code-tag: #ff7b72;
-  --code-op: #a1a1aa;
   --status-danger: #e5a0a0;
 }
 
@@ -633,17 +611,6 @@ pre {
   color: var(--text-primary);
   tab-size: 4;
 }
-
-.tok-kw { font-weight: 600; color: var(--code-kw); }
-.tok-str { color: var(--code-str); }
-.tok-num { font-weight: 500; color: var(--code-num); }
-.tok-cmt { color: var(--code-cmt); font-style: italic; }
-.tok-type { font-weight: 500; color: var(--code-type); }
-.tok-fn { color: var(--code-fn); }
-.tok-ann { font-weight: 500; color: var(--code-ann); }
-.tok-prop { color: var(--code-prop); }
-.tok-tag { font-weight: 500; color: var(--code-tag); }
-.tok-op { color: var(--code-op); }
 
 /* Benchmark Chart Component */
 .chart-toolbar {
