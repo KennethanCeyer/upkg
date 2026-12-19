@@ -1,7 +1,7 @@
 {
   "registry": "https://upkg.uplang.dev",
   "upToolchain": "0.4.2",
-  "generatedAt": "2026-12-18T21:48:44.365Z",
+  "generatedAt": "2026-12-19T04:46:31.881Z",
   "count": 17,
   "packages": [
     {
@@ -346,11 +346,11 @@
         "uplang"
       ],
       "stars": 0,
-      "updatedAt": "2026-12-18",
+      "updatedAt": "2026-12-19",
       "defaultBranch": "main",
-      "upVersion": "0.4.1",
+      "upVersion": "0.4.2",
       "toolchain": {
-        "up": "0.4.1"
+        "up": "0.4.2"
       },
       "dependencies": [
         {
