@@ -640,8 +640,9 @@ export const PACKAGES = [
     },
     {
         "name": "wrapup",
-        "version": "0.2.16",
+        "version": "0.2.17",
         "versions": [
+            "v0.2.17",
             "v0.2.16",
             "v0.2.15",
             "v0.2.14",
@@ -662,8 +663,8 @@ export const PACKAGES = [
             "v0.1.1",
             "v0.1.0"
         ],
-        "tag": "v0.2.16",
-        "spec": "github.com/KennethanCeyer/wrapup@v0.2.16",
+        "tag": "v0.2.17",
+        "spec": "github.com/KennethanCeyer/wrapup@v0.2.17",
         "repo": "github.com/KennethanCeyer/wrapup",
         "owner": "KennethanCeyer",
         "repoName": "wrapup",
@@ -695,7 +696,7 @@ export const PACKAGES = [
         },
         "dependencies": [],
         "installCmd": "up pkg add wrapup",
-        "directCmd": "up pkg add github.com/KennethanCeyer/wrapup@v0.2.16",
+        "directCmd": "up pkg add github.com/KennethanCeyer/wrapup@v0.2.17",
         "example": "import wrapup\n\nfunc main() {\n    // Add wrapup with: up pkg add wrapup\n    println(\"wrapup ready\")\n}"
     }
 ]
