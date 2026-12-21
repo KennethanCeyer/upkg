@@ -42,5 +42,5 @@
   "installCmd": "up pkg add up.image",
   "directCmd": "up pkg add github.com/KennethanCeyer/up.image@v0.1.0",
   "example": "import up.image\n\nfunc main() {\n    // Add up.image with: up pkg add up.image\n    println(\"up.image ready\")\n}",
-  "indexedAt": "2026-12-20T21:22:44.992Z"
+  "indexedAt": "2026-12-21T05:00:54.526Z"
 }
