@@ -622,7 +622,7 @@ export const PACKAGES = [
         "category": "Runtime",
         "topics": [],
         "stars": 0,
-        "updatedAt": "2026-12-19",
+        "updatedAt": "2026-12-22",
         "defaultBranch": "main",
         "upVersion": "0.4.2",
         "toolchain": {

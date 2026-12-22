@@ -17,7 +17,7 @@
   "category": "Runtime",
   "topics": [],
   "stars": 0,
-  "updatedAt": "2026-12-19",
+  "updatedAt": "2026-12-22",
   "defaultBranch": "main",
   "upVersion": "0.4.2",
   "toolchain": {
@@ -32,5 +32,5 @@
   "installCmd": "up pkg add upx",
   "directCmd": "up pkg add github.com/KennethanCeyer/upx@vm-v0.1.0",
   "example": "import upx\n\nfunc main() {\n    // Add upx with: up pkg add upx\n    println(\"upx ready\")\n}",
-  "indexedAt": "2026-12-22T00:19:23.262Z"
+  "indexedAt": "2026-12-22T13:48:50.852Z"
 }
