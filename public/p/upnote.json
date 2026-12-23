@@ -27,5 +27,5 @@
   "installCmd": "up pkg add upnote",
   "directCmd": "up pkg add github.com/KennethanCeyer/upnote@v0.1.0",
   "example": "import upnote\n\nfunc main() {\n    // Add upnote with: up pkg add upnote\n    println(\"upnote ready\")\n}",
-  "indexedAt": "2026-12-22T22:54:58.284Z"
+  "indexedAt": "2026-12-23T05:40:23.679Z"
 }
