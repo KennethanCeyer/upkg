@@ -68,10 +68,10 @@ export function getDefaultDownloadUrl(platform = process.platform, arch = proces
   if (process.env.UPTRANS_DOWNLOAD_URL) return process.env.UPTRANS_DOWNLOAD_URL;
   if (process.env.UPX_DOWNLOAD_URL) return process.env.UPX_DOWNLOAD_URL;
   if (platform === "linux" && arch === "x64") {
-    return "https://github.com/KennethanCeyer/uptrans/releases/download/v0.2.2/uptrans-linux-x86_64";
+    return "https://github.com/KennethanCeyer/uptrans/releases/download/v0.3.0/uptrans-linux-x86_64";
   }
   if (platform === "darwin" && arch === "arm64") {
-    return "https://github.com/KennethanCeyer/uptrans/releases/download/v0.2.2/uptrans-darwin-aarch64";
+    return "https://github.com/KennethanCeyer/uptrans/releases/download/v0.3.0/uptrans-darwin-aarch64";
   }
   return "";
 }
@@ -402,7 +402,6 @@ export async function main(opts = {}) {
       "index.html",
       "--public-dir",
       "public",
-      "--no-check",
     ],
     { cwd: rootDir, stdio: "inherit" }
   );
@@ -417,8 +416,8 @@ export async function main(opts = {}) {
     }
   }
 
-  console.log("[build] emitting SSR modules via upx emit-js");
-  execImpl(upxBin, ["emit-js", "src", "-o", ".ssr", "--no-check"], {
+  console.log("[build] emitting SSR modules via uptrans emit-js");
+  execImpl(upxBin, ["emit-js", "src", "-o", ".ssr"], {
     cwd: rootDir,
     stdio: "inherit",
   });

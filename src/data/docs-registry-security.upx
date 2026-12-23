@@ -109,8 +109,8 @@ upkg publish --dry-run --strict --json`,
                         homepage: "https://orm.uplang.dev",
                         license: "Apache-2.0",
                         category: "Database",
-                        upVersion: "0.4.2",
-                        toolchain: { up: "0.4.2" },
+                        upVersion: "0.5.0",
+                        toolchain: { up: "0.5.0" },
                         dependencies: [],
                         installCmd: "up pkg add up.orm"
                     }

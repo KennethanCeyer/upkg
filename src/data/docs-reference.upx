@@ -4,7 +4,7 @@ export const REFERENCE_CHAPTERS = [
         group: "Reference & Guides",
         title: "CLI Command Reference",
         subtitle: "Every upkg and up pkg subcommand, flag, JSON mode, and exit code",
-        description: "Complete command-line reference for upkg 0.3.0 and up pkg (up v0.4.2), covering manifest commands, resolution flags, graph diagnostics, security auditing, publishing, mirrors, and cache operations.",
+        description: "Complete command-line reference for upkg 0.3.0 and up pkg (up v0.5.0), covering manifest commands, resolution flags, graph diagnostics, security auditing, publishing, mirrors, and cache operations.",
         editUrl: "https://github.com/KennethanCeyer/upkg/edit/main/src/data/docs-reference.upx",
         sections: [
             {
