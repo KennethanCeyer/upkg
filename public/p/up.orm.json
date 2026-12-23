@@ -40,5 +40,5 @@
   "installCmd": "up pkg add up.orm",
   "directCmd": "up pkg add github.com/KennethanCeyer/up.orm",
   "example": "import { dbMemory, schemaFromTypeInfo, sqlStr, sqlInt } from up.orm\n\n@table(\"users\")\nclass User {\n    @id(auto = true) id: int\n    @unique email: str\n    active: bool\n}\n\nlet db = dbMemory()\ndb.migrate([schemaFromTypeInfo(reflect.typeInfo(User))])\ndb.insert(\"users\", { email: sqlStr(\"ada@uplang.dev\"), active: sqlInt(1) })",
-  "indexedAt": "2026-12-23T13:29:55.960Z"
+  "indexedAt": "2026-12-23T22:45:57.222Z"
 }
