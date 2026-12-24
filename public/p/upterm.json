@@ -41,5 +41,5 @@
   "installCmd": "up pkg add upterm",
   "directCmd": "up pkg add github.com/KennethanCeyer/upterm@v0.1.0",
   "example": "import upterm\n\nfunc main() {\n    // Add upterm with: up pkg add upterm\n    println(\"upterm ready\")\n}",
-  "indexedAt": "2026-12-23T22:45:57.222Z"
+  "indexedAt": "2026-12-24T05:44:00.622Z"
 }
