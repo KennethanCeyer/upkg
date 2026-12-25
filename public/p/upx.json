@@ -6,8 +6,8 @@
     "v0.2.0",
     "v0.1.0"
   ],
-  "tag": "v0.2.0",
-  "spec": "github.com/KennethanCeyer/upx@v0.2.0",
+  "tag": "v0.2.1",
+  "spec": "github.com/KennethanCeyer/upx@v0.2.1",
   "repo": "github.com/KennethanCeyer/upx",
   "owner": "KennethanCeyer",
   "repoName": "upx",
@@ -32,7 +32,7 @@
     }
   ],
   "installCmd": "up pkg add upx",
-  "directCmd": "up pkg add github.com/KennethanCeyer/upx@v0.2.0",
+  "directCmd": "up pkg add github.com/KennethanCeyer/upx@v0.2.1",
   "example": "import upx\n\nfunc main() {\n    // Add upx with: up pkg add upx\n    println(\"upx ready\")\n}",
-  "indexedAt": "2026-12-25T22:40:53.401Z"
+  "indexedAt": "2026-12-25T22:58:13.087Z"
 }
