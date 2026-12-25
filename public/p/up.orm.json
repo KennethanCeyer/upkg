@@ -30,15 +30,15 @@
     "zero-gc"
   ],
   "stars": 0,
-  "updatedAt": "2026-12-19",
+  "updatedAt": "2026-12-25",
   "defaultBranch": "main",
-  "upVersion": "0.4.2",
+  "upVersion": "0.5.0",
   "toolchain": {
-    "up": "0.4.2"
+    "up": "0.5.0"
   },
   "dependencies": [],
   "installCmd": "up pkg add up.orm",
   "directCmd": "up pkg add github.com/KennethanCeyer/up.orm",
   "example": "import { dbMemory, schemaFromTypeInfo, sqlStr, sqlInt } from up.orm\n\n@table(\"users\")\nclass User {\n    @id(auto = true) id: int\n    @unique email: str\n    active: bool\n}\n\nlet db = dbMemory()\ndb.migrate([schemaFromTypeInfo(reflect.typeInfo(User))])\ndb.insert(\"users\", { email: sqlStr(\"ada@uplang.dev\"), active: sqlInt(1) })",
-  "indexedAt": "2026-12-25T05:32:25.701Z"
+  "indexedAt": "2026-12-25T16:07:02.644Z"
 }

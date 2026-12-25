@@ -1,14 +1,15 @@
 {
   "name": "uptrans",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "versions": [
+    "v0.3.0",
     "v0.2.2",
     "v0.2.1",
     "v0.2.0",
     "v0.1.0"
   ],
-  "tag": "v0.2.2",
-  "spec": "github.com/KennethanCeyer/uptrans@v0.2.2",
+  "tag": "v0.3.0",
+  "spec": "github.com/KennethanCeyer/uptrans@v0.3.0",
   "repo": "github.com/KennethanCeyer/uptrans",
   "owner": "KennethanCeyer",
   "repoName": "uptrans",
@@ -20,11 +21,11 @@
   "category": "Tooling",
   "topics": [],
   "stars": 0,
-  "updatedAt": "2026-12-19",
+  "updatedAt": "2026-12-25",
   "defaultBranch": "main",
-  "upVersion": "0.4.2",
+  "upVersion": "0.5.0",
   "toolchain": {
-    "up": "0.4.2"
+    "up": "0.5.0"
   },
   "dependencies": [
     {
@@ -37,7 +38,7 @@
     }
   ],
   "installCmd": "up pkg add uptrans",
-  "directCmd": "up pkg add github.com/KennethanCeyer/uptrans@v0.2.2",
+  "directCmd": "up pkg add github.com/KennethanCeyer/uptrans@v0.3.0",
   "example": "import uptrans\n\nfunc main() {\n    // Add uptrans with: up pkg add uptrans\n    println(\"uptrans ready\")\n}",
-  "indexedAt": "2026-12-25T05:32:25.701Z"
+  "indexedAt": "2026-12-25T16:07:02.644Z"
 }

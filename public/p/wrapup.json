@@ -48,15 +48,15 @@
     "upx"
   ],
   "stars": 0,
-  "updatedAt": "2026-12-19",
+  "updatedAt": "2026-12-25",
   "defaultBranch": "main",
-  "upVersion": "0.4.2",
+  "upVersion": "0.5.0",
   "toolchain": {
-    "up": "0.4.2"
+    "up": "0.5.0"
   },
   "dependencies": [],
   "installCmd": "up pkg add wrapup",
   "directCmd": "up pkg add github.com/KennethanCeyer/wrapup@v0.2.17",
   "example": "import wrapup\n\nfunc main() {\n    // Add wrapup with: up pkg add wrapup\n    println(\"wrapup ready\")\n}",
-  "indexedAt": "2026-12-25T05:32:25.701Z"
+  "indexedAt": "2026-12-25T16:07:02.644Z"
 }
