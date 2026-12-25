@@ -442,7 +442,7 @@ export async function main(opts = {}) {
 
   const indexDoc = {
     registry: "https://upkg.uplang.dev",
-    upToolchain: "0.5.1",
+    upToolchain: "0.5.2",
     generatedAt,
     count: indexed.length,
     packages: indexed,

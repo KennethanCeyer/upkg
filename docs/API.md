@@ -37,8 +37,8 @@ Each package file contains the fields required to resolve the repository URL, de
   "stars": 0,
   "updatedAt": "2026-12-17",
   "defaultBranch": "main",
-  "upVersion": "0.3.0",
-  "toolchain": { "up": "0.3.0" },
+  "upVersion": "0.5.2",
+  "toolchain": { "up": "0.5.2" },
   "dependencies": [],
   "installCmd": "up pkg add uplift",
   "directCmd": "up pkg add github.com/KennethanCeyer/uplift@v0.1.0"
@@ -49,7 +49,7 @@ Each package file contains the fields required to resolve the repository URL, de
 
 - `versions`: Array of SemVer Git tags sorted from newest to oldest. When `up pkg install` resolves a registry dependency with a SemVer constraint (such as `uplift@^0.1.0`), it reads `versions` directly from `/p/<name>.json` and skips remote `git ls-remote` queries.
 - `spec`: Canonical Git specification with the preferred default tag (or bare repo path if no tags exist).
-- `toolchain` / `upVersion`: Extracted from `[toolchain]` (for example `up = "0.3.0"`) or `[package] up_version` in the repository's `upkg.toml` when declared.
+- `toolchain` / `upVersion`: Extracted from `[toolchain]` (for example `up = "0.5.2"`) or `[package] up_version` in the repository's `upkg.toml` when declared.
 - `dependencies`: Direct `[dependencies]` entries parsed from the package's `upkg.toml`.
 
 ## `GET /index.json`
@@ -59,7 +59,7 @@ Returns an object wrapping all indexed packages sorted alphabetically by `name`:
 ```json
 {
   "registry": "https://upkg.uplang.dev",
-  "upToolchain": "0.3.0",
+  "upToolchain": "0.5.2",
   "generatedAt": "2026-12-17T11:00:00.000Z",
   "count": 16,
   "packages": [

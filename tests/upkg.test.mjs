@@ -170,14 +170,14 @@ test("SEO helpers escape attributes and build breadcrumbs for dotted package rou
   assert.match(html, /<main>ok<\/main>/);
 });
 
-test("getDefaultDownloadUrl returns uptrans v0.3.1 URLs for linux/x64 and darwin/arm64, and empty string for darwin/x64", () => {
+test("getDefaultDownloadUrl returns uptrans v0.3.2 URLs for linux/x64 and darwin/arm64, and empty string for darwin/x64", () => {
   const prev1 = process.env.UPTRANS_DOWNLOAD_URL;
   const prev2 = process.env.UPX_DOWNLOAD_URL;
   delete process.env.UPTRANS_DOWNLOAD_URL;
   delete process.env.UPX_DOWNLOAD_URL;
   try {
-    assert.match(getDefaultDownloadUrl("linux", "x64"), /v0\.3\.1\/uptrans-linux-x86_64$/);
-    assert.match(getDefaultDownloadUrl("darwin", "arm64"), /v0\.3\.1\/uptrans-darwin-aarch64$/);
+    assert.match(getDefaultDownloadUrl("linux", "x64"), /v0\.3\.2\/uptrans-linux-x86_64$/);
+    assert.match(getDefaultDownloadUrl("darwin", "arm64"), /v0\.3\.2\/uptrans-darwin-aarch64$/);
     assert.equal(getDefaultDownloadUrl("darwin", "x64"), "");
   } finally {
     if (prev1 !== undefined) process.env.UPTRANS_DOWNLOAD_URL = prev1;

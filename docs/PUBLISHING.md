@@ -15,12 +15,12 @@ description = "Short summary of what your package provides"
 license = "Apache-2.0"
 
 [toolchain]
-up = "0.3.0"
+up = "0.5.2"
 
 [dependencies]
 ```
 
-You can also run `up pin --toml 0.3.0` (introduced in `up v0.3.0`) to write or update the `[toolchain]` table automatically.
+You can also run `up pin --toml 0.5.2` (introduced in `up v0.3.0`) to write or update the `[toolchain]` table automatically.
 
 ### Package Fields
 
@@ -31,7 +31,7 @@ You can also run `up pin --toml 0.3.0` (introduced in `up v0.3.0`) to write or u
 | `description` | Recommended | Shown in `up pkg search` and on `upkg.uplang.dev`. Falls back to the GitHub repository description when omitted. |
 | `license` | Recommended | SPDX identifier such as `Apache-2.0` or `MIT`. Falls back to the GitHub repository license when omitted. |
 | `homepage` | Optional | Defaults to the GitHub repository homepage or repository URL. |
-| `[toolchain] up` | Recommended | Pins the `up` compiler toolchain version (for example `"0.3.0"`), indexed into `/p/<name>.json` and preserved across `up pkg` / `upkg` manifest updates. |
+| `[toolchain] up` | Recommended | Pins the `up` compiler toolchain version (for example `"0.5.2"`), indexed into `/p/<name>.json` and preserved across `up pkg` / `upkg` manifest updates. |
 
 Place your public `.up` library modules under `src/` or at the repository root so downstream callers can import them by package name (`import my-lib` or `import submod from my-lib`).
 

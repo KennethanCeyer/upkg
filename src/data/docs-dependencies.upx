@@ -383,7 +383,7 @@ upkg lock --check`,
                     {
                         tone: "info",
                         title: "Full parity between up pkg and upkg",
-                        body: "Both `up v0.5.0` (`up pkg`) and the standalone `upkg` CLI compute identical `manifest_hash` and SHA-256 tree digests, verified continuously by cross-tool interop tests in CI."
+                        body: "Both `up v0.5.2` (`up pkg`) and the standalone `upkg` CLI compute identical `manifest_hash` and SHA-256 tree digests, verified continuously by cross-tool interop tests in CI."
                     }
                 ]
             }
