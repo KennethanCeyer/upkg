@@ -11,8 +11,8 @@ permissions:
   contents: read
 
 env:
-  UP_VERSION: "0.5.0"
-  UPTRANS_VERSION: "0.3.0"
+  UP_VERSION: "0.5.1"
+  UPTRANS_VERSION: "0.3.1"
 
 jobs:
   test:
@@ -31,7 +31,7 @@ jobs:
           cache: "npm"
           cache-dependency-path: "package-lock.json"
 
-      - name: Install up v0.5.0 toolchain
+      - name: Install up v0.5.1 toolchain
         shell: bash
         run: |
           mkdir -p "$HOME/.local"
@@ -61,7 +61,7 @@ jobs:
       - name: Enforce zero raw HTML entities in .upx sources
         run: npm run verify:entities
 
-      - name: Run unit, nested scenario, up v0.5.0 interop, API & catalog tests (>= 95% coverage gate)
+      - name: Run unit, nested scenario, up v0.5.1 interop, API & catalog tests (>= 95% coverage gate)
         run: npm run test:coverage
 
       - name: Verify static build & preview routes (Linux)

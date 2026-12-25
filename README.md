@@ -30,7 +30,7 @@
   <a href="./docs/API.md">Sparse API</a>
 </p>
 
-`upkg` is built into the [`up` v0.5.0](https://uplang.dev) toolchain as `up pkg` (and ships as a standalone Lockfile v3 CLI in this repository). It maps short package names to public GitHub repositories and SemVer tags through static JSON endpoints at [upkg.uplang.dev](https://upkg.uplang.dev), resolves transitive graphs into deterministic Lockfile v3 (`up.lock`) with SHA-256 content integrity hashes, preserves `[toolchain]` compiler version pins (`up = "0.5.0"`), and caches checkouts in a content-addressable store under `$UP_PKG_DIR`.
+`upkg` is built into the [`up` v0.5.1](https://uplang.dev) toolchain as `up pkg` (and ships as a standalone Lockfile v3 CLI in this repository). It maps short package names to public GitHub repositories and SemVer tags through static JSON endpoints at [upkg.uplang.dev](https://upkg.uplang.dev), resolves transitive graphs into deterministic Lockfile v3 (`up.lock`) with SHA-256 content integrity hashes, preserves `[toolchain]` compiler version pins (`up = "0.5.1"`), and caches checkouts in a content-addressable store under `$UP_PKG_DIR`.
 
 Because source code stays on GitHub and metadata is served as static JSON from CDN edge caches, package authors do not need to upload tarballs or manage registry tokens, and consumers can also pull any public or private Git repository, workspace member, or local directory directly.
 
@@ -45,7 +45,7 @@ Initialize a manifest, add dependencies, lock with SHA-256 integrity hashes, ins
 
 ```bash
 up pkg init myapp
-up pin --toml 0.5.0
+up pin --toml 0.5.1
 up pkg search web
 up pkg add uplift@^0.1.0
 up pkg add --dev testkit github.com/acme/testkit@^0.4.0
@@ -62,7 +62,7 @@ up pkg audit --strict
 up pkg tidy
 ```
 
-Running `up pkg add` and `up pin --toml 0.5.0` writes the toolchain pin and dependency mapping into `upkg.toml` so remote URLs stay out of `.up` source files:
+Running `up pkg add` and `up pin --toml 0.5.1` writes the toolchain pin and dependency mapping into `upkg.toml` so remote URLs stay out of `.up` source files:
 
 ```toml
 [package]
