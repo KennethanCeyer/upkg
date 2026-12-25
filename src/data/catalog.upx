@@ -606,12 +606,14 @@ export const PACKAGES = [
     },
     {
         "name": "upx",
-        "version": "0.2.0",
+        "version": "0.2.1",
         "versions": [
+            "v0.2.1",
+            "v0.2.0",
             "v0.1.0"
         ],
-        "tag": "vm-v0.1.0",
-        "spec": "github.com/KennethanCeyer/upx@vm-v0.1.0",
+        "tag": "v0.2.0",
+        "spec": "github.com/KennethanCeyer/upx@v0.2.0",
         "repo": "github.com/KennethanCeyer/upx",
         "owner": "KennethanCeyer",
         "repoName": "upx",
@@ -625,9 +627,9 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-25",
         "defaultBranch": "main",
-        "upVersion": "0.5.0",
+        "upVersion": "0.5.1",
         "toolchain": {
-            "up": "0.5.0"
+            "up": "0.5.1"
         },
         "dependencies": [
             {
@@ -636,7 +638,7 @@ export const PACKAGES = [
             }
         ],
         "installCmd": "up pkg add upx",
-        "directCmd": "up pkg add github.com/KennethanCeyer/upx@vm-v0.1.0",
+        "directCmd": "up pkg add github.com/KennethanCeyer/upx@v0.2.0",
         "example": "import upx\n\nfunc main() {\n    // Add upx with: up pkg add upx\n    println(\"upx ready\")\n}"
     },
     {
