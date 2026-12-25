@@ -27,5 +27,5 @@
   "installCmd": "up pkg add up.data",
   "directCmd": "up pkg add github.com/KennethanCeyer/up.data@v0.1.0",
   "example": "import up.data\n\nfunc main() {\n    // Add up.data with: up pkg add up.data\n    println(\"up.data ready\")\n}",
-  "indexedAt": "2026-12-24T22:41:46.422Z"
+  "indexedAt": "2026-12-25T05:32:25.701Z"
 }

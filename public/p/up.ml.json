@@ -38,5 +38,5 @@
   "installCmd": "up pkg add up.ml",
   "directCmd": "up pkg add github.com/KennethanCeyer/up.ml@v0.1.0",
   "example": "import up.ml\n\nfunc main() {\n    // Add up.ml with: up pkg add up.ml\n    println(\"up.ml ready\")\n}",
-  "indexedAt": "2026-12-24T22:41:46.422Z"
+  "indexedAt": "2026-12-25T05:32:25.701Z"
 }
