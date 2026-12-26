@@ -28,15 +28,15 @@
     "uplang"
   ],
   "stars": 0,
-  "updatedAt": "2026-12-25",
+  "updatedAt": "2026-12-26",
   "defaultBranch": "main",
-  "upVersion": "0.5.1",
+  "upVersion": "0.5.2",
   "toolchain": {
-    "up": "0.5.1"
+    "up": "0.5.2"
   },
   "dependencies": [],
   "installCmd": "up pkg add up.ml",
   "directCmd": "up pkg add github.com/KennethanCeyer/up.ml@v0.1.0",
   "example": "import up.ml\n\nfunc main() {\n    // Add up.ml with: up pkg add up.ml\n    println(\"up.ml ready\")\n}",
-  "indexedAt": "2026-12-25T22:58:13.087Z"
+  "indexedAt": "2026-12-26T01:01:05.719Z"
 }

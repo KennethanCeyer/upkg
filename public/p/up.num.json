@@ -28,15 +28,15 @@
     "uplang"
   ],
   "stars": 0,
-  "updatedAt": "2026-12-25",
+  "updatedAt": "2026-12-26",
   "defaultBranch": "main",
-  "upVersion": "0.5.1",
+  "upVersion": "0.5.2",
   "toolchain": {
-    "up": "0.5.1"
+    "up": "0.5.2"
   },
   "dependencies": [],
   "installCmd": "up pkg add up.num",
   "directCmd": "up pkg add github.com/KennethanCeyer/up.num@v0.1.0",
   "example": "import up.num\n\nfunc main() {\n    // Add up.num with: up pkg add up.num\n    println(\"up.num ready\")\n}",
-  "indexedAt": "2026-12-25T22:58:13.087Z"
+  "indexedAt": "2026-12-26T01:01:05.719Z"
 }

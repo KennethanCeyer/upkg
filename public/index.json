@@ -1,7 +1,7 @@
 {
   "registry": "https://upkg.uplang.dev",
-  "upToolchain": "0.5.1",
-  "generatedAt": "2026-12-25T22:58:13.087Z",
+  "upToolchain": "0.5.2",
+  "generatedAt": "2026-12-26T01:01:05.719Z",
   "count": 17,
   "packages": [
     {
@@ -77,11 +77,11 @@
         "wav"
       ],
       "stars": 0,
-      "updatedAt": "2026-12-25",
+      "updatedAt": "2026-12-26",
       "defaultBranch": "main",
-      "upVersion": "0.5.1",
+      "upVersion": "0.5.2",
       "toolchain": {
-        "up": "0.5.1"
+        "up": "0.5.2"
       },
       "dependencies": [],
       "installCmd": "up pkg add up.audio",
@@ -107,11 +107,11 @@
       "category": "Data",
       "topics": [],
       "stars": 0,
-      "updatedAt": "2026-12-25",
+      "updatedAt": "2026-12-26",
       "defaultBranch": "main",
-      "upVersion": "0.5.1",
+      "upVersion": "0.5.2",
       "toolchain": {
-        "up": "0.5.1"
+        "up": "0.5.2"
       },
       "dependencies": [],
       "installCmd": "up pkg add up.data",
@@ -152,11 +152,11 @@
         "vector-graphics"
       ],
       "stars": 0,
-      "updatedAt": "2026-12-25",
+      "updatedAt": "2026-12-26",
       "defaultBranch": "main",
-      "upVersion": "0.5.1",
+      "upVersion": "0.5.2",
       "toolchain": {
-        "up": "0.5.1"
+        "up": "0.5.2"
       },
       "dependencies": [],
       "installCmd": "up pkg add up.image",
@@ -193,11 +193,11 @@
         "uplang"
       ],
       "stars": 0,
-      "updatedAt": "2026-12-25",
+      "updatedAt": "2026-12-26",
       "defaultBranch": "main",
-      "upVersion": "0.5.1",
+      "upVersion": "0.5.2",
       "toolchain": {
-        "up": "0.5.1"
+        "up": "0.5.2"
       },
       "dependencies": [],
       "installCmd": "up pkg add up.ml",
@@ -234,11 +234,11 @@
         "uplang"
       ],
       "stars": 0,
-      "updatedAt": "2026-12-25",
+      "updatedAt": "2026-12-26",
       "defaultBranch": "main",
-      "upVersion": "0.5.1",
+      "upVersion": "0.5.2",
       "toolchain": {
-        "up": "0.5.1"
+        "up": "0.5.2"
       },
       "dependencies": [],
       "installCmd": "up pkg add up.num",
@@ -307,11 +307,11 @@
       "category": "Visualization",
       "topics": [],
       "stars": 0,
-      "updatedAt": "2026-12-25",
+      "updatedAt": "2026-12-26",
       "defaultBranch": "main",
-      "upVersion": "0.5.1",
+      "upVersion": "0.5.2",
       "toolchain": {
-        "up": "0.5.1"
+        "up": "0.5.2"
       },
       "dependencies": [],
       "installCmd": "up pkg add up.plot",
@@ -564,8 +564,9 @@
     },
     {
       "name": "uptrans",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "versions": [
+        "v0.3.2",
         "v0.3.1",
         "v0.3.0",
         "v0.2.2",
@@ -573,8 +574,8 @@
         "v0.2.0",
         "v0.1.0"
       ],
-      "tag": "v0.3.1",
-      "spec": "github.com/KennethanCeyer/uptrans@v0.3.1",
+      "tag": "v0.3.2",
+      "spec": "github.com/KennethanCeyer/uptrans@v0.3.2",
       "repo": "github.com/KennethanCeyer/uptrans",
       "owner": "KennethanCeyer",
       "repoName": "uptrans",
@@ -586,11 +587,11 @@
       "category": "Tooling",
       "topics": [],
       "stars": 0,
-      "updatedAt": "2026-12-25",
+      "updatedAt": "2026-12-26",
       "defaultBranch": "main",
-      "upVersion": "0.5.1",
+      "upVersion": "0.5.2",
       "toolchain": {
-        "up": "0.5.1"
+        "up": "0.5.2"
       },
       "dependencies": [
         {
@@ -603,19 +604,20 @@
         }
       ],
       "installCmd": "up pkg add uptrans",
-      "directCmd": "up pkg add github.com/KennethanCeyer/uptrans@v0.3.1",
+      "directCmd": "up pkg add github.com/KennethanCeyer/uptrans@v0.3.2",
       "example": "import uptrans\n\nfunc main() {\n    // Add uptrans with: up pkg add uptrans\n    println(\"uptrans ready\")\n}"
     },
     {
       "name": "upx",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "versions": [
+        "v0.2.2",
         "v0.2.1",
         "v0.2.0",
         "v0.1.0"
       ],
-      "tag": "v0.2.1",
-      "spec": "github.com/KennethanCeyer/upx@v0.2.1",
+      "tag": "v0.2.2",
+      "spec": "github.com/KennethanCeyer/upx@v0.2.2",
       "repo": "github.com/KennethanCeyer/upx",
       "owner": "KennethanCeyer",
       "repoName": "upx",
@@ -627,11 +629,11 @@
       "category": "Runtime",
       "topics": [],
       "stars": 0,
-      "updatedAt": "2026-12-25",
+      "updatedAt": "2026-12-26",
       "defaultBranch": "main",
-      "upVersion": "0.5.1",
+      "upVersion": "0.5.2",
       "toolchain": {
-        "up": "0.5.1"
+        "up": "0.5.2"
       },
       "dependencies": [
         {
@@ -640,7 +642,7 @@
         }
       ],
       "installCmd": "up pkg add upx",
-      "directCmd": "up pkg add github.com/KennethanCeyer/upx@v0.2.1",
+      "directCmd": "up pkg add github.com/KennethanCeyer/upx@v0.2.2",
       "example": "import upx\n\nfunc main() {\n    // Add upx with: up pkg add upx\n    println(\"upx ready\")\n}"
     },
     {
@@ -693,11 +695,11 @@
         "upx"
       ],
       "stars": 0,
-      "updatedAt": "2026-12-25",
+      "updatedAt": "2026-12-26",
       "defaultBranch": "main",
-      "upVersion": "0.5.1",
+      "upVersion": "0.5.2",
       "toolchain": {
-        "up": "0.5.1"
+        "up": "0.5.2"
       },
       "dependencies": [],
       "installCmd": "up pkg add wrapup",
