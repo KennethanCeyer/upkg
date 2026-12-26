@@ -41,5 +41,5 @@
   "installCmd": "up pkg add up.audio",
   "directCmd": "up pkg add github.com/KennethanCeyer/up.audio@v0.1.0",
   "example": "import up.audio\n\nfunc main() {\n    // Add up.audio with: up pkg add up.audio\n    println(\"up.audio ready\")\n}",
-  "indexedAt": "2026-12-26T01:01:05.719Z"
+  "indexedAt": "2026-12-26T05:29:03.426Z"
 }
