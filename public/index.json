@@ -1,7 +1,7 @@
 {
   "registry": "https://upkg.uplang.dev",
   "upToolchain": "0.5.3",
-  "generatedAt": "2026-12-26T21:37:38.465Z",
+  "generatedAt": "2026-12-26T23:09:41.173Z",
   "count": 17,
   "packages": [
     {
@@ -33,11 +33,11 @@
         "webp"
       ],
       "stars": 0,
-      "updatedAt": "2026-12-25",
+      "updatedAt": "2026-12-26",
       "defaultBranch": "main",
-      "upVersion": "0.5.1",
+      "upVersion": "0.5.3",
       "toolchain": {
-        "up": "0.5.1"
+        "up": "0.5.3"
       },
       "dependencies": [],
       "installCmd": "up pkg add termrec",
@@ -77,11 +77,11 @@
         "wav"
       ],
       "stars": 0,
-      "updatedAt": "2026-12-25",
+      "updatedAt": "2026-12-26",
       "defaultBranch": "main",
-      "upVersion": "0.5.1",
+      "upVersion": "0.5.2",
       "toolchain": {
-        "up": "0.5.1"
+        "up": "0.5.2"
       },
       "dependencies": [],
       "installCmd": "up pkg add up.audio",
@@ -107,11 +107,11 @@
       "category": "Data",
       "topics": [],
       "stars": 0,
-      "updatedAt": "2026-12-25",
+      "updatedAt": "2026-12-26",
       "defaultBranch": "main",
-      "upVersion": "0.5.1",
+      "upVersion": "0.5.2",
       "toolchain": {
-        "up": "0.5.1"
+        "up": "0.5.2"
       },
       "dependencies": [],
       "installCmd": "up pkg add up.data",
@@ -152,11 +152,11 @@
         "vector-graphics"
       ],
       "stars": 0,
-      "updatedAt": "2026-12-25",
+      "updatedAt": "2026-12-26",
       "defaultBranch": "main",
-      "upVersion": "0.5.1",
+      "upVersion": "0.5.2",
       "toolchain": {
-        "up": "0.5.1"
+        "up": "0.5.2"
       },
       "dependencies": [],
       "installCmd": "up pkg add up.image",
@@ -193,11 +193,11 @@
         "uplang"
       ],
       "stars": 0,
-      "updatedAt": "2026-12-25",
+      "updatedAt": "2026-12-26",
       "defaultBranch": "main",
-      "upVersion": "0.5.1",
+      "upVersion": "0.5.2",
       "toolchain": {
-        "up": "0.5.1"
+        "up": "0.5.2"
       },
       "dependencies": [],
       "installCmd": "up pkg add up.ml",
@@ -234,11 +234,11 @@
         "uplang"
       ],
       "stars": 0,
-      "updatedAt": "2026-12-25",
+      "updatedAt": "2026-12-26",
       "defaultBranch": "main",
-      "upVersion": "0.5.1",
+      "upVersion": "0.5.2",
       "toolchain": {
-        "up": "0.5.1"
+        "up": "0.5.2"
       },
       "dependencies": [],
       "installCmd": "up pkg add up.num",
@@ -307,11 +307,11 @@
       "category": "Visualization",
       "topics": [],
       "stars": 0,
-      "updatedAt": "2026-12-25",
+      "updatedAt": "2026-12-26",
       "defaultBranch": "main",
-      "upVersion": "0.5.1",
+      "upVersion": "0.5.2",
       "toolchain": {
-        "up": "0.5.1"
+        "up": "0.5.2"
       },
       "dependencies": [],
       "installCmd": "up pkg add up.plot",
@@ -346,11 +346,11 @@
         "uplang"
       ],
       "stars": 0,
-      "updatedAt": "2026-12-25",
+      "updatedAt": "2026-12-26",
       "defaultBranch": "main",
-      "upVersion": "0.5.1",
+      "upVersion": "0.5.3",
       "toolchain": {
-        "up": "0.5.1"
+        "up": "0.5.3"
       },
       "dependencies": [
         {
@@ -429,11 +429,11 @@
         "zero-copy"
       ],
       "stars": 0,
-      "updatedAt": "2026-12-25",
+      "updatedAt": "2026-12-26",
       "defaultBranch": "main",
-      "upVersion": "0.5.1",
+      "upVersion": "0.5.3",
       "toolchain": {
-        "up": "0.5.1"
+        "up": "0.5.3"
       },
       "dependencies": [],
       "installCmd": "up pkg add uplift",
@@ -498,11 +498,11 @@
         "uplang"
       ],
       "stars": 0,
-      "updatedAt": "2026-12-25",
+      "updatedAt": "2026-12-26",
       "defaultBranch": "main",
-      "upVersion": "0.5.1",
+      "upVersion": "0.5.3",
       "toolchain": {
-        "up": "0.5.1"
+        "up": "0.5.3"
       },
       "dependencies": [
         {
@@ -697,11 +697,11 @@
         "upx"
       ],
       "stars": 0,
-      "updatedAt": "2026-12-25",
+      "updatedAt": "2026-12-26",
       "defaultBranch": "main",
-      "upVersion": "0.5.1",
+      "upVersion": "0.5.3",
       "toolchain": {
-        "up": "0.5.1"
+        "up": "0.5.3"
       },
       "dependencies": [],
       "installCmd": "up pkg add wrapup",
