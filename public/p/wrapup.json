@@ -1,7 +1,8 @@
 {
   "name": "wrapup",
-  "version": "0.2.19",
+  "version": "0.2.20",
   "versions": [
+    "v0.2.20",
     "v0.2.19",
     "v0.2.18",
     "v0.2.17",
@@ -52,13 +53,13 @@
   "stars": 0,
   "updatedAt": "2026-12-27",
   "defaultBranch": "main",
-  "upVersion": "0.5.9",
+  "upVersion": "0.5.10",
   "toolchain": {
-    "up": "0.5.9"
+    "up": "0.5.10"
   },
   "dependencies": [],
   "installCmd": "up pkg add wrapup",
   "directCmd": "up pkg add github.com/KennethanCeyer/wrapup@v0.2.19",
   "example": "import wrapup\n\nfunc main() {\n    // Add wrapup with: up pkg add wrapup\n    println(\"wrapup ready\")\n}",
-  "indexedAt": "2026-12-27T18:57:07.783Z"
+  "indexedAt": "2026-12-27T22:02:11.186Z"
 }
