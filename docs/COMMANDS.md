@@ -1,6 +1,6 @@
 # CLI Command Reference
 
-`up pkg` (built into the [`up` v0.5.4](https://github.com/KennethanCeyer/up/releases/tag/v0.5.4) toolchain) and the standalone `upkg` CLI (`bin/upkg.mjs`) implement the `upkg` Lockfile v3 dependency management workflow with identical `manifest_hash` and SHA-256 integrity verification.
+`up pkg` (built into the [`up` v0.5.7](https://github.com/KennethanCeyer/up/releases/tag/v0.5.7) toolchain) and the standalone `upkg` CLI (`bin/upkg.mjs`) implement the `upkg` Lockfile v3 dependency management workflow with identical `manifest_hash` and SHA-256 integrity verification.
 
 ## Commands
 
@@ -103,7 +103,7 @@ description = "HTTP service written in up"
 license = "Apache-2.0"
 
 [toolchain]
-up = "0.5.4"
+up = "0.5.7"
 
 [workspace]
 members = ["packages/*"]
