@@ -49,10 +49,26 @@ export async function fetchJson(url, fetchImpl = globalThis.fetch) {
  * @param {typeof fetch} [fetchImpl=globalThis.fetch] - Fetch implementation.
  * @returns {Promise<string>} File contents, or `""` on non-OK response.
  */
-export async function fetchRaw(url, fetchImpl = globalThis.fetch) {
-  const resp = await fetchImpl(url, { headers: ghHeaders("application/vnd.github.raw+json") });
-  if (!resp.ok) return "";
-  return resp.text();
+export async function fetchRaw(url, fetchImpl = globalThis.fetch, retries = 3) {
+  for (let attempt = 0; attempt < retries; attempt++) {
+    try {
+      const resp = await fetchImpl(url, { headers: ghHeaders("application/vnd.github.raw+json") });
+      if (resp.ok) return resp.text();
+      if (resp.status === 404) return "";
+      if (attempt + 1 < retries && (resp.status === 429 || resp.status >= 500)) {
+        await new Promise((r) => setTimeout(r, 250 * (attempt + 1)));
+        continue;
+      }
+      return "";
+    } catch {
+      if (attempt + 1 < retries) {
+        await new Promise((r) => setTimeout(r, 250 * (attempt + 1)));
+        continue;
+      }
+      return "";
+    }
+  }
+  return "";
 }
 
 /**
@@ -289,7 +305,10 @@ export async function indexRepo(entry, fetchImpl = globalThis.fetch) {
   }
 
   const branch = meta.default_branch || "main";
-  const tomlText = await fetchRaw(`https://raw.githubusercontent.com/${owner}/${repoName}/${branch}/upkg.toml`, fetchImpl);
+  let tomlText = await fetchRaw(`https://raw.githubusercontent.com/${owner}/${repoName}/${branch}/upkg.toml`, fetchImpl);
+  if (!tomlText) {
+    tomlText = await fetchRaw(`https://api.github.com/repos/${owner}/${repoName}/contents/upkg.toml?ref=${encodeURIComponent(branch)}`, fetchImpl);
+  }
   if (!tomlText) {
     console.warn(`[index] skipping ${fullRepo}: missing upkg.toml`);
     return null;
@@ -442,7 +461,7 @@ export async function main(opts = {}) {
 
   const indexDoc = {
     registry: "https://upkg.uplang.dev",
-    upToolchain: "0.5.8",
+    upToolchain: "0.5.9",
     generatedAt,
     count: indexed.length,
     packages: indexed,
