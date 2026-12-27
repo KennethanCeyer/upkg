@@ -1,7 +1,7 @@
 {
   "registry": "https://upkg.uplang.dev",
   "upToolchain": "0.5.4",
-  "generatedAt": "2026-12-27T07:48:33.307Z",
+  "generatedAt": "2026-12-27T12:57:34.875Z",
   "count": 17,
   "packages": [
     {
@@ -564,8 +564,9 @@
     },
     {
       "name": "uptrans",
-      "version": "0.3.5",
+      "version": "0.3.7",
       "versions": [
+        "v0.3.7",
         "v0.3.5",
         "v0.3.4",
         "v0.3.3",
@@ -577,8 +578,8 @@
         "v0.2.0",
         "v0.1.0"
       ],
-      "tag": "v0.3.5",
-      "spec": "github.com/KennethanCeyer/uptrans@v0.3.5",
+      "tag": "v0.3.7",
+      "spec": "github.com/KennethanCeyer/uptrans@v0.3.7",
       "repo": "github.com/KennethanCeyer/uptrans",
       "owner": "KennethanCeyer",
       "repoName": "uptrans",
@@ -592,9 +593,9 @@
       "stars": 0,
       "updatedAt": "2026-12-27",
       "defaultBranch": "main",
-      "upVersion": "0.5.5",
+      "upVersion": "0.5.7",
       "toolchain": {
-        "up": "0.5.5"
+        "up": "0.5.7"
       },
       "dependencies": [
         {
@@ -607,13 +608,14 @@
         }
       ],
       "installCmd": "up pkg add uptrans",
-      "directCmd": "up pkg add github.com/KennethanCeyer/uptrans@v0.3.5",
+      "directCmd": "up pkg add github.com/KennethanCeyer/uptrans@v0.3.7",
       "example": "import uptrans\n\nfunc main() {\n    // Add uptrans with: up pkg add uptrans\n    println(\"uptrans ready\")\n}"
     },
     {
       "name": "upx",
-      "version": "0.2.5",
+      "version": "0.2.7",
       "versions": [
+        "v0.2.7",
         "v0.2.4",
         "v0.2.3",
         "v0.2.2",
@@ -621,8 +623,8 @@
         "v0.2.0",
         "v0.1.0"
       ],
-      "tag": "v0.2.4",
-      "spec": "github.com/KennethanCeyer/upx@v0.2.4",
+      "tag": "v0.2.7",
+      "spec": "github.com/KennethanCeyer/upx@v0.2.7",
       "repo": "github.com/KennethanCeyer/upx",
       "owner": "KennethanCeyer",
       "repoName": "upx",
@@ -636,9 +638,9 @@
       "stars": 0,
       "updatedAt": "2026-12-27",
       "defaultBranch": "main",
-      "upVersion": "0.5.5",
+      "upVersion": "0.5.7",
       "toolchain": {
-        "up": "0.5.5"
+        "up": "0.5.7"
       },
       "dependencies": [
         {
@@ -647,7 +649,7 @@
         }
       ],
       "installCmd": "up pkg add upx",
-      "directCmd": "up pkg add github.com/KennethanCeyer/upx@v0.2.4",
+      "directCmd": "up pkg add github.com/KennethanCeyer/upx@v0.2.7",
       "example": "import upx\n\nfunc main() {\n    // Add upx with: up pkg add upx\n    println(\"upx ready\")\n}"
     },
     {
