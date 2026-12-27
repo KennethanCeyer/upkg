@@ -26,11 +26,11 @@
     "uplang"
   ],
   "stars": 0,
-  "updatedAt": "2026-12-26",
+  "updatedAt": "2026-12-27",
   "defaultBranch": "main",
-  "upVersion": "0.5.3",
+  "upVersion": "0.5.5",
   "toolchain": {
-    "up": "0.5.3"
+    "up": "0.5.5"
   },
   "dependencies": [
     {
@@ -41,5 +41,5 @@
   "installCmd": "up pkg add upcom",
   "directCmd": "up pkg add github.com/KennethanCeyer/upcom@v0.1.0",
   "example": "import upcom\n\nfunc main() {\n    // Add upcom with: up pkg add upcom\n    println(\"upcom ready\")\n}",
-  "indexedAt": "2026-12-27T05:17:34.677Z"
+  "indexedAt": "2026-12-27T07:48:33.307Z"
 }
