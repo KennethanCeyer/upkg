@@ -49,7 +49,7 @@ name = "acme-workspace"
 version = "0.1.0"
 
 [toolchain]
-up = "0.5.9"
+up = "0.5.10"
 
 [workspace]
 members = ["packages/*"]

@@ -20,8 +20,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  UP_VERSION: "0.5.9"
-  UPTRANS_VERSION: "0.3.9"
+  UP_VERSION: "0.5.10"
+  UPTRANS_VERSION: "0.3.10"
 
 jobs:
   deploy:
@@ -41,7 +41,7 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Install up v0.5.9 & uptrans v0.3.9 toolchain
+      - name: Install up v0.5.10 & uptrans v0.3.10 toolchain
         run: |
           mkdir -p "$HOME/.local/bin"
           curl -fsSL "https://github.com/KennethanCeyer/up/releases/download/v${UP_VERSION}/up-v${UP_VERSION}-linux-x86_64.tar.gz" \

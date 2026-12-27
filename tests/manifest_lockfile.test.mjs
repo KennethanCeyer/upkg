@@ -379,7 +379,7 @@ test("Lockfile v2/v3 parsing, round-trip rendering, and diffLockfiles track ever
   }
 });
 
-test("up v0.5.9 [toolchain] up = '0.5.9' and Lockfile v3 interoperability", async (t) => {
+test("up v0.5.10 [toolchain] up = '0.5.9' and Lockfile v3 interoperability", async (t) => {
   let upVer = "";
   try {
     upVer = execFileSync("up", ["--version"], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
@@ -388,7 +388,7 @@ test("up v0.5.9 [toolchain] up = '0.5.9' and Lockfile v3 interoperability", asyn
     return;
   }
   if (!upVer.includes("0.5.9")) {
-    t.skip(`expected up 0.5.9 on PATH, found '${upVer}'`);
+    t.skip(`expected up 0.5.10 on PATH, found '${upVer}'`);
     return;
   }
 
@@ -402,7 +402,7 @@ test("up v0.5.9 [toolchain] up = '0.5.9' and Lockfile v3 interoperability", asyn
 
     fs.writeFileSync(
       path.join(libDir, "upkg.toml"),
-      '[package]\nname = "liba"\nversion = "0.5.9"\n\n[toolchain]\nup = "0.5.9"\n',
+      '[package]\nname = "liba"\nversion = "0.5.9"\n\n[toolchain]\nup = "0.5.10"\n',
       "utf8"
     );
     fs.writeFileSync(path.join(libDir, "src/mod.up"), "export func answer() -> int { return 42 }\n", "utf8");
@@ -415,7 +415,7 @@ test("up v0.5.9 [toolchain] up = '0.5.9' and Lockfile v3 interoperability", asyn
         'version = "0.1.0"',
         "",
         "[toolchain]",
-        'up = "0.5.9"',
+        'up = "0.5.10"',
         "",
         "[dependencies]",
         'liba = "../liba"',
@@ -424,7 +424,7 @@ test("up v0.5.9 [toolchain] up = '0.5.9' and Lockfile v3 interoperability", asyn
       "utf8"
     );
 
-    // 1. up 0.5.9 resolves [toolchain] up = "0.5.9" from upkg.toml (even if UP_VERSION is set in CI)
+    // 1. up 0.5.10 resolves [toolchain] up = "0.5.10" from upkg.toml (even if UP_VERSION is set in CI)
     const cleanEnv = { ...process.env, UP_PKG_DIR: cacheDir };
     delete cleanEnv.UP_VERSION;
     const envJson = JSON.parse(
@@ -433,11 +433,11 @@ test("up v0.5.9 [toolchain] up = '0.5.9' and Lockfile v3 interoperability", asyn
     assert.equal(envJson.activeVersion, "0.5.9");
     assert.equal(envJson.source, "toml:upkg.toml");
 
-    // 2. up 0.5.9 writes Lockfile v3 and verifies it frozen
+    // 2. up 0.5.10 writes Lockfile v3 and verifies it frozen
     execFileSync("up", ["pkg", "install"], { cwd: appDir, env: cleanEnv });
     execFileSync("up", ["pkg", "check"], { cwd: appDir, env: cleanEnv });
 
-    // 3. upkg CLI computes identical manifest_hash and passes offline frozen check on up 0.5.9's up.lock
+    // 3. upkg CLI computes identical manifest_hash and passes offline frozen check on up 0.5.10's up.lock
     const upLock = readLockfile(appDir);
     assert.equal(upLock.version, 3);
     const parsedApp = readManifest(appDir);
@@ -448,7 +448,7 @@ test("up v0.5.9 [toolchain] up = '0.5.9' and Lockfile v3 interoperability", asyn
     assert.equal(checkRes.lock.packages.length, 1);
     assert.equal(checkRes.wroteLockfile, false);
 
-    // 4. Round-trip writeManifest preserves [toolchain] up = "0.5.9" and does not break up pkg check
+    // 4. Round-trip writeManifest preserves [toolchain] up = "0.5.10" and does not break up pkg check
     writeManifest(appDir, parsedApp);
     assert.match(fs.readFileSync(path.join(appDir, "upkg.toml"), "utf8"), /\[toolchain\]\nup = "0\.5\.9"/);
     execFileSync("up", ["pkg", "check"], { cwd: appDir, env: cleanEnv });

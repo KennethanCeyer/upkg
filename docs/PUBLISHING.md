@@ -15,12 +15,12 @@ description = "Short summary of what your package provides"
 license = "Apache-2.0"
 
 [toolchain]
-up = "0.5.8"
+up = "0.5.10"
 
 [dependencies]
 ```
 
-You can also run `up pin --toml 0.5.8` (introduced in `up v0.3.0`) to write or update the `[toolchain]` table automatically.
+You can also run `up pin --toml 0.5.10` (introduced in `up v0.3.0`) to write or update the `[toolchain]` table automatically.
 
 ### Package Fields
 
