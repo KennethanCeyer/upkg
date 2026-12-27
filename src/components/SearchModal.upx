@@ -62,7 +62,7 @@ func scorePageItem(page, rawQuery) {
     if q === "" { return 1 }
     const tokens = q.split(/\s+/).filter((t) => t.length > 0)
     const hay = (page.title + " " + page.crumb + " " + page.excerpt + " " + page.searchText).toLowerCase()
-    for (let i = 0; i < tokens.length; i = i + 1) {
+    for (let i = 0; i < tokens.length; i += 1) {
         if hay.indexOf(tokens[i]) < 0 { return 0 }
     }
     let score = 22
@@ -86,7 +86,7 @@ export func SearchModal({ open, onClose, navigate }) {
     const defaultItems = useMemo(() => {
         const items = [DOC_CHAPTER_ITEMS[0], DOC_CHAPTER_ITEMS[6], DOC_CHAPTER_ITEMS[7], ...CORE_PAGES]
         const featured = getPopularPackages(PACKAGES, 7)
-        for (let i = 0; i < featured.length; i = i + 1) {
+        for (let i = 0; i < featured.length; i += 1) {
             items.push(packageToItem(featured[i]))
         }
         return items
@@ -97,14 +97,14 @@ export func SearchModal({ open, onClose, navigate }) {
         if q === "" { return defaultItems }
 
         const scored = []
-        for (let i = 0; i < PACKAGES.length; i = i + 1) {
+        for (let i = 0; i < PACKAGES.length; i += 1) {
             const p = PACKAGES[i]
             const s = scorePackageMatch(p, q)
             if s > 0 {
                 scored.push({ item: packageToItem(p), score: s })
             }
         }
-        for (let i = 0; i < ALL_PAGES.length; i = i + 1) {
+        for (let i = 0; i < ALL_PAGES.length; i += 1) {
             const pg = ALL_PAGES[i]
             const s = scorePageItem(pg, q)
             if s > 0 {

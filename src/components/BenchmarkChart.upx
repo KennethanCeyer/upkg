@@ -20,7 +20,7 @@ export func BenchmarkChart() {
         const syncFromHash = () => {
             const raw = window.location.hash ? window.location.hash.slice(1) : ""
             if raw === "" { return }
-            for (let i = 0; i < BENCH_SUITES.length; i = i + 1) {
+            for (let i = 0; i < BENCH_SUITES.length; i += 1) {
                 if BENCH_SUITES[i].id === raw {
                     setActiveId(raw)
                     break
@@ -33,7 +33,7 @@ export func BenchmarkChart() {
     }, [])
 
     let suite = BENCH_SUITES[0]
-    for (let i = 0; i < BENCH_SUITES.length; i = i + 1) {
+    for (let i = 0; i < BENCH_SUITES.length; i += 1) {
         if BENCH_SUITES[i].id === activeId {
             suite = BENCH_SUITES[i]
             break
@@ -43,7 +43,7 @@ export func BenchmarkChart() {
     const sorted = suite.rows.slice().sort((a, b) => a.value - b.value)
     let maxVal = 0.0001
     let upVal = 0
-    for (let i = 0; i < sorted.length; i = i + 1) {
+    for (let i = 0; i < sorted.length; i += 1) {
         if sorted[i].value > maxVal { maxVal = sorted[i].value }
         if sorted[i].lang === "upkg (-O3)" { upVal = sorted[i].value }
     }

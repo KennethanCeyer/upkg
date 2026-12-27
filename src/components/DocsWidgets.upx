@@ -52,7 +52,7 @@ func compareSemver(a, b) {
     if a.pre.length === 0 { return 1 }
     if b.pre.length === 0 { return -1 }
     const len = a.pre.length > b.pre.length ? a.pre.length : b.pre.length
-    for (let i = 0; i < len; i = i + 1) {
+    for (let i = 0; i < len; i += 1) {
         if i >= a.pre.length { return -1 }
         if i >= b.pre.length { return 1 }
         const pa = a.pre[i]
@@ -162,7 +162,7 @@ func evaluateRange(rangeExpr) {
     if branches.length === 0 { return { ok: false, error: "Empty range expression." } }
 
     const parsedBranches = []
-    for (let i = 0; i < branches.length; i = i + 1) {
+    for (let i = 0; i < branches.length; i += 1) {
         const b = branches[i]
         const hyphenParts = b.split(" - ")
         if hyphenParts.length === 2 {
@@ -175,7 +175,7 @@ func evaluateRange(rangeExpr) {
         }
         const tokens = b.replace(/,/g, " ").split(/\s+/).filter((x) => x.length > 0)
         const clauses = []
-        for (let j = 0; j < tokens.length; j = j + 1) {
+        for (let j = 0; j < tokens.length; j += 1) {
             const c = parseClause(tokens[j])
             if !c.ok { return c }
             clauses.push(c)
@@ -188,23 +188,23 @@ func evaluateRange(rangeExpr) {
 
     const rows = []
     const matched = []
-    for (let i = 0; i < CANDIDATE_VERSIONS.length; i = i + 1) {
+    for (let i = 0; i < CANDIDATE_VERSIONS.length; i += 1) {
         const vStr = CANDIDATE_VERSIONS[i]
         const v = parseSemver(vStr)
         let hit = false
         let reason = "Outside comparator bounds"
-        for (let bIdx = 0; bIdx < parsedBranches.length; bIdx = bIdx + 1) {
+        for (let bIdx = 0; bIdx < parsedBranches.length; bIdx += 1) {
             const br = parsedBranches[bIdx]
             let allMatch = true
             let preAllowed = v.pre.length === 0
-            for (let cIdx = 0; cIdx < br.clauses.length; cIdx = cIdx + 1) {
+            for (let cIdx = 0; cIdx < br.clauses.length; cIdx += 1) {
                 const cl = br.clauses[cIdx]
                 if !cl.match(v) {
                     allMatch = false
                     break
                 }
                 if !preAllowed {
-                    for (let pIdx = 0; pIdx < cl.preTuples.length; pIdx = pIdx + 1) {
+                    for (let pIdx = 0; pIdx < cl.preTuples.length; pIdx += 1) {
                         if sameTuple(cl.preTuples[pIdx], v) {
                             preAllowed = true
                             break
@@ -506,7 +506,7 @@ export func ResolverGraphSimulator() {
     const [mode, setMode] = useState("single")
 
     let scenario = RESOLVER_SCENARIOS[0]
-    for (let i = 0; i < RESOLVER_SCENARIOS.length; i = i + 1) {
+    for (let i = 0; i < RESOLVER_SCENARIOS.length; i += 1) {
         if RESOLVER_SCENARIOS[i].id === scenarioId {
             scenario = RESOLVER_SCENARIOS[i]
             break

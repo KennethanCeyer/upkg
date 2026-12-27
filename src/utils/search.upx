@@ -34,12 +34,12 @@ export func isOfficialPackage(pkg) {
 
 export func getAvailableCategories(packages) {
     const present = {}
-    for (let i = 0; i < packages.length; i = i + 1) {
+    for (let i = 0; i < packages.length; i += 1) {
         const cat = packages[i] && packages[i].category
         if cat { present[cat] = true }
     }
     const ordered = ["All"]
-    for (let i = 0; i < CATEGORY_ORDER.length; i = i + 1) {
+    for (let i = 0; i < CATEGORY_ORDER.length; i += 1) {
         const c = CATEGORY_ORDER[i]
         if present[c] {
             ordered.push(c)
@@ -47,7 +47,7 @@ export func getAvailableCategories(packages) {
         }
     }
     const extras = Object.keys(present).sort()
-    for (let i = 0; i < extras.length; i = i + 1) {
+    for (let i = 0; i < extras.length; i += 1) {
         ordered.push(extras[i])
     }
     return ordered
@@ -67,7 +67,7 @@ export func scorePackageMatch(pkg, rawQuery) {
     const topicHay = topics.join(" ")
     const fullHay = name + " " + category + " " + owner + " " + topicHay + " " + desc + " " + installCmd
 
-    for (let i = 0; i < tokens.length; i = i + 1) {
+    for (let i = 0; i < tokens.length; i += 1) {
         if fullHay.indexOf(tokens[i]) < 0 { return 0 }
     }
 
@@ -80,7 +80,7 @@ export func scorePackageMatch(pkg, rawQuery) {
         score = score + 75
     }
 
-    for (let i = 0; i < tokens.length; i = i + 1) {
+    for (let i = 0; i < tokens.length; i += 1) {
         const tok = tokens[i]
         if name === tok {
             score = score + 80
@@ -110,7 +110,7 @@ export func filterAndRankPackages(packages, query, category, sortBy) {
     const mode = sortBy || (q !== "" ? "relevance" : "name")
 
     const scored = []
-    for (let i = 0; i < packages.length; i = i + 1) {
+    for (let i = 0; i < packages.length; i += 1) {
         const p = packages[i]
         if cat !== "All" && p.category !== cat { continue }
         const s = scorePackageMatch(p, q)

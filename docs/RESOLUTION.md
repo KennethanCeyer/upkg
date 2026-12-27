@@ -53,7 +53,7 @@ When two branches require incompatible versions (such as `api` needing `common@^
 
 ## Lockfile v3 (`up.lock`)
 
-Lockfile v3 is shared between `up v0.5.3` (`up pkg`) and the standalone `upkg` CLI (with identical `manifest_hash` and SHA-256 content tree digests) and stays backwards-compatible with Lockfile v2 readers. Pinning `[toolchain] up = "0.5.3"` via `up pin --toml 0.5.3` is preserved cleanly across manifest edits without invalidating `manifest_hash`:
+Lockfile v3 is shared between `up v0.5.4` (`up pkg`) and the standalone `upkg` CLI (with identical `manifest_hash` and SHA-256 content tree digests) and stays backwards-compatible with Lockfile v2 readers. Pinning `[toolchain] up = "0.5.4"` via `up pin --toml 0.5.4` is preserved cleanly across manifest edits without invalidating `manifest_hash`:
 
 ```toml
 # Managed by upkg. Do not edit manually.

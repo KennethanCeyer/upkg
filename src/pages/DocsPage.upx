@@ -5,7 +5,7 @@ import { DocsWidget } from '../components/DocsWidgets.upx'
 
 func adaptChaptersForDocsLayout(chapters) {
     const bySlug = {}
-    for (let i = 0; i < chapters.length; i = i + 1) {
+    for (let i = 0; i < chapters.length; i += 1) {
         bySlug[chapters[i].slug] = chapters[i]
     }
     return chapters.map((ch) => {

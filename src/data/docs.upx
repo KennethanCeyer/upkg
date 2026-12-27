@@ -25,7 +25,7 @@ export const DEFAULT_DOC_SLUG = "quick-start"
 export func findDocChapter(slug) {
     const clean = String(slug || "").trim()
     if clean === "" { return UPKG_DOC_CHAPTERS[0] }
-    for (let i = 0; i < UPKG_DOC_CHAPTERS.length; i = i + 1) {
+    for (let i = 0; i < UPKG_DOC_CHAPTERS.length; i += 1) {
         if UPKG_DOC_CHAPTERS[i].slug === clean {
             return UPKG_DOC_CHAPTERS[i]
         }
