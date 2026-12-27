@@ -34,9 +34,9 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-27",
         "defaultBranch": "main",
-        "upVersion": "0.5.7",
+        "upVersion": "0.5.9",
         "toolchain": {
-            "up": "0.5.7"
+            "up": "0.5.9"
         },
         "dependencies": [],
         "installCmd": "up pkg add termrec",
@@ -78,9 +78,9 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-27",
         "defaultBranch": "main",
-        "upVersion": "0.5.7",
+        "upVersion": "0.5.9",
         "toolchain": {
-            "up": "0.5.7"
+            "up": "0.5.9"
         },
         "dependencies": [],
         "installCmd": "up pkg add up.audio",
@@ -108,9 +108,9 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-27",
         "defaultBranch": "main",
-        "upVersion": "0.5.7",
+        "upVersion": "0.5.9",
         "toolchain": {
-            "up": "0.5.7"
+            "up": "0.5.9"
         },
         "dependencies": [],
         "installCmd": "up pkg add up.data",
@@ -153,9 +153,9 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-27",
         "defaultBranch": "main",
-        "upVersion": "0.5.7",
+        "upVersion": "0.5.9",
         "toolchain": {
-            "up": "0.5.7"
+            "up": "0.5.9"
         },
         "dependencies": [],
         "installCmd": "up pkg add up.image",
@@ -194,9 +194,9 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-27",
         "defaultBranch": "main",
-        "upVersion": "0.5.7",
+        "upVersion": "0.5.9",
         "toolchain": {
-            "up": "0.5.7"
+            "up": "0.5.9"
         },
         "dependencies": [],
         "installCmd": "up pkg add up.ml",
@@ -235,9 +235,9 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-27",
         "defaultBranch": "main",
-        "upVersion": "0.5.7",
+        "upVersion": "0.5.9",
         "toolchain": {
-            "up": "0.5.7"
+            "up": "0.5.9"
         },
         "dependencies": [],
         "installCmd": "up pkg add up.num",
@@ -278,9 +278,9 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-27",
         "defaultBranch": "main",
-        "upVersion": "0.5.7",
+        "upVersion": "0.5.9",
         "toolchain": {
-            "up": "0.5.7"
+            "up": "0.5.9"
         },
         "dependencies": [],
         "installCmd": "up pkg add up.orm",
@@ -308,9 +308,9 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-27",
         "defaultBranch": "main",
-        "upVersion": "0.5.7",
+        "upVersion": "0.5.9",
         "toolchain": {
-            "up": "0.5.7"
+            "up": "0.5.9"
         },
         "dependencies": [],
         "installCmd": "up pkg add up.plot",
@@ -347,9 +347,9 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-27",
         "defaultBranch": "main",
-        "upVersion": "0.5.7",
+        "upVersion": "0.5.9",
         "toolchain": {
-            "up": "0.5.7"
+            "up": "0.5.9"
         },
         "dependencies": [
             {
@@ -391,9 +391,9 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-27",
         "defaultBranch": "main",
-        "upVersion": "0.5.7",
+        "upVersion": "0.5.9",
         "toolchain": {
-            "up": "0.5.7"
+            "up": "0.5.9"
         },
         "dependencies": [],
         "installCmd": "up pkg add upkit",
@@ -430,9 +430,9 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-27",
         "defaultBranch": "main",
-        "upVersion": "0.5.7",
+        "upVersion": "0.5.9",
         "toolchain": {
-            "up": "0.5.7"
+            "up": "0.5.9"
         },
         "dependencies": [],
         "installCmd": "up pkg add uplift",
@@ -460,9 +460,9 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-27",
         "defaultBranch": "main",
-        "upVersion": "0.5.7",
+        "upVersion": "0.5.9",
         "toolchain": {
-            "up": "0.5.7"
+            "up": "0.5.9"
         },
         "dependencies": [],
         "installCmd": "up pkg add upnote",
@@ -499,9 +499,9 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-27",
         "defaultBranch": "main",
-        "upVersion": "0.5.7",
+        "upVersion": "0.5.9",
         "toolchain": {
-            "up": "0.5.7"
+            "up": "0.5.9"
         },
         "dependencies": [
             {
@@ -547,9 +547,9 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-27",
         "defaultBranch": "main",
-        "upVersion": "0.5.7",
+        "upVersion": "0.5.9",
         "toolchain": {
-            "up": "0.5.7"
+            "up": "0.5.9"
         },
         "dependencies": [
             {
@@ -563,8 +563,10 @@ export const PACKAGES = [
     },
     {
         "name": "uptrans",
-        "version": "0.3.7",
+        "version": "0.3.9",
         "versions": [
+            "v0.3.9",
+            "v0.3.8",
             "v0.3.7",
             "v0.3.5",
             "v0.3.4",
@@ -577,8 +579,8 @@ export const PACKAGES = [
             "v0.2.0",
             "v0.1.0"
         ],
-        "tag": "v0.3.7",
-        "spec": "github.com/KennethanCeyer/uptrans@v0.3.7",
+        "tag": "v0.3.9",
+        "spec": "github.com/KennethanCeyer/uptrans@v0.3.9",
         "repo": "github.com/KennethanCeyer/uptrans",
         "owner": "KennethanCeyer",
         "repoName": "uptrans",
@@ -592,9 +594,9 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-27",
         "defaultBranch": "main",
-        "upVersion": "0.5.7",
+        "upVersion": "0.5.9",
         "toolchain": {
-            "up": "0.5.7"
+            "up": "0.5.9"
         },
         "dependencies": [
             {
@@ -607,13 +609,15 @@ export const PACKAGES = [
             }
         ],
         "installCmd": "up pkg add uptrans",
-        "directCmd": "up pkg add github.com/KennethanCeyer/uptrans@v0.3.7",
+        "directCmd": "up pkg add github.com/KennethanCeyer/uptrans@v0.3.9",
         "example": "import uptrans\n\nfunc main() {\n    // Add uptrans with: up pkg add uptrans\n    println(\"uptrans ready\")\n}"
     },
     {
         "name": "upx",
-        "version": "0.2.7",
+        "version": "0.2.9",
         "versions": [
+            "v0.2.9",
+            "v0.2.8",
             "v0.2.7",
             "v0.2.4",
             "v0.2.3",
@@ -622,8 +626,8 @@ export const PACKAGES = [
             "v0.2.0",
             "v0.1.0"
         ],
-        "tag": "v0.2.7",
-        "spec": "github.com/KennethanCeyer/upx@v0.2.7",
+        "tag": "v0.2.9",
+        "spec": "github.com/KennethanCeyer/upx@v0.2.9",
         "repo": "github.com/KennethanCeyer/upx",
         "owner": "KennethanCeyer",
         "repoName": "upx",
@@ -637,9 +641,9 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-27",
         "defaultBranch": "main",
-        "upVersion": "0.5.7",
+        "upVersion": "0.5.9",
         "toolchain": {
-            "up": "0.5.7"
+            "up": "0.5.9"
         },
         "dependencies": [
             {
@@ -648,13 +652,15 @@ export const PACKAGES = [
             }
         ],
         "installCmd": "up pkg add upx",
-        "directCmd": "up pkg add github.com/KennethanCeyer/upx@v0.2.7",
+        "directCmd": "up pkg add github.com/KennethanCeyer/upx@v0.2.9",
         "example": "import upx\n\nfunc main() {\n    // Add upx with: up pkg add upx\n    println(\"upx ready\")\n}"
     },
     {
         "name": "wrapup",
-        "version": "0.2.17",
+        "version": "0.2.19",
         "versions": [
+            "v0.2.19",
+            "v0.2.18",
             "v0.2.17",
             "v0.2.16",
             "v0.2.15",
@@ -676,8 +682,8 @@ export const PACKAGES = [
             "v0.1.1",
             "v0.1.0"
         ],
-        "tag": "v0.2.17",
-        "spec": "github.com/KennethanCeyer/wrapup@v0.2.17",
+        "tag": "v0.2.19",
+        "spec": "github.com/KennethanCeyer/wrapup@v0.2.19",
         "repo": "github.com/KennethanCeyer/wrapup",
         "owner": "KennethanCeyer",
         "repoName": "wrapup",
@@ -703,13 +709,13 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-27",
         "defaultBranch": "main",
-        "upVersion": "0.5.7",
+        "upVersion": "0.5.9",
         "toolchain": {
-            "up": "0.5.7"
+            "up": "0.5.9"
         },
         "dependencies": [],
         "installCmd": "up pkg add wrapup",
-        "directCmd": "up pkg add github.com/KennethanCeyer/wrapup@v0.2.17",
+        "directCmd": "up pkg add github.com/KennethanCeyer/wrapup@v0.2.19",
         "example": "import wrapup\n\nfunc main() {\n    // Add wrapup with: up pkg add wrapup\n    println(\"wrapup ready\")\n}"
     }
 ]

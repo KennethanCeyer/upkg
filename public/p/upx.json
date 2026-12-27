@@ -1,7 +1,9 @@
 {
   "name": "upx",
-  "version": "0.2.7",
+  "version": "0.2.9",
   "versions": [
+    "v0.2.9",
+    "v0.2.8",
     "v0.2.7",
     "v0.2.4",
     "v0.2.3",
@@ -10,8 +12,8 @@
     "v0.2.0",
     "v0.1.0"
   ],
-  "tag": "v0.2.7",
-  "spec": "github.com/KennethanCeyer/upx@v0.2.7",
+  "tag": "v0.2.9",
+  "spec": "github.com/KennethanCeyer/upx@v0.2.9",
   "repo": "github.com/KennethanCeyer/upx",
   "owner": "KennethanCeyer",
   "repoName": "upx",
@@ -25,9 +27,9 @@
   "stars": 0,
   "updatedAt": "2026-12-27",
   "defaultBranch": "main",
-  "upVersion": "0.5.7",
+  "upVersion": "0.5.9",
   "toolchain": {
-    "up": "0.5.7"
+    "up": "0.5.9"
   },
   "dependencies": [
     {
@@ -36,7 +38,7 @@
     }
   ],
   "installCmd": "up pkg add upx",
-  "directCmd": "up pkg add github.com/KennethanCeyer/upx@v0.2.7",
+  "directCmd": "up pkg add github.com/KennethanCeyer/upx@v0.2.9",
   "example": "import upx\n\nfunc main() {\n    // Add upx with: up pkg add upx\n    println(\"upx ready\")\n}",
-  "indexedAt": "2026-12-27T14:19:27.523Z"
+  "indexedAt": "2026-12-27T18:57:07.783Z"
 }
