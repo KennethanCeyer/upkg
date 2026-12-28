@@ -68,10 +68,10 @@ export function getDefaultDownloadUrl(platform = process.platform, arch = proces
   if (process.env.UPTRANS_DOWNLOAD_URL) return process.env.UPTRANS_DOWNLOAD_URL;
   if (process.env.UPX_DOWNLOAD_URL) return process.env.UPX_DOWNLOAD_URL;
   if (platform === "linux" && arch === "x64") {
-    return "https://github.com/KennethanCeyer/uptrans/releases/download/v0.3.11/uptrans-linux-x86_64";
+    return "https://github.com/KennethanCeyer/uptrans/releases/download/v0.3.12/uptrans-linux-x86_64";
   }
   if (platform === "darwin" && arch === "arm64") {
-    return "https://github.com/KennethanCeyer/uptrans/releases/download/v0.3.11/uptrans-darwin-aarch64";
+    return "https://github.com/KennethanCeyer/uptrans/releases/download/v0.3.12/uptrans-darwin-aarch64";
   }
   return "";
 }
@@ -88,18 +88,13 @@ export async function resolveUpxBinary(opts = {}) {
   const home = os.homedir();
   const candidates = (
     opts.candidates || [
-      process.env.UPX_BIN,
       process.env.UPTRANS_BIN,
+      process.env.UPX_BIN,
       path.join(home, ".local/bin/uptrans"),
-      path.join(home, ".local/bin/upx"),
       "/opt/homebrew/bin/uptrans",
-      "/opt/homebrew/bin/upx",
       "/usr/local/bin/uptrans",
-      "/usr/local/bin/upx",
       "/usr/bin/uptrans",
-      "/usr/bin/upx",
       path.join(cacheDir, "uptrans"),
-      path.join(cacheDir, "upx"),
     ]
   ).filter(Boolean);
 
@@ -108,7 +103,7 @@ export async function resolveUpxBinary(opts = {}) {
   }
 
   if (!opts.candidates) {
-    for (const cmd of ["uptrans", "upx"]) {
+    for (const cmd of ["uptrans"]) {
       try {
         const found = execFileSync("which", [cmd], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
         if (found && isValidUptransBinary(found)) return found;

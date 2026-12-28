@@ -20,8 +20,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  UP_VERSION: "0.5.11"
-  UPTRANS_VERSION: "0.3.11"
+  UP_VERSION: "0.5.12"
+  UPTRANS_VERSION: "0.3.12"
 
 jobs:
   deploy:
@@ -41,7 +41,7 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Install up v0.5.11 & uptrans v0.3.11 toolchain
+      - name: Install up v0.5.12 & uptrans v0.3.12 toolchain
         run: |
           mkdir -p "$HOME/.local/bin"
           curl -fsSL --retry 5 --retry-delay 2 --retry-all-errors "https://github.com/KennethanCeyer/up/releases/download/v${UP_VERSION}/up-v${UP_VERSION}-linux-x86_64.tar.gz" \
@@ -52,7 +52,6 @@ jobs:
           chmod +x "$HOME/.local/bin/uptrans"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           echo "UPTRANS_BIN=$HOME/.local/bin/uptrans" >> "$GITHUB_ENV"
-          echo "UPX_BIN=$HOME/.local/bin/uptrans" >> "$GITHUB_ENV"
           "$HOME/.local/bin/up" --version | grep -F "up ${UP_VERSION}"
           "$HOME/.local/bin/uptrans" --version
 
