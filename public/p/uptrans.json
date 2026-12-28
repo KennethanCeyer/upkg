@@ -19,8 +19,8 @@
     "v0.2.0",
     "v0.1.0"
   ],
-  "tag": "v0.3.11",
-  "spec": "github.com/KennethanCeyer/uptrans@v0.3.11",
+  "tag": "v0.3.12",
+  "spec": "github.com/KennethanCeyer/uptrans@v0.3.12",
   "repo": "github.com/KennethanCeyer/uptrans",
   "owner": "KennethanCeyer",
   "repoName": "uptrans",
@@ -31,7 +31,7 @@
   "license": "Apache-2.0",
   "category": "Tooling",
   "topics": [],
-  "stars": 0,
+  "stars": 1,
   "updatedAt": "2026-12-28",
   "defaultBranch": "main",
   "upVersion": "0.5.12",
@@ -45,7 +45,7 @@
     }
   ],
   "installCmd": "up pkg add uptrans",
-  "directCmd": "up pkg add github.com/KennethanCeyer/uptrans@v0.3.11",
+  "directCmd": "up pkg add github.com/KennethanCeyer/uptrans@v0.3.12",
   "example": "import uptrans\n\nfunc main() {\n    // Add uptrans with: up pkg add uptrans\n    println(\"uptrans ready\")\n}",
-  "indexedAt": "2026-12-28T05:48:11.810Z"
+  "indexedAt": "2026-12-28T16:06:34.466Z"
 }

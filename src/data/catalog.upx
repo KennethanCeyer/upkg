@@ -4,6 +4,56 @@ export const CATALOG_UPDATED_AT = "2026-12-28"
 
 export const PACKAGES = [
     {
+        "name": "uptrans",
+        "version": "0.3.12",
+        "versions": [
+            "v0.3.12",
+            "v0.3.11",
+            "v0.3.10",
+            "v0.3.9",
+            "v0.3.8",
+            "v0.3.7",
+            "v0.3.5",
+            "v0.3.4",
+            "v0.3.3",
+            "v0.3.2",
+            "v0.3.1",
+            "v0.3.0",
+            "v0.2.2",
+            "v0.2.1",
+            "v0.2.0",
+            "v0.1.0"
+        ],
+        "tag": "v0.3.12",
+        "spec": "github.com/KennethanCeyer/uptrans@v0.3.12",
+        "repo": "github.com/KennethanCeyer/uptrans",
+        "owner": "KennethanCeyer",
+        "repoName": "uptrans",
+        "official": true,
+        "homepage": "https://uptrans.uplang.dev",
+        "repositoryUrl": "https://github.com/KennethanCeyer/uptrans",
+        "description": "ES2022 transpiler, .upx JSX compiler, and zero-dependency web bundler for up",
+        "license": "Apache-2.0",
+        "category": "Tooling",
+        "topics": [],
+        "stars": 1,
+        "updatedAt": "2026-12-28",
+        "defaultBranch": "main",
+        "upVersion": "0.5.12",
+        "toolchain": {
+            "up": "0.5.12"
+        },
+        "dependencies": [
+            {
+                "name": "up",
+                "spec": ".."
+            }
+        ],
+        "installCmd": "up pkg add uptrans",
+        "directCmd": "up pkg add github.com/KennethanCeyer/uptrans@v0.3.12",
+        "example": "import uptrans\n\nfunc main() {\n    // Add uptrans with: up pkg add uptrans\n    println(\"uptrans ready\")\n}"
+    },
+    {
         "name": "termrec",
         "version": "0.2.0",
         "versions": [
@@ -562,56 +612,6 @@ export const PACKAGES = [
         "example": "import upterm\n\nfunc main() {\n    // Add upterm with: up pkg add upterm\n    println(\"upterm ready\")\n}"
     },
     {
-        "name": "uptrans",
-        "version": "0.3.12",
-        "versions": [
-            "v0.3.12",
-            "v0.3.11",
-            "v0.3.10",
-            "v0.3.9",
-            "v0.3.8",
-            "v0.3.7",
-            "v0.3.5",
-            "v0.3.4",
-            "v0.3.3",
-            "v0.3.2",
-            "v0.3.1",
-            "v0.3.0",
-            "v0.2.2",
-            "v0.2.1",
-            "v0.2.0",
-            "v0.1.0"
-        ],
-        "tag": "v0.3.11",
-        "spec": "github.com/KennethanCeyer/uptrans@v0.3.11",
-        "repo": "github.com/KennethanCeyer/uptrans",
-        "owner": "KennethanCeyer",
-        "repoName": "uptrans",
-        "official": true,
-        "homepage": "https://uptrans.uplang.dev",
-        "repositoryUrl": "https://github.com/KennethanCeyer/uptrans",
-        "description": "ES2022 transpiler, .upx JSX compiler, and zero-dependency web bundler for up",
-        "license": "Apache-2.0",
-        "category": "Tooling",
-        "topics": [],
-        "stars": 0,
-        "updatedAt": "2026-12-28",
-        "defaultBranch": "main",
-        "upVersion": "0.5.12",
-        "toolchain": {
-            "up": "0.5.12"
-        },
-        "dependencies": [
-            {
-                "name": "up",
-                "spec": ".."
-            }
-        ],
-        "installCmd": "up pkg add uptrans",
-        "directCmd": "up pkg add github.com/KennethanCeyer/uptrans@v0.3.11",
-        "example": "import uptrans\n\nfunc main() {\n    // Add uptrans with: up pkg add uptrans\n    println(\"uptrans ready\")\n}"
-    },
-    {
         "name": "upx",
         "version": "0.2.12",
         "versions": [
@@ -659,8 +659,9 @@ export const PACKAGES = [
     },
     {
         "name": "wrapup",
-        "version": "0.2.21",
+        "version": "0.2.22",
         "versions": [
+            "v0.2.22",
             "v0.2.21",
             "v0.2.20",
             "v0.2.19",
@@ -713,9 +714,9 @@ export const PACKAGES = [
         "stars": 0,
         "updatedAt": "2026-12-28",
         "defaultBranch": "main",
-        "upVersion": "0.5.11",
+        "upVersion": "0.5.12",
         "toolchain": {
-            "up": "0.5.11"
+            "up": "0.5.12"
         },
         "dependencies": [],
         "installCmd": "up pkg add wrapup",
