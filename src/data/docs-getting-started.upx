@@ -5,17 +5,17 @@ export const GETTING_STARTED_CHAPTERS = [
         slug: "quick-start",
         group: "Getting Started",
         title: "Quick Start",
-        subtitle: "Initialize a project, pin up v0.5.10, and install dependencies in under a minute",
+        subtitle: "Initialize a project, pin up v0.5.11, and install dependencies in under a minute",
         description: "Walk through creating a new up package, pinning the compiler toolchain, resolving transitive dependencies into Lockfile v3 (up.lock), and verifying integrity offline.",
         editUrl: "https://github.com/KennethanCeyer/upkg/edit/main/src/data/docs-getting-started.upx",
         sections: [
             {
                 id: "live-session",
                 heading: "End-to-End Terminal Recording",
-                body: "This real PTY session recorded with termrec 0.2.0 shows the complete lifecycle on up v0.5.10: initializing upkg.toml, pinning the toolchain, adding a dependency, inspecting the dependency tree, and running offline integrity checks.",
+                body: "This real PTY session recorded with termrec 0.2.0 shows the complete lifecycle on up v0.5.11: initializing upkg.toml, pinning the toolchain, adding a dependency, inspecting the dependency tree, and running offline integrity checks.",
                 demo: {
                     cast: QUICKSTART_CAST,
-                    title: "upkg quick start (up v0.5.10)",
+                    title: "upkg quick start (up v0.5.11)",
                     autoplay: false,
                     loop: true,
                     caption: "Interactive terminal recording captured live with termrec. Press Play, scrub the timeline, or switch light/dark themes."
@@ -48,7 +48,7 @@ export const GETTING_STARTED_CHAPTERS = [
                 heading: "Step-by-Step: Your First Project",
                 steps: [
                     { title: "Scaffold upkg.toml", text: "Run `up pkg init myapp` (or `upkg init myapp`) in an empty directory to create the package manifest." },
-                    { title: "Pin the up compiler", text: "Run `up pin --toml 0.5.10` to record `[toolchain] up = \"0.5.9\"` so every teammate and CI runner uses the exact same compiler." },
+                    { title: "Pin the up compiler", text: "Run `up pin --toml 0.5.11` to record `[toolchain] up = \"0.5.9\"` so every teammate and CI runner uses the exact same compiler." },
                     { title: "Add dependencies", text: "Run `up pkg add uplift@^0.2.0` and `up pkg add up.orm@^0.1.0`. upkg fetches sparse metadata, resolves shared transitive packages, and writes `up.lock`." },
                     { title: "Verify offline", text: "Run `upkg check` and `upkg audit --strict` to confirm every cached file matches its locked SHA-256 digest." }
                 ],
@@ -56,13 +56,13 @@ export const GETTING_STARTED_CHAPTERS = [
                 codeLang: "bash",
                 code: `mkdir myapp && cd myapp
 upkg init myapp
-up pin --toml 0.5.10
+up pin --toml 0.5.11
 upkg install --profile`,
                 output: {
                     label: "Verified CLI output",
                     meta: "exit 0",
                     text: `Created /workspace/myapp/upkg.toml
-pinned up 0.5.10 -> /workspace/myapp/upkg.toml
+pinned up 0.5.11 -> /workspace/myapp/upkg.toml
 Resolved 3 package(s) into up.lock (v3)
   + up.http@1.4.2
   + up.orm@0.1.2
@@ -124,8 +124,8 @@ up.lock verified offline (3 package(s), SHA-256 integrity ok)`
         slug: "installation",
         group: "Getting Started",
         title: "Installation & up pkg Integration",
-        subtitle: "Use native up pkg inside up v0.5.10 or the standalone upkg CLI interchangeably",
-        description: "Understand how the native compiled up pkg engine inside the up v0.5.10 toolchain and the standalone Node.js upkg reference CLI share identical manifests, Lockfile v3 schemas, and SHA-256 caches.",
+        subtitle: "Use native up pkg inside up v0.5.11 or the standalone upkg CLI interchangeably",
+        description: "Understand how the native compiled up pkg engine inside the up v0.5.11 toolchain and the standalone Node.js upkg reference CLI share identical manifests, Lockfile v3 schemas, and SHA-256 caches.",
         editUrl: "https://github.com/KennethanCeyer/upkg/edit/main/src/data/docs-getting-started.upx",
         sections: [
             {
@@ -136,7 +136,7 @@ up.lock verified offline (3 package(s), SHA-256 integrity ok)`
                     "The standalone `upkg` CLI in the `upkg` repository is the zero-dependency Node.js (>= 20) reference engine. Both tools read the same `upkg.toml`, compute identical `manifest_hash` and SHA-256 tree digests, write Lockfile v3 (`up.lock`), and share the `$UP_PKG_DIR` store on disk. You can switch between `up pkg` and `upkg` inside the same repository without invalidating your lockfile."
                 ],
                 table: {
-                    headers: ["Capability", "up pkg (native up v0.5.10)", "upkg CLI (Node >= 20)"],
+                    headers: ["Capability", "up pkg (native up v0.5.11)", "upkg CLI (Node >= 20)"],
                     rows: [
                         ["Lockfile schema", "Lockfile v3 (`up.lock`), identical `manifest_hash`", "Lockfile v3 (`up.lock`), SHA-256 + SHA-512"],
                         ["Cache directory", "`$UP_PKG_DIR` (default `~/.up/pkg`)", "`$UP_PKG_DIR` (default `~/.up/pkg`)"],
@@ -170,9 +170,9 @@ upkg --version`
                         {
                             label: "GitHub Actions CI",
                             lang: "yaml",
-                            code: `- name: Install up v0.5.10
+                            code: `- name: Install up v0.5.11
   run: |
-    curl -fsSL https://github.com/KennethanCeyer/up/releases/download/v0.5.10/up-linux-x86_64 -o /usr/local/bin/up
+    curl -fsSL https://github.com/KennethanCeyer/up/releases/download/v0.5.11/up-linux-x86_64 -o /usr/local/bin/up
     chmod +x /usr/local/bin/up
     up --version
 - name: Restore frozen dependencies
@@ -183,7 +183,7 @@ upkg --version`
                 output: {
                     label: "Verified version check",
                     meta: "exit 0",
-                    text: `up 0.5.10
+                    text: `up 0.5.11
 upkg 0.3.0`
                 }
             },
@@ -249,7 +249,7 @@ homepage = "https://billing.example.com"
 repository = "https://github.com/acme/billing-api"
 
 [toolchain]
-up = "0.5.10"
+up = "0.5.11"
 
 [resolution]
 strategy = "highest"      # "highest" (default) or "mvs"
@@ -372,8 +372,8 @@ http = { workspace = true }`
                 id: "why-pin-toolchain",
                 heading: "Why Toolchain Pinning Matters",
                 paragraphs: [
-                    "Locking package dependencies solves only half of build reproducibility. If one developer compiles with `up 0.3.9` and CI compiles with `up 0.5.10`, standard library behavior, optimizer flags, or diagnostics can diverge silently.",
-                    "The `[toolchain]` section in `upkg.toml` records the exact `up` release expected by the repository. Crucially, `upkg` intentionally excludes `[toolchain]` from `manifest_hash` inside `up.lock`: upgrading your compiler patch version via `up pin --toml 0.5.10` preserves existing lockfile hashes and never forces an unnecessary dependency re-resolution."
+                    "Locking package dependencies solves only half of build reproducibility. If one developer compiles with `up 0.3.9` and CI compiles with `up 0.5.11`, standard library behavior, optimizer flags, or diagnostics can diverge silently.",
+                    "The `[toolchain]` section in `upkg.toml` records the exact `up` release expected by the repository. Crucially, `upkg` intentionally excludes `[toolchain]` from `manifest_hash` inside `up.lock`: upgrading your compiler patch version via `up pin --toml 0.5.11` preserves existing lockfile hashes and never forces an unnecessary dependency re-resolution."
                 ]
             },
             {
@@ -382,12 +382,12 @@ http = { workspace = true }`
                 body: "Run `up pin --toml <version>` inside any project directory. It creates or updates the `[toolchain]` table in place while preserving your comments and dependency ordering.",
                 codeTitle: "shell",
                 codeLang: "bash",
-                code: `up pin --toml 0.5.10
+                code: `up pin --toml 0.5.11
 cat upkg.toml`,
                 output: {
                     label: "Verified CLI output",
                     meta: "exit 0",
-                    text: `pinned up 0.5.10 -> /workspace/myapp/upkg.toml
+                    text: `pinned up 0.5.11 -> /workspace/myapp/upkg.toml
 
 [package]
 name = "myapp"
@@ -396,7 +396,7 @@ version = "0.1.0"
 [dependencies]
 
 [toolchain]
-up = "0.5.10"`
+up = "0.5.11"`
                 }
             },
             {

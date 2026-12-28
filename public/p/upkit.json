@@ -28,13 +28,13 @@
   "stars": 0,
   "updatedAt": "2026-12-27",
   "defaultBranch": "main",
-  "upVersion": "0.5.9",
+  "upVersion": "0.5.10",
   "toolchain": {
-    "up": "0.5.9"
+    "up": "0.5.10"
   },
   "dependencies": [],
   "installCmd": "up pkg add upkit",
   "directCmd": "up pkg add github.com/KennethanCeyer/upkit@v0.1.0",
   "example": "import upkit\n\nfunc main() {\n    // Add upkit with: up pkg add upkit\n    println(\"upkit ready\")\n}",
-  "indexedAt": "2026-12-27T22:02:11.186Z"
+  "indexedAt": "2026-12-28T01:18:31.942Z"
 }

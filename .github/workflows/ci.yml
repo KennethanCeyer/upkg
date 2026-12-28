@@ -11,8 +11,8 @@ permissions:
   contents: read
 
 env:
-  UP_VERSION: "0.5.10"
-  UPTRANS_VERSION: "0.3.10"
+  UP_VERSION: "0.5.11"
+  UPTRANS_VERSION: "0.3.11"
 
 jobs:
   test:
@@ -31,7 +31,7 @@ jobs:
           cache: "npm"
           cache-dependency-path: "package-lock.json"
 
-      - name: Install up v0.5.10 toolchain
+      - name: Install up v0.5.11 toolchain
         shell: bash
         run: |
           mkdir -p "$HOME/.local"
@@ -43,7 +43,7 @@ jobs:
           else
             ASSET="up-v${UP_VERSION}-darwin-x86_64.tar.gz"
           fi
-          curl -fsSL "https://github.com/KennethanCeyer/up/releases/download/v${UP_VERSION}/${ASSET}" \
+          curl -fsSL --retry 5 --retry-delay 2 --retry-all-errors "https://github.com/KennethanCeyer/up/releases/download/v${UP_VERSION}/${ASSET}" \
             | tar -xz -C "$HOME/.local"
           chmod +x "$HOME/.local/bin/up"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
@@ -61,13 +61,13 @@ jobs:
       - name: Enforce zero raw HTML entities in .upx sources
         run: npm run verify:entities
 
-      - name: Run unit, nested scenario, up v0.5.10 interop, API & catalog tests (>= 95% coverage gate)
+      - name: Run unit, nested scenario, up v0.5.11 interop, API & catalog tests (>= 95% coverage gate)
         run: npm run test:coverage
 
       - name: Verify static build & preview routes (Linux)
         if: runner.os == 'Linux'
         run: |
-          curl -fsSL "https://github.com/KennethanCeyer/uptrans/releases/download/v${UPTRANS_VERSION}/uptrans-linux-x86_64" \
+          curl -fsSL --retry 5 --retry-delay 2 --retry-all-errors "https://github.com/KennethanCeyer/uptrans/releases/download/v${UPTRANS_VERSION}/uptrans-linux-x86_64" \
             -o "$HOME/.local/bin/uptrans"
           chmod +x "$HOME/.local/bin/uptrans"
           UPTRANS_BIN="$HOME/.local/bin/uptrans" npm run build

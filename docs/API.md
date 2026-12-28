@@ -49,7 +49,7 @@ Each package file contains the fields required to resolve the repository URL, de
 
 - `versions`: Array of SemVer Git tags sorted from newest to oldest. When `up pkg install` resolves a registry dependency with a SemVer constraint (such as `uplift@^0.1.0`), it reads `versions` directly from `/p/<name>.json` and skips remote `git ls-remote` queries.
 - `spec`: Canonical Git specification with the preferred default tag (or bare repo path if no tags exist).
-- `toolchain` / `upVersion`: Extracted from `[toolchain]` (for example `up = "0.5.10"`) or `[package] up_version` in the repository's `upkg.toml` when declared.
+- `toolchain` / `upVersion`: Extracted from `[toolchain]` (for example `up = "0.5.11"`) or `[package] up_version` in the repository's `upkg.toml` when declared.
 - `dependencies`: Direct `[dependencies]` entries parsed from the package's `upkg.toml`.
 
 ## `GET /index.json`
