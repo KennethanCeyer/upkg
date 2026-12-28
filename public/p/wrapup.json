@@ -62,5 +62,5 @@
   "installCmd": "up pkg add wrapup",
   "directCmd": "up pkg add github.com/KennethanCeyer/wrapup@v0.2.21",
   "example": "import wrapup\n\nfunc main() {\n    // Add wrapup with: up pkg add wrapup\n    println(\"wrapup ready\")\n}",
-  "indexedAt": "2026-12-28T01:18:31.942Z"
+  "indexedAt": "2026-12-28T05:48:11.810Z"
 }
