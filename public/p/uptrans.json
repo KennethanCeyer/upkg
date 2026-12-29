@@ -47,5 +47,5 @@
   "installCmd": "up pkg add uptrans",
   "directCmd": "up pkg add github.com/KennethanCeyer/uptrans@v0.3.12",
   "example": "import uptrans\n\nfunc main() {\n    // Add uptrans with: up pkg add uptrans\n    println(\"uptrans ready\")\n}",
-  "indexedAt": "2026-12-28T16:06:34.466Z"
+  "indexedAt": "2026-12-29T01:41:59.359Z"
 }
