@@ -27,7 +27,7 @@ const SITE_URL = "https://upkg.uplang.dev";
  */
 export function isExecutable(filePath) {
   try {
-    fs.accessSync(filePath, fs.constants.X_OK);
+    fs.accessSync(filePath, process.platform === "win32" ? fs.constants.F_OK : fs.constants.X_OK);
     return true;
   } catch {
     return false;
@@ -66,12 +66,11 @@ export function isValidUptransBinary(filePath) {
  */
 export function getDefaultDownloadUrl(platform = process.platform, arch = process.arch) {
   if (process.env.UPTRANS_DOWNLOAD_URL) return process.env.UPTRANS_DOWNLOAD_URL;
-  if (process.env.UPX_DOWNLOAD_URL) return process.env.UPX_DOWNLOAD_URL;
   if (platform === "linux" && arch === "x64") {
-    return "https://github.com/KennethanCeyer/uptrans/releases/download/v0.3.12/uptrans-linux-x86_64";
+    return "https://github.com/KennethanCeyer/uptrans/releases/download/v0.3.14/uptrans-linux-x86_64";
   }
   if (platform === "darwin" && arch === "arm64") {
-    return "https://github.com/KennethanCeyer/uptrans/releases/download/v0.3.12/uptrans-darwin-aarch64";
+    return "https://github.com/KennethanCeyer/uptrans/releases/download/v0.3.14/uptrans-darwin-aarch64";
   }
   return "";
 }
@@ -86,15 +85,17 @@ export async function resolveUpxBinary(opts = {}) {
   const cacheDir = opts.cacheDir || path.join(defaultRootDir, ".cache");
   const fetchImpl = opts.fetchImpl || globalThis.fetch;
   const home = os.homedir();
+  const isWin = (opts.platform || process.platform) === "win32";
+  const binName = isWin ? "uptrans.exe" : "uptrans";
   const candidates = (
     opts.candidates || [
       process.env.UPTRANS_BIN,
-      process.env.UPX_BIN,
-      path.join(home, ".local/bin/uptrans"),
-      "/opt/homebrew/bin/uptrans",
-      "/usr/local/bin/uptrans",
-      "/usr/bin/uptrans",
-      path.join(cacheDir, "uptrans"),
+      path.join(home, ".local", "bin", binName),
+      isWin && process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, "up", "bin", binName) : null,
+      isWin ? null : "/opt/homebrew/bin/uptrans",
+      isWin ? null : "/usr/local/bin/uptrans",
+      isWin ? null : "/usr/bin/uptrans",
+      path.join(cacheDir, binName),
     ]
   ).filter(Boolean);
 
@@ -103,9 +104,9 @@ export async function resolveUpxBinary(opts = {}) {
   }
 
   if (!opts.candidates) {
-    for (const cmd of ["uptrans"]) {
+    for (const cmd of [binName]) {
       try {
-        const found = execFileSync("which", [cmd], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+        const found = execFileSync(isWin ? "where" : "which", [cmd], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).split(/\r?\n/)[0].trim();
         if (found && isValidUptransBinary(found)) return found;
       } catch {}
     }
@@ -116,8 +117,8 @@ export async function resolveUpxBinary(opts = {}) {
   const downloadUrl = getDefaultDownloadUrl(platform, arch);
   if (!downloadUrl) {
     throw new Error(
-      `uptrans/upx binary not found on PATH or standard install dirs (~/.local/bin, /opt/homebrew/bin, /usr/local/bin). ` +
-        `Install uptrans or set UPX_BIN / UPTRANS_BIN before building on ${platform}/${arch}.`
+      `uptrans binary not found on PATH or standard install dirs (~/.local/bin, /opt/homebrew/bin, /usr/local/bin). ` +
+        `Install uptrans or set UPTRANS_BIN before building on ${platform}/${arch}.`
     );
   }
 
