@@ -1,7 +1,9 @@
 {
   "name": "wrapup",
-  "version": "0.2.24",
+  "version": "0.2.26",
   "versions": [
+    "v0.2.26",
+    "v0.2.25",
     "v0.2.24",
     "v0.2.22",
     "v0.2.21",
@@ -29,8 +31,8 @@
     "v0.1.1",
     "v0.1.0"
   ],
-  "tag": "v0.2.24",
-  "spec": "github.com/KennethanCeyer/wrapup@v0.2.24",
+  "tag": "v0.2.26",
+  "spec": "github.com/KennethanCeyer/wrapup@v0.2.26",
   "repo": "github.com/KennethanCeyer/wrapup",
   "owner": "KennethanCeyer",
   "repoName": "wrapup",
@@ -54,15 +56,15 @@
     "upx"
   ],
   "stars": 0,
-  "updatedAt": "2026-12-29",
+  "updatedAt": "2026-12-30",
   "defaultBranch": "main",
-  "upVersion": "0.5.14",
+  "upVersion": "0.5.16",
   "toolchain": {
-    "up": "0.5.14"
+    "up": "0.5.16"
   },
   "dependencies": [],
   "installCmd": "up pkg add wrapup",
-  "directCmd": "up pkg add github.com/KennethanCeyer/wrapup@v0.2.24",
+  "directCmd": "up pkg add github.com/KennethanCeyer/wrapup@v0.2.26",
   "example": "import wrapup\n\nfunc main() {\n    // Add wrapup with: up pkg add wrapup\n    println(\"wrapup ready\")\n}",
-  "indexedAt": "2026-12-29T23:22:14.232Z"
+  "indexedAt": "2026-12-30T04:11:09.880Z"
 }

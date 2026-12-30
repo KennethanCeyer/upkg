@@ -67,10 +67,10 @@ export function isValidUptransBinary(filePath) {
 export function getDefaultDownloadUrl(platform = process.platform, arch = process.arch) {
   if (process.env.UPTRANS_DOWNLOAD_URL) return process.env.UPTRANS_DOWNLOAD_URL;
   if (platform === "linux" && arch === "x64") {
-    return "https://github.com/KennethanCeyer/uptrans/releases/download/v0.3.14/uptrans-linux-x86_64";
+    return "https://github.com/KennethanCeyer/uptrans/releases/download/v0.3.16/uptrans-linux-x86_64";
   }
   if (platform === "darwin" && arch === "arm64") {
-    return "https://github.com/KennethanCeyer/uptrans/releases/download/v0.3.14/uptrans-darwin-aarch64";
+    return "https://github.com/KennethanCeyer/uptrans/releases/download/v0.3.16/uptrans-darwin-aarch64";
   }
   return "";
 }
