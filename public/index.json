@@ -1,7 +1,7 @@
 {
   "registry": "https://upkg.uplang.dev",
   "upToolchain": "0.5.16",
-  "generatedAt": "2026-12-30T04:16:10.075Z",
+  "generatedAt": "2026-12-30T05:51:45.934Z",
   "count": 17,
   "packages": [
     {
@@ -246,11 +246,11 @@
         "uplang"
       ],
       "stars": 0,
-      "updatedAt": "2026-12-29",
+      "updatedAt": "2026-12-30",
       "defaultBranch": "main",
-      "upVersion": "0.5.14",
+      "upVersion": "0.5.16",
       "toolchain": {
-        "up": "0.5.14"
+        "up": "0.5.16"
       },
       "dependencies": [],
       "installCmd": "up pkg add up.ml",
