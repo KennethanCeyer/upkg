@@ -36,5 +36,5 @@
   "installCmd": "up pkg add uplift",
   "directCmd": "up pkg add github.com/KennethanCeyer/uplift@v0.1.0",
   "example": "import uplift\n\nfunc main() {\n    // Add uplift with: up pkg add uplift\n    println(\"uplift ready\")\n}",
-  "indexedAt": "2026-12-30T05:51:45.934Z"
+  "indexedAt": "2026-12-30T13:58:12.385Z"
 }
